@@ -579,10 +579,10 @@ const POOP=`<svg viewBox="0 0 64 56"><ellipse cx="32" cy="50" rx="26" ry="5" fil
 const STARICON=`<svg viewBox="0 0 48 48"><path d="M24 4l6 12.5 13.6 2-9.8 9.6 2.3 13.6L24 35.3l-12.1 6.4 2.3-13.6-9.8-9.6 13.6-2z" fill="#f4b733" stroke="#e09a1a" stroke-width="2" stroke-linejoin="round"/><path d="M24 9l4 9 9 1.3" fill="none" stroke="#ffe7a3" stroke-width="3" stroke-linecap="round"/></svg>`;
 const GEM=`<svg viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:-4px">${SPARKLE(12,12,11,'#a98bf5')}${SPARKLE(12,12,5,'#e8dcff')}</svg>`;
 const FOODS=[
-  {id:'onigiri',name:'Onigiri',h:25,j:3,svg:`<path d="M24 6 Q42 30 42 38 Q42 44 24 44 Q6 44 6 38 Q6 30 24 6Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/><rect x="14" y="30" width="20" height="14" rx="2" fill="#2b3b2b"/>`},
+  {id:'onigiri',name:'Onigiri',h:35,j:3,svg:`<path d="M24 6 Q42 30 42 38 Q42 44 24 44 Q6 44 6 38 Q6 30 24 6Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/><rect x="14" y="30" width="20" height="14" rx="2" fill="#2b3b2b"/>`},
   {id:'pomme',name:'Pomme',h:20,j:3,svg:`<circle cx="24" cy="28" r="15" fill="#e5484d"/><path d="M24 14 Q26 6 32 6" stroke="#6b4220" stroke-width="3" fill="none"/><path d="M26 12 Q34 6 38 12 Q32 16 26 12Z" fill="#46a758"/><ellipse cx="18" cy="23" rx="4" ry="6" fill="#fff" opacity=".35"/>`},
-  {id:'ramen',name:'Ramen',h:30,j:6,svg:`<path d="M4 24 H44 Q42 42 24 42 Q6 42 4 24Z" fill="#e5484d"/><path d="M6 24 Q24 18 42 24" fill="#ffe08a"/><path d="M12 22 Q16 14 20 22 Q24 14 28 22" stroke="#f6dc8c" stroke-width="2" fill="none"/><circle cx="32" cy="21" r="4" fill="#fff"/><circle cx="32" cy="21" r="2" fill="#ffc93c"/><path d="M30 4 L40 22 M36 4 L44 20" stroke="#8b5a2b" stroke-width="2.5" stroke-linecap="round"/>`},
-  {id:'poisson',name:'Poisson',h:25,j:3,svg:`<ellipse cx="21" cy="24" rx="15" ry="9.5" fill="#7cc6f2"/><path d="M35 24 L46 15 L46 33Z" fill="#4a9fe0"/><circle cx="13" cy="22" r="2.5" fill="${D}"/>`},
+  {id:'ramen',name:'Ramen',h:45,j:6,svg:`<path d="M4 24 H44 Q42 42 24 42 Q6 42 4 24Z" fill="#e5484d"/><path d="M6 24 Q24 18 42 24" fill="#ffe08a"/><path d="M12 22 Q16 14 20 22 Q24 14 28 22" stroke="#f6dc8c" stroke-width="2" fill="none"/><circle cx="32" cy="21" r="4" fill="#fff"/><circle cx="32" cy="21" r="2" fill="#ffc93c"/><path d="M30 4 L40 22 M36 4 L44 20" stroke="#8b5a2b" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id:'poisson',name:'Poisson',h:35,j:3,svg:`<ellipse cx="21" cy="24" rx="15" ry="9.5" fill="#7cc6f2"/><path d="M35 24 L46 15 L46 33Z" fill="#4a9fe0"/><circle cx="13" cy="22" r="2.5" fill="${D}"/>`},
   {id:'dango',name:'Dango',h:15,j:12,svg:`<path d="M10 44 L38 4" stroke="#c8935a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="36" r="8" fill="#9bd18a"/><circle cx="24" cy="24" r="8" fill="#fff" stroke="#eee"/><circle cx="32" cy="12" r="8" fill="#ffb3cc"/>`}
 ];
 const IC=(p)=>`<svg viewBox="0 0 48 48">${p}</svg>`;
@@ -626,7 +626,7 @@ function stats(k,now=Date.now()){
   const p=petOf(k);let h=fl(p.h),c=fl(p.c),j=fl(p.j),e=fl(p.e),t=fl(p.t)||now;
   if(now-t>14*864e5)t=now-14*864e5;
   while(t<now){const dt=Math.min(9e5,now-t),hr=dt/36e5,sl=asleepAt(k,t+dt/2);
-    if(sl){h-=1.5*hr;c-=.8*hr;e+=14*hr}else{h-=4*hr;c-=2.5*hr;j-=(3+p.poops.length*2+(h<25?2:0)+(e<20?1:0))*hr;e-=2.5*hr}
+    if(sl){h-=3.5*hr;c-=1*hr;e+=14*hr}else{h-=15*hr;c-=5*hr;j-=(3+p.poops.length*2+(h<25?2:0)+(e<20?1:0))*hr;e-=2.5*hr}
     h=clamp(h,0,100);c=clamp(c,0,100);j=clamp(j,0,100);e=clamp(e,0,100);t+=dt}
   return{h,c,j,e,sl:asleepAt(k,now)};
 }
@@ -798,6 +798,7 @@ const PAGES={
         <div class="item"><span class="lbl">Sons<small>${S.sound?'Activés':'Coupés'}</small></span><button class="link" data-act="sound">${S.sound?'Couper':'Activer'}</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
       ${sec('Enfants',S.kids,'kid',x=>num(x.pts)+' pts')}
+      <div class="glass sec"><h2>Le mochi</h2><div class="list">${S.kids.map(x=>{const s=stats(x);return `<div class="item"><span class="lbl">${esc(x.mname||'Mochi de '+x.name)}<small>Ventre ${Math.round(s.h)}% · Propre ${Math.round(s.c)}% · Énergie ${Math.round(s.e)}%${s.sl?' · dort':''}</small></span><button class="btn pink needw" data-energy="${esc(x.id)}">⚡ Énergie à 100 %</button></div>`}).join('')}</div><p class="note">Le mochi a faim environ toutes les 5 heures (matin, midi, soir), fait caca après ses repas (3 à 4 fois par jour) et a besoin d’une douche par jour.</p></div>
       ${sec('Bons points et bêtises',S.tasks,'task',x=>(num(x.pts)>0?'+':'')+num(x.pts))}
       ${sec('Cadeaux',S.rewards,'reward',x=>num(x.cost)+' pts')}
       ${S.kids.map(k=>{const s=sch2(k),SKx=skillsOf(k),errs=Object.entries(s.err).sort((a,b)=>b[1]-a[1]).slice(0,3),wk=s.hist.filter(h=>Date.now()-h.t<7*864e5);return `<div class="glass sec"><h2>Suivi école · ${esc(k.name)}</h2><div class="list">${Object.keys(SKx).map(x=>{const hs=s.hist.filter(h=>h.sk===x).slice(0,5);return `<div class="item"><span class="lbl">${SKx[x]}<small>${hs.length?'Derniers : '+hs.map(h=>h.sc+'/10').join(' · '):'Pas encore commencé'}</small></span><button class="link needw" data-setlv="${esc(k.id)}|${x}">${lvName(k,x)}</button></div>`}).join('')}</div><p class="note">${wk.length} activité${wk.length>1?'s':''} cette semaine.${errs.length?' À travailler : '+errs.map(([e,n])=>`${ERRN[e]||e} (${n})`).join(', ')+'.':''} Touche un niveau pour le changer.</p></div>`}).join('')}
@@ -971,7 +972,7 @@ function feed(f,btn){
   busy=true;const tx=br.width/2,ty=br.height*.7;
   const an=el.animate([{left:el.style.left,top:el.style.top,transform:'translate(-50%,-50%) scale(1)'},{left:tx+'px',top:(ty-80)+'px',transform:'translate(-50%,-50%) scale(1.2)',offset:.6},{left:tx+'px',top:ty+'px',transform:'translate(-50%,-50%) scale(.3)',opacity:.2}],{duration:650,easing:'ease-in'});
   petExpr='eat';renderPetLight();
-  an.onfinish=()=>{el.remove();SFX.chomp();p.h=Math.min(100,p.h+f.h);p.j=Math.min(100,p.j+f.j);if(!p.np&&p.poops.length<4)p.np=Date.now()+(4+Math.random()*12)*6e4;
+  an.onfinish=()=>{el.remove();SFX.chomp();p.h=Math.min(100,p.h+f.h);p.j=Math.min(100,p.j+f.j);if(!p.np&&p.poops.length<4&&Date.now()-fl(p.lp)>2.5*36e5){p.np=Date.now()+(20+Math.random()*40)*6e4;p.lp=Date.now()}
     setTimeout(()=>{petExpr='love';renderPetLight();setTimeout(()=>{petExpr=null;busy=false;commit()},700)},850)};
 }
 function setSleep(k,v){mat(k);petOf(k).sl={v,t:Date.now()};petMode=null;if(v){SFX.yawn();setTimeout(()=>SFX.snore(),700)}else{SFX.giggle()}commit()}
@@ -1957,6 +1958,7 @@ document.addEventListener('click',e=>{
   if(d.cdel&&k){k.cards=(k.cards||[]).filter(c=>c.id!==d.cdel);commit(false);cardsHome(k);return}
   if(d.exadd&&k){const dd=new Date();dd.setDate(dd.getDate()+4);openForm('Nouvelle interro',[{k:'sub',label:'Matière ou sujet',value:'',req:true},{k:'date',label:'Date (AAAA-MM-JJ)',value:dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0'),req:true}],v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date))return 'Écris la date comme 2026-12-15.';const kk=kidOf(k.id);(kk.exams=kk.exams||[]).push({id:uid(),sub:v.sub,date:v.date,ok:{}})});return}
   if(d.exok&&k){const[id,j]=d.exok.split('|'),e=(k.exams||[]).find(x=>x.id===id);if(e){e.ok=e.ok||{};if(!e.ok[j]){e.ok[j]=1;eduAward(k,1,'Interro '+e.sub+' : étape faite')}}examHome(kidOf(k.id));return}
+  if(d.energy){const kk=kidOf(d.energy);if(!kk)return;mat(kk);const p=petOf(kk);p.e=100;if(stats(kk).sl)p.sl={v:false,t:Date.now()};commit();SFX.level();toast('Énergie à 100 % pour le mochi de '+kk.name);return}
   if(d.calm){const kk=k||S.kids[0];if(!kk)return;if(d.calm==='plans')return plansEdit(kk);if(d.calm==='review')return plansReview(kk);if(d.calm==='signals')return signalsEdit(kk);if(d.calm==='debrief')return debrief(kk);if(d.calm==='mission')return missionWeekEdit(kk);if(d.calm==='wday'){askMission(kk,'semaine');return}if(d.calm==='meteo')meteo(kk);if(d.calm==='sos')calmBox(kk);if(d.calm==='feu')feu(kk);if(d.calm==='histoires')histoires(kk);return}
   if(d.mis&&k){askMission(k,d.mis);return}
   if(d.mv2){const[kid,pid,ok]=d.mv2.split('|');validateMission(kid,pid,ok==='1');return}
