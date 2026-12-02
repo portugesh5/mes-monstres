@@ -806,7 +806,7 @@ const PAGES={
         <div class="item"><span class="lbl">Prénom affiché<small>« Bonjour ${esc(S.parent)} ! »</small></span><button class="link needw" data-act="parent">Modifier</button></div>
         <div class="item"><span class="lbl">Code parent<small>${S.pin?'Activé : demandé pour donner des points et échanger des cadeaux':'Désactivé : les enfants peuvent se donner des points'}</small></span><button class="link needw" data-act="pin">${S.pin?'Changer':'Activer'}</button></div>
         <div class="item"><span class="lbl">Points gagnés en apprenant<small>Défi école et syllabes : maximum ${S.eduCap} par enfant et par jour</small></span><button class="link needw" data-act="educap">Modifier</button></div>
-        <div class="item"><span class="lbl">Parties de jeux<small>Maximum ${S.starCap} par enfant et par jour</small></span><button class="link needw" data-act="cap">Modifier</button></div>
+
         <div class="item"><span class="lbl">Décor de saison<small>${S.season&&SEASONS[S.season]?'Forcé : '+SEASONS[S.season]:'Automatique selon la date ('+SEASONS[seasonOf()]+')'}</small></span><button class="link needw" data-act="season">Modifier</button></div>
         <div class="item"><span class="lbl">Sons<small>${S.sound?'Activés':'Coupés'}</small></span><button class="link" data-act="sound">${S.sound?'Couper':'Activer'}</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
@@ -1024,19 +1024,19 @@ function gameEnd(k,type,won,stars,msg){
   if(game){game.stop();game=null}
   k=kidOf(k.id)||k;
   mat(k);const p=petOf(k),j0=Math.round(fl(p.j)),joy=4+Math.max(1,Math.min(5,stars))*4;p.j=Math.min(100,fl(p.j)+joy);p.e=Math.max(5,p.e-3);countGame(k);if(!won)k.gate=1;commit(false);
-  const gain=Math.round(p.j)-j0,left=Math.max(0,S.starCap-gamesToday(k));
+  const gain=Math.round(p.j)-j0,left=1;
   won?SFX.win():SFX.oups();
-  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:22px;margin:6px 0">${gain>0?`+${gain} ❤️ de bonheur`:'❤️ Bonheur au max ! Tu peux continuer à jouer.'}</p><div class="bar" style="margin:4px auto;max-width:240px"><i style="width:${Math.round(p.j)}%;background:#ff5fa2"></i></div><p class="note">${msg}</p><p class="note">${left?`Encore ${left} partie${left>1?'s':''} aujourd’hui.`:'C’est fini pour aujourd’hui. À demain !'}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${left?`<button class="btn pink" data-replay="${type}">${won?'Rejouer':'Réponds pour rejouer'}</button>`:''}</div></div>`;
+  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:22px;margin:6px 0">${gain>0?`+${gain} ❤️ de bonheur`:'❤️ Bonheur au max ! Tu peux continuer à jouer.'}</p><div class="bar" style="margin:4px auto;max-width:240px"><i style="width:${Math.round(p.j)}%;background:#ff5fa2"></i></div><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${left?`<button class="btn pink" data-replay="${type}">${won?'Rejouer':'Réponds pour rejouer'}</button>`:''}</div></div>`;
   pendingRender=true;
 }
 function playSheet(){
   const k=kidOf(petKid);if(!k)return;const s=stats(k),d=today(),n=k.gs&&k.gs.d===d?num(k.gs.n):0,en=k.es&&k.es.d===d?num(k.es.n):0,lv=Math.max(level(xpOf(k)),2);
-  const G=little(k)?[['bulles','Bulles dansantes','Éclate les bulles, le mochi danse !',0],['pluie','Pluie d’étoiles','Attrape les étoiles qui tombent.',0],['memory','Memory des mochis','Retrouve les paires.',0],['nourris','Nourris le mochi','Compte les fruits.',0]]
-    :[['course','Course du ninja','Saute au-dessus des obstacles !',0],['slash','Mochi Slash','Tranche les fruits, évite les bombes.',0],['blaster','Mochi Blaster','Pilote, tire, bats le Roi Oni !',0],['boutique','La boutique','Vendeur ou client : gère l’argent.',0]];
+  const G=little(k)?[['bulles','Bulles dansantes','Éclate les bulles, le mochi danse !',0],['pluie','Pluie d’étoiles','Attrape les étoiles qui tombent.',0],['memory','Memory des mochis','Retrouve les paires.',0],['nourris','Nourris le mochi','Compte les fruits.',0],['portugues','Fala português!','Écoute et apprends des mots portugais.',0]]
+    :[['course','Course du ninja','Saute au-dessus des obstacles !',0],['slash','Mochi Slash','Tranche les fruits, évite les bombes.',0],['blaster','Mochi Blaster','Pilote, tire, bats le Roi Oni !',0],['boutique','La boutique','Vendeur ou client : gère l’argent.',0],['portugues','Fala português!','Mots et phrases du Portugal.',0]];
 
-  const pic={slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
-  const tired=s.sl||sessOn()||n>=S.starCap;
-  openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n} / ${S.starCap}${n>=S.starCap?'<br>C’est fini pour aujourd’hui, à demain !':tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
+  const pic={portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
+  const tired=s.sl||sessOn();
+  openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
 }
 function combat(k){
@@ -1106,7 +1106,7 @@ const BIRTH={rodrigo:'2017-06-19',emilie:'2022-10-13'};
 function ageOf(k){const b=k.birth||BIRTH[k.id];if(!b)return 8;const d=new Date(b+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return Math.max(0,a)}
 const little=k=>ageOf(k)<6;
 let VOICES=[];try{const lv=()=>{VOICES=speechSynthesis.getVoices()};lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
-function say(t,lang='fr-FR',rate=.85){if(!S||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.pitch=1.1;const v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function say(t,lang='fr-FR',rate=.85){if(!S||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.pitch=1.1;const lg=lang.toLowerCase().replace('_','-'),v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().replace('_','-')===lg)||VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lg.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function eduAward(k,pts,label){
   k=kidOf(k.id)||k;const d=today();if(!k.es||k.es.d!==d)k.es={d,n:0};
   const got=Math.max(0,Math.min(pts,S.eduCap-num(k.es.n)));k.es.n=num(k.es.n)+got;
@@ -1244,7 +1244,7 @@ function runner(k){
     raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
-function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster})[g](k)}
+function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues})[g](k)}
 
 
 /* ================= ÉCOLE ================= */
@@ -1903,7 +1903,7 @@ function genCalc(lv){const t=pick(lv<=3?['add','mult']:lv===4?['mult','div','add
   const ch=new Set([a]);while(ch.size<4){const v=a+pick([-10,-2,-1,1,2,10,a>20?-5:3]);if(v>=0)ch.add(v)}
   return{q:`Combien font ${q} ?`,say:`Combien font ${q.replace('×','fois').replace(':','divisé par')} ?`,ch:shuffle([...ch]).map(v=>({v:String(v)})),a:String(a),exp:`${q} = <b>${a}</b>`,cols:2}}
 function gateQ(k){const kk=kidOf(k.id)||k,s=sch2(kk);
-  const G=little(kk)?[['sons',genSons],['lettres',genLettres],['nombres',genNombres],['logique',genLogique]]:[['calc',genCalc],['calc',genCalc],['fr',genFr],['heures',genHeures],['geo',genGeo]];
+  const G=little(kk)?[['sons',genSons],['lettres',genLettres],['nombres',genNombres],['logique',genLogique],['pt',()=>ptQ(kk)]]:[['calc',genCalc],['calc',genCalc],['fr',genFr],['heures',genHeures],['geo',genGeo],['pt',()=>ptQ(kk)]];
   const [sk,g]=bag('gate'+kk.id,G);try{return g(s.lv[sk]||4,0)}catch(e){return genCalc(4)}}
 function gateSheet(k,then){
   const kk=kidOf(k.id)||k,pr=little(kk);let q=gateQ(kk),lock=false;
@@ -2104,6 +2104,52 @@ function blaster(k){
 }
 
 
+/* ================= PORTUGAIS DU PORTUGAL ================= */
+/* [portugais, français, emoji, niveau] ; niveau 1 = mots simples, 2 = couleurs/nombres/famille/corps/ville, 3 = phrases */
+const PTW=[
+ ['cão','chien','🐶',1],['gato','chat','🐱',1],['peixe','poisson','🐟',1],['pássaro','oiseau','🐦',1],['cavalo','cheval','🐴',1],['vaca','vache','🐮',1],['porco','cochon','🐷',1],['coelho','lapin','🐰',1],['pato','canard','🦆',1],['leão','lion','🦁',1],
+ ['maçã','pomme','🍎',1],['banana','banane','🍌',1],['pão','pain','🍞',1],['leite','lait','🥛',1],['água','eau','💧',1],['morango','fraise','🍓',1],['bolo','gâteau','🎂',1],['gelado','glace','🍦',1],['ovo','œuf','🥚',1],['queijo','fromage','🧀',1],
+ ['casa','maison','🏠',1],['carro','voiture','🚗',1],['bola','ballon','⚽',1],['livro','livre','📖',1],['sol','soleil','☀️',1],['lua','lune','🌙',1],['flor','fleur','🌸',1],['árvore','arbre','🌳',1],['sapato','chaussure','👟',1],['cama','lit','🛏️',1],
+ ['vermelho','rouge','🔴',2],['azul','bleu','🔵',2],['amarelo','jaune','🟡',2],['verde','vert','🟢',2],['cor-de-rosa','rose','💗',2],['branco','blanc','⚪',2],['preto','noir','⚫',2],
+ ['um','un','1️⃣',2],['dois','deux','2️⃣',2],['três','trois','3️⃣',2],['quatro','quatre','4️⃣',2],['cinco','cinq','5️⃣',2],['seis','six','6️⃣',2],['sete','sept','7️⃣',2],['oito','huit','8️⃣',2],['nove','neuf','9️⃣',2],['dez','dix','🔟',2],
+ ['mãe','maman','👩',2],['pai','papa','👨',2],['avó','grand-mère','👵',2],['avô','grand-père','👴',2],['irmão','frère','👦',2],['irmã','sœur','👧',2],['bebé','bébé','👶',2],
+ ['mão','main','✋',2],['pé','pied','🦶',2],['olhos','yeux','👀',2],['nariz','nez','👃',2],['boca','bouche','👄',2],['orelha','oreille','👂',2],
+ ['comboio','train','🚂',2],['autocarro','bus','🚌',2],['avião','avion','✈️',2],['escola','école','🏫',2],['telemóvel','téléphone portable','📱',2],['praia','plage','🏖️',2],
+ ['Olá!','Salut !','👋',3],['Bom dia!','Bonjour ! (le matin)','🌅',3],['Boa tarde!','Bonjour ! (l’après-midi)','🌇',3],['Boa noite!','Bonne nuit ! / Bonsoir !','🌙',3],['Adeus!','Au revoir !','🖐️',3],['Até amanhã!','À demain !','📅',3],
+ ['@obrigado','Merci !','🙏',3],['Por favor','S’il te plaît','🥺',3],['Desculpa!','Pardon !','😔',3],['Sim','Oui','✅',3],['Não','Non','❌',3],
+ ['Como estás?','Comment vas-tu ?','🙂',3],['Estou bem!','Je vais bien !','😊',3],['@chamo','Je m’appelle …','📛',3],['Queres brincar comigo?','Tu veux jouer avec moi ?','🤝',3],
+ ['Tenho fome.','J’ai faim.','🍽️',3],['Tenho sede.','J’ai soif.','🥤',3],['Amo-te!','Je t’aime !','❤️',3],['Bom apetite!','Bon appétit !','🍝',3],['Feliz Natal!','Joyeux Noël !','🎄',3],['Parabéns!','Joyeux anniversaire ! / Bravo !','🎉',3],
+ ['Posso ir à casa de banho?','Je peux aller aux toilettes ?','🚽',4],['Quantos anos tens?','Quel âge as-tu ?','🎂',4],['Onde está a minha mãe?','Où est ma maman ?','🔎',4],['Gosto de futebol.','J’aime le foot.','⚽',4],['Vamos à praia!','On va à la plage !','🏖️',4],['Estou cansado.','Je suis fatigué.','🥱',4],['Não percebo.','Je ne comprends pas.','🤔',4],['Podes repetir, por favor?','Tu peux répéter, s’il te plaît ?','🔁',4]
+];
+const ptFix=(k,w)=>{const x=[...w];if(x[0]==='@obrigado')x[0]=PR(k)?'Obrigada!':'Obrigado!';if(x[0]==='@chamo'){x[0]=`Chamo-me ${k.name}.`;x[1]=`Je m’appelle ${k.name}.`}return x};
+const ptVoiceOK=()=>VOICES.some(v=>/^pt[-_]pt/i.test(v.lang||''));
+function ptPool(k,L){const lit=little(k),max=lit?[1,2,3][L-1]:[2,3,4][L-1];return PTW.filter(w=>w[3]<=max&&(!lit||w[3]<4)).map(w=>ptFix(k,w))}
+function ptLearn(k,pt,ok){const x=kidOf(k.id)||k;x.ptw=x.ptw&&typeof x.ptw==='object'?x.ptw:{};x.ptw[pt]=Math.max(0,Math.min(5,num(x.ptw[pt])+(ok?1:-1)))}
+const ptKnown=k=>Object.values((kidOf(k.id)||k).ptw||{}).filter(v=>v>=2).length;
+/* une question (aussi utilisée pour « réponds pour rejouer ») */
+function ptQ(k,L,w){
+  const lit=little(k),pool=ptPool(k,L||glv(k,'pt',1));w=w||bag('pt'+k.id,pool);
+  const others=shuffle(pool.filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&x[1]!==w[1])).slice(0,lit?(L>=2?3:2):3);
+  if(lit)return{w,q:'Écoute… c’est quoi ?',html:`<p class="f" style="font-size:30px;margin:4px 0;color:#2bb39a">🔊 ${esc(w[0])}</p>`,say:w[0],sayLang:'pt-PT',ch:shuffle([w,...others]).map(x=>({v:x[0],html:E(x[2],1.1)})),a:w[0],exp:`${esc(w[0])} = ${esc(w[1])}`};
+  const rev=Math.random()<(L>=2?.5:.3);
+  if(rev)return{w,q:`Comment dit-on en portugais : <b>${esc(w[1])}</b> ${w[2]}`,say:'Comment dit-on en portugais : '+w[1],ch:shuffle([w,...others]).map(x=>({v:x[0],t:x[0]})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:w[0].length>14?1:2,rev:1};
+  return{w,q:'Que veut dire :',html:`<p class="f" style="font-size:28px;margin:4px 0;color:#2bb39a">🔊 ${esc(w[0])}</p>`,say:w[0],sayLang:'pt-PT',ch:shuffle([w,...others]).map(x=>({v:x[0],t:x[2]+' '+x[1]})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:1};
+}
+function portugues(k){
+  const kk=kidOf(k.id)||k,L=glv(kk,'pt',1),lit=little(kk),N=lit?8:10;let i=0,good=0,first=true,again=[];
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const draw=()=>{const q=again.length&&Math.random()<.5?ptQ(kk,L,again.shift()):ptQ(kk,L);
+    $('#sheet').innerHTML=`<div class="game"><h3>🇵🇹 Fala português!</h3><p class="note">Niveau ${L} · ${ptKnown(kk)} mots appris</p><div class="bar" style="margin:6px 0 8px"><i style="width:${i/N*100}%;background:#2bb39a"></i></div>${q.html||''}<p class="qtext${lit?' p':''}">${q.q}</p><div class="qch${q.cols?' c'+q.cols:''}${lit?' pic2':''}">${q.ch.map(c=>`<button class="qa" data-v="${esc(c.v)}">${c.html||esc(c.t||c.v)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="btn light" id="qs">🔊 Réécouter</button><button class="link" data-close="1">Arrêter</button></div>${ptVoiceOK()?'':'<p class="note" style="font-size:12px">Voix « Portugais (Portugal) » introuvable sur ce téléphone : l’accent peut être brésilien.</p>'}</div>`;
+    const sp=()=>{if(q.sayLang)say(q.say,'pt-PT',.75);else say(q.say)};sp();$('#qs').onclick=sp;
+    $('.qch').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||$('.qch').dataset.lock)return;
+      if(b.dataset.v===q.a){$('.qch').dataset.lock=1;b.classList.add('ok');SFX.ding();if(first)good++;ptLearn(kk,q.w[0],first);first=true;$('#fb').style.color='var(--plus)';$('#fb').innerHTML=q.exp;setTimeout(()=>say(q.w[0],'pt-PT',.75),250);setTimeout(()=>{i++;i<N?draw():end()},lit?1800:2200)}
+      else{b.classList.add('no');SFX.no();if(first){ptLearn(kk,q.w[0],false);again.push(q.w)}first=false;if(lit){say('Essaie encore !');setTimeout(()=>b.classList.remove('no'),500)}else{$('#fb').style.color='';$('#fb').textContent='Pas tout à fait, réessaie !'}}};
+  };
+  const end=()=>{let msg=`${good} sur ${N} du premier coup.`;const mx=lit?3:3;if(good>=N-1&&L<mx){glset(kk,'pt',L+1);msg+=' Niveau suivant : nouveaux mots !'}else if(good<=N/3&&L>1){glset(kk,'pt',L-1)}gameEnd(kk,'portugues',true,good>=N-1?5:good>=N*.7?4:3,msg+` ${ptKnown(kk)} mots appris en tout.`)};
+  openSheet('');draw();
+}
+
+
 /* ================= FONDS DE SAISON ================= */
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
 const SEASONS={noel:'🎄 Noël',hiver:'⛄ Hiver',sakura:'🌸 Sakura',paques:'🐣 Pâques',printemps:'🌷 Printemps',ete:'🏖️ Été',automne:'🍁 Automne',halloween:'🎃 Halloween'};
@@ -2181,7 +2227,7 @@ document.addEventListener('click',e=>{
     if(d.pet==='bath'){petMode='bath';render();toast('Frotte ton mochi !');return}
     if(d.pet==='feed'){petMode=petMode==='feed'?null:'feed';render();return}}
   if(d.game&&k){if(k.gate){const g=d.game;gateSheet(k,()=>{closeSheet();startGame(kidOf(k.id),g)});return}closeSheet();startGame(k,d.game);return}
-  if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&gamesToday(k)>=S.starCap){closeSheet();toast('Plus de parties pour aujourd’hui !');return}if(!edu&&stats(k).sl){closeSheet();toast('Chut, il dort !');return}if(k.gate){const g=d.replay;if(game){game.stop();game=null}gateSheet(k,()=>startGame(kidOf(k.id),g));return}startGame(k,d.replay);return}
+  if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&stats(k).sl){closeSheet();toast('Chut, il dort !');return}if(k.gate){const g=d.replay;if(game){game.stop();game=null}gateSheet(k,()=>startGame(kidOf(k.id),g));return}startGame(k,d.replay);return}
   if(d.food){const f=FOODS.find(x=>x.id===d.food);if(f)feed(f,b);return}
   if(d.bravo){const ids=[...sel];closeSheet();for(const id of ids){const kk=kidOf(id);if(!kk)continue;(kk.bravoQ=kk.bravoQ||[]).push({txt:d.bravo,pts:2,by:S.parent})}give(ids,'Je t’ai vu : '+d.bravo,2,'bravo');return}
   if(d.bravok){const kk=kidOf(d.bravok);if(!kk)return;openSheet(`<h3>⭐ Je t’ai vu, ${esc(kk.name)} !</h3><div class="chips" style="margin-top:10px">${BRAVO.map(b=>`<button class="chip" data-bravo2="${esc(kk.id)}|${esc(b)}">${esc(b)}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);return}
