@@ -3,12 +3,12 @@
 //    (Paramètres du projet > Vos applications > SDK setup and configuration > Config).
 // 2. Garde exactement la même forme : des guillemets autour de chaque valeur.
 window.FIREBASE_CONFIG = {
-  apiKey: "COLLE_ICI",
-  authDomain: "COLLE_ICI",
-  projectId: "COLLE_ICI",
-  storageBucket: "COLLE_ICI",
-  messagingSenderId: "COLLE_ICI",
-  appId: "COLLE_ICI"
+  apiKey: "AIzaSyA7RwRGPOWtSnVQiyD_MCyr7C0pD6NkCS4",
+  authDomain: "mes-monstres.firebaseapp.com",
+  projectId: "mes-monstres",
+  storageBucket: "mes-monstres.firebasestorage.app",
+  messagingSenderId: "80498459966",
+  appId: "1:80498459966:web:09953613f8c07a1a8e586f"
 };
 // Nom du document partagé (ne change pas, sauf si tu veux repartir de zéro)
 window.FAMILY_ID = "famille";
