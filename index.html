@@ -387,6 +387,20 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .mc span{opacity:0;transition:opacity .2s}.mc.up{background:var(--glass)}.mc.up span{opacity:1}.mc.ok{background:#d9f7e8}
 .basket{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 .fr{width:56px;height:56px;font-size:36px;padding:0;border-radius:16px;background:var(--glass);border:2px solid var(--gline)}.fr.gone{opacity:.15}
+
+#season{inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#season svg{position:absolute;inset:0;width:100%;height:100%}
+.room.seasonal{background:none}.room.seasonal::after{display:none}
+.pt{position:absolute;top:-12px;pointer-events:none;animation:ptfall 8s linear infinite}
+.pt.snow{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9)}
+.pt.petal2{width:11px;height:8px;border-radius:60% 0;background:#ffb7cc}
+.pt.leaf{width:12px;height:9px;border-radius:70% 0;background:#f2994a}
+.pt.leaf:nth-child(odd){background:#e5484d}
+.pt.bat{top:20%;width:18px;height:8px;background:#1b1838;clip-path:polygon(0 0,30% 60%,50% 30%,70% 60%,100% 0,80% 100%,50% 70%,20% 100%);animation:batfly 9s linear infinite}
+@keyframes ptfall{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}100%{transform:translate(40px,440px) rotate(300deg);opacity:.2}}
+@keyframes batfly{0%{transform:translate(-40px,0)}50%{transform:translate(180px,-30px)}100%{transform:translate(420px,10px)}}
+#season .ghost{animation:float 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pt{display:none}}
 @keyframes press{50%{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}}
 </style>
 </head>
@@ -604,7 +618,7 @@ const EXAMPLE=()=>({
 const SEED=()=>({parent:'Papa',sound:true,pin:'',starCap:20,eduCap:15,kids:[
   {id:'rodrigo',name:'Rodrigo',mname:'',style:'guerrier',color:'#4a9fe0',pts:69,xp:69,equip:{}},
   {id:'emilie',name:'Emilie',mname:'',style:'princesse',color:'#ec6fa3',pts:64,xp:64,equip:{}}],...EXAMPLE(),log:[]});
-const norm=d=>{d=d&&typeof d==='object'?d:{};const a=x=>Array.isArray(x)?x:[];return{parent:typeof d.parent==='string'?d.parent:'Papa',sound:d.sound!==false,pin:typeof d.pin==='string'?d.pin:'',starCap:Number.isFinite(+d.starCap)?Math.max(0,num(d.starCap)):20,eduCap:Number.isFinite(+d.eduCap)?Math.max(0,num(d.eduCap)):15,calmCap:Number.isFinite(+d.calmCap)?Math.max(0,num(d.calmCap)):5,kids:a(d.kids).filter(k=>k&&k.id),tasks:a(d.tasks),rewards:a(d.rewards),log:a(d.log)}};
+const norm=d=>{d=d&&typeof d==='object'?d:{};const a=x=>Array.isArray(x)?x:[];return{parent:typeof d.parent==='string'?d.parent:'Papa',sound:d.sound!==false,pin:typeof d.pin==='string'?d.pin:'',starCap:Number.isFinite(+d.starCap)?Math.max(0,num(d.starCap)):20,season:typeof d.season==='string'?d.season:'auto',eduCap:Number.isFinite(+d.eduCap)?Math.max(0,num(d.eduCap)):15,calmCap:Number.isFinite(+d.calmCap)?Math.max(0,num(d.calmCap)):5,kids:a(d.kids).filter(k=>k&&k.id),tasks:a(d.tasks),rewards:a(d.rewards),log:a(d.log)}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let fbUser=null,fbOK=false,fbApi=null,decoEdit=false,DG=null;
 let S=null,tab='points',sel=new Set(),petKid=null,petMode=null,petExpr=null,mode='local',ref=null,canWrite=true,saving=false,dirty=false,timer=null,lastUndo=null,busy=false,pendingRender=false,unlockedUntil=0,lvQueue=[],confirmReward=null,lampOn=false,game=null;
@@ -756,10 +770,10 @@ const PAGES={
     const k=kidOf(petKid);if(!k)return '';
     const x=xpOf(k),lv=level(x),lo=need(lv),hi=need(lv+1),nx=STAGES.find(([,l])=>l>lv);
     return `${kidChips()}
-      <div class="glass mhead" style="--c:${col(k.color)}"><div style="flex:1"><h2>${esc(k.mname||'Sans nom')}</h2><small>${esc(k.name)} · ${STAGES[stageOf(lv)][0]} · ${GEM} ${starsOf(k)} étoiles</small>
+      <div class="glass mhead" style="--c:${col(k.color)}"><div style="flex:1"><h2>${esc(k.mname||'Sans nom')}</h2><small>${esc(k.name)} · ${STAGES[stageOf(lv)][0]} · ${GEM} ${starsOf(k)} étoiles · ${SEASONS[seasonOf()]}</small>
       <div class="xpl"><span>${x-lo} / ${hi-lo} XP</span><span>${nx?'Évolue au niv. '+nx[1]:''}</span></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(x-lo)/(hi-lo)*100))}%"></i></div></div>
       <div class="lv">${lv}<small>niveau</small></div></div>
-      <div class="room" id="petbox"><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
+      <div class="room seasonal" id="petbox"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
       <div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
       <p class="hint" id="hint"></p>`;
@@ -795,6 +809,7 @@ const PAGES={
         <div class="item"><span class="lbl">Code parent<small>${S.pin?'Activé : demandé pour donner des points et échanger des cadeaux':'Désactivé : les enfants peuvent se donner des points'}</small></span><button class="link needw" data-act="pin">${S.pin?'Changer':'Activer'}</button></div>
         <div class="item"><span class="lbl">Points gagnés en apprenant<small>Défi école et syllabes : maximum ${S.eduCap} par enfant et par jour</small></span><button class="link needw" data-act="educap">Modifier</button></div>
         <div class="item"><span class="lbl">Étoiles des jeux<small>Maximum ${S.starCap} par enfant et par jour</small></span><button class="link needw" data-act="cap">Modifier</button></div>
+        <div class="item"><span class="lbl">Décor de saison<small>${S.season&&SEASONS[S.season]?'Forcé : '+SEASONS[S.season]:'Automatique selon la date ('+SEASONS[seasonOf()]+')'}</small></span><button class="link needw" data-act="season">Modifier</button></div>
         <div class="item"><span class="lbl">Sons<small>${S.sound?'Activés':'Coupés'}</small></span><button class="link" data-act="sound">${S.sound?'Couper':'Activer'}</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
       ${sec('Enfants',S.kids,'kid',x=>num(x.pts)+' pts')}
@@ -821,7 +836,7 @@ function renderDeco(k){
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
-  box.classList.toggle('sleep',s.sl);
+  box.classList.toggle('sleep',s.sl);const se=$('#season');if(se&&se.dataset.t!==seasonOf()){se.innerHTML=seasonLayer();se.dataset.t=seasonOf()}
   const expr=petExpr||moodOf(k);
   $('#petsvg').innerHTML=monster(k,{expr,dirt:egg?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance'}[expr]||''});
   renderDeco(k);
@@ -1920,6 +1935,57 @@ function nourris(k){
   openSheet('');draw();
 }
 
+
+/* ================= FONDS DE SAISON ================= */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
+const SEASONS={noel:'🎄 Noël',hiver:'⛄ Hiver',sakura:'🌸 Sakura',paques:'🐣 Pâques',printemps:'🌷 Printemps',ete:'🏖️ Été',automne:'🍁 Automne',halloween:'🎃 Halloween'};
+function seasonOf(dt=new Date()){
+  if(S&&S.season&&SEASONS[S.season])return S.season;
+  const md=(dt.getMonth()+1)*100+dt.getDate(),diff=(dt-easter(dt.getFullYear()))/864e5;
+  if(md>=1201||md<=106)return 'noel';
+  if(diff>=-10&&diff<=7)return 'paques';
+  if(md>=1020&&md<=1105)return 'halloween';
+  if(md<=314)return 'hiver';
+  if(md<=430)return 'sakura';
+  if(md<=614)return 'printemps';
+  if(md<=831)return 'ete';
+  return 'automne';
+}
+const WIN=(sky,inside)=>`<g><rect x="135" y="26" width="130" height="104" rx="12" fill="${sky}"/>${inside}<rect x="135" y="26" width="130" height="104" rx="12" fill="none" stroke="#fff" stroke-width="9"/><path d="M200 26 V130 M135 78 H265" stroke="#fff" stroke-width="6"/><rect x="126" y="128" width="148" height="10" rx="4" fill="#fff"/></g>`;
+const TREE=(x,y,s,c='#4aa36a')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="0" width="10" height="14" fill="#8b5a2b"/><path d="M0 -60 L26 -20 H14 L32 4 H-32 L-14 -20 H-26Z" fill="${c}"/></g>`;
+const FLW=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0 V14" stroke="#5bbf6a" stroke-width="2"/>${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.5" ry="5" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="2.5" fill="#ffc93c"/></g>`;
+const PUMP=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="22" ry="17" fill="#f2994a"/><ellipse rx="9" ry="17" fill="#f7a85d"/><path d="M0 -16 q2 -8 7 -9" stroke="#5bbf6a" stroke-width="4" fill="none"/><path d="M-11 -4 l5 -5 l5 5z M2 -4 l5 -5 l5 5z" fill="#3b2e1e"/><path d="M-10 6 q10 8 20 0" stroke="#3b2e1e" stroke-width="3" fill="none"/></g>`;
+const SAKB=(x,y,flip)=>`<g transform="translate(${x} ${y}) ${flip?'scale(-1 1)':''}"><path d="M0 0 Q40 14 70 6 Q100 0 120 18 M40 10 Q52 30 46 44" stroke="#6b4220" stroke-width="5" fill="none" stroke-linecap="round"/>${[[30,4],[56,2],[78,0],[100,6],[118,16],[44,28],[48,42],[66,14],[88,14]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${7+(i%3)*2}" fill="${i%2?'#ffc1d6':'#ffd9e6'}"/>`).join('')}</g>`;
+function seasonSvg(t){
+  const floor=(c,c2)=>`<rect x="0" y="236" width="400" height="90" fill="${c}"/><rect x="0" y="236" width="400" height="6" fill="${c2}"/>`;
+  let s='';
+  if(t==='noel')s=`<rect width="400" height="320" fill="url(#gN)"/><defs><linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1ee"/><stop offset="1" stop-color="#fbd9d4"/></linearGradient></defs>
+    ${WIN('#2b3a75',`<circle cx="240" cy="48" r="10" fill="#fff4c8"/><path d="M135 118 Q170 96 200 112 Q230 96 265 116 V130 H135Z" fill="#fff"/>${TREE(160,116,.45,'#2f6b4a')}${TREE(244,118,.4,'#2f6b4a')}<rect x="196" y="98" width="20" height="16" fill="#c94f7c"/><path d="M192 98 L206 88 L220 98Z" fill="#fff"/><rect x="203" y="104" width="6" height="6" fill="#ffd166"/>`)}
+    <path d="M0 14 Q50 40 100 16 Q150 40 200 16 Q250 40 300 16 Q350 40 400 14" stroke="#2f8a57" stroke-width="5" fill="none"/>${Array.from({length:16},(_,i)=>`<circle cx="${12+i*25}" cy="${22+Math.abs(Math.sin(i*.8))*10}" r="5" fill="${['#e5484d','#ffc93c','#4a9fe0','#7be0ad'][i%4]}"/>`).join('')}
+    ${floor('#e9c3a6','#d9a986')}<ellipse cx="200" cy="270" rx="150" ry="20" fill="#e5484d" opacity=".25"/>
+    <g transform="translate(345 236)"><rect x="-6" y="-14" width="12" height="16" fill="#8b5a2b"/><path d="M0 -120 L34 -70 H20 L44 -34 H28 L52 -2 H-52 L-28 -34 H-44 L-20 -70 H-34Z" fill="#3c9a62"/>${[[-14,-60,'#e5484d'],[12,-46,'#ffc93c'],[-24,-22,'#4a9fe0'],[22,-16,'#e5484d'],[0,-34,'#ff8fc0']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="5" fill="${c}"/>`).join('')}${STAR(0,-124,11,'#ffc93c')}</g>
+    <rect x="296" y="220" width="22" height="18" rx="2" fill="#e5484d"/><path d="M307 220 V238 M296 228 H318" stroke="#ffc93c" stroke-width="3"/><rect x="368" y="224" width="20" height="14" rx="2" fill="#4a9fe0"/><path d="M378 224 V238" stroke="#fff" stroke-width="3"/>
+    <g transform="translate(40 80)"><circle r="22" fill="none" stroke="#2f8a57" stroke-width="10"/><circle cx="0" cy="-22" r="4" fill="#e5484d"/><circle cx="20" cy="8" r="4" fill="#e5484d"/><path d="M-6 20 l6 -6 l6 6 l-6 10z" fill="#e5484d"/></g>`;
+  else if(t==='hiver')s=`<rect width="400" height="320" fill="#eaf3ff"/>${WIN('#bfe3ff',`<path d="M135 112 Q200 90 265 112 V130 H135Z" fill="#fff"/><circle cx="215" cy="104" r="12" fill="#fff"/><circle cx="215" cy="86" r="9" fill="#fff"/><path d="M212 87 l8 2 l-8 2z" fill="#f2994a"/><circle cx="211" cy="83" r="1.5" fill="${D}"/><circle cx="218" cy="83" r="1.5" fill="${D}"/>${TREE(160,112,.4,'#4a7fa0')}`)}${floor('#f5f8ff','#dce8f7')}${TREE(30,236,.9,'#6fa0c0')}${TREE(372,236,.8,'#6fa0c0')}<path d="M0 236 Q60 226 120 236 M280 236 Q340 226 400 236" stroke="#fff" stroke-width="8"/>`;
+  else if(t==='sakura')s=`<rect width="400" height="320" fill="#fff2f6"/>${WIN('#dff1ff',`<path d="M150 130 L200 70 L250 130Z" fill="#b9a4e6"/><path d="M186 86 L200 70 L214 86 Q207 82 200 88 Q193 82 186 86Z" fill="#fff"/>${SAKB(135,44,false)}`)}${SAKB(-10,10,false)}${SAKB(410,30,true)}${floor('#e9dcb5','#d7c48f')}${[60,140,220,300,380].map(x=>`<path d="M${x} 242 V320" stroke="#cdb97f" stroke-width="2"/>`).join('')}<g transform="translate(360 210)"><rect x="-4" y="0" width="8" height="28" fill="#c94f7c"/><path d="M-20 0 H20 L14 -8 H-14Z" fill="#e5484d"/><rect x="-16" y="6" width="32" height="5" fill="#e5484d"/></g>`;
+  else if(t==='paques')s=`<rect width="400" height="320" fill="#fffbea"/>${WIN('#cfeeff',`<circle cx="160" cy="50" r="12" fill="#ffd166"/><path d="M135 114 Q180 92 220 110 Q245 100 265 112 V130 H135Z" fill="#9bd18a"/><g transform="translate(232 104)"><ellipse rx="9" ry="8" fill="#fff"/><ellipse cx="-4" cy="-12" rx="3" ry="8" fill="#fff"/><ellipse cx="4" cy="-12" rx="3" ry="8" fill="#fff"/></g>`)}
+    <path d="M0 20 Q100 40 200 20 Q300 40 400 20" stroke="#c9b6f0" stroke-width="3" fill="none"/>${Array.from({length:9},(_,i)=>`<ellipse cx="${20+i*45}" cy="${32+Math.abs(Math.sin(i))*6}" rx="8" ry="11" fill="${['#ff8fc0','#8fd3ff','#ffd166','#b99cf0','#7be0ad'][i%5]}"/>`).join('')}
+    ${floor('#bfe6a8','#9bd18a')}${[30,70,330,380,110,290].map((x,i)=>FLW(x,250+(i%2)*14,['#ff8fc0','#ffd166','#b99cf0'][i%3])).join('')}
+    <g transform="translate(350 222)"><path d="M-30 0 H30 L24 22 H-24Z" fill="#c8935a"/><path d="M-28 0 Q0 -36 28 0" stroke="#a36a3f" stroke-width="4" fill="none"/>${[[-16,-4,'#ff8fc0'],[0,-8,'#8fd3ff'],[16,-4,'#ffd166']].map(([a,b,c])=>`<ellipse cx="${a}" cy="${b}" rx="8" ry="10" fill="${c}"/>`).join('')}</g>`;
+  else if(t==='printemps')s=`<rect width="400" height="320" fill="#f2fbea"/>${WIN('#cfeeff',`<circle cx="245" cy="48" r="11" fill="#ffd166"/><path d="M135 110 Q200 86 265 110 V130 H135Z" fill="#7fd98b"/>${FLW(160,112,'#ff8fc0')}${FLW(180,116,'#ffd166')}`)}${floor('#cfeeb8','#b0df92')}${[20,50,90,310,350,385].map((x,i)=>FLW(x,248+(i%2)*14,['#ff8fc0','#b99cf0','#ffd166'][i%3])).join('')}`;
+  else if(t==='ete')s=`<defs><linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient></defs><rect width="400" height="320" fill="url(#gE)"/><circle cx="330" cy="60" r="30" fill="#ffd166"/><circle cx="330" cy="60" r="44" fill="#ffd166" opacity=".25"/><path d="M60 50 q10 -12 24 -4 q12 -10 24 2 q10 2 8 10 H58 q-6 -4 2 -8z" fill="#fff"/>
+    <rect x="0" y="170" width="400" height="70" fill="#4ab3e8"/><path d="M0 182 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><rect x="0" y="226" width="400" height="100" fill="#f6dca0"/><path d="M0 230 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="#fff" opacity=".8"/>
+    <g transform="translate(40 236)"><path d="M0 0 Q6 -60 -4 -120" stroke="#a36a3f" stroke-width="9" fill="none"/>${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-30" rx="10" ry="34" fill="#3c9a62" transform="translate(-4 -120) rotate(${a})"/>`).join('')}</g>
+    <g transform="translate(355 250)"><path d="M0 0 V-80" stroke="#fff" stroke-width="4"/><path d="M-46 -76 Q0 -110 46 -76Z" fill="#e5484d"/><path d="M-46 -76 Q-23 -92 0 -80 Q23 -92 46 -76" fill="#fff" opacity=".5"/></g>${STAR(300,290,9,'#f2994a')}<path d="M80 300 q6 -10 12 0 q-6 6 -12 0z" fill="#ff8fc0"/>`;
+  else if(t==='automne')s=`<rect width="400" height="320" fill="#fff3e6"/>${WIN('#ffe3c4',`<circle cx="165" cy="96" r="20" fill="#f2994a"/><circle cx="235" cy="92" r="22" fill="#e5484d"/><rect x="162" y="110" width="6" height="20" fill="#8b5a2b"/><rect x="232" y="108" width="6" height="22" fill="#8b5a2b"/>`)}<g>${SAKB(-10,10,false).replace(/#ffc1d6/g,'#f2994a').replace(/#ffd9e6/g,'#e5484d')}</g>${floor('#e8c3a0','#d4a77d')}<g transform="translate(40 250)"><rect x="-4" y="0" width="8" height="12" fill="#fff6e8"/><ellipse cy="0" rx="14" ry="9" fill="#e5484d"/><circle cx="-5" cy="-2" r="2" fill="#fff"/><circle cx="5" cy="-3" r="2" fill="#fff"/></g><g transform="translate(370 258)"><rect x="-3" y="0" width="6" height="10" fill="#fff6e8"/><ellipse rx="11" ry="7" fill="#c8935a"/></g>`;
+  else s=`<rect width="400" height="320" fill="#3b2e66"/>${WIN('#2a2155',`<circle cx="215" cy="70" r="26" fill="#fff4c8"/><path d="M160 60 l6 -4 l6 4 l6 -4 l6 4 q-12 2 -24 0z M230 44 l5 -3 l5 3 l5 -3 l5 3 q-10 2 -20 0z" fill="#1b1838"/>`)}<path d="M0 0 L60 0 M0 0 L0 60 M0 0 L48 48 M20 0 Q14 14 0 20 M40 0 Q30 30 0 40" stroke="#c9b6f0" stroke-width="1.5" fill="none" opacity=".6"/>${floor('#4a3a6e','#5b4a8a')}${PUMP(40,236,1)}${PUMP(80,246,.7)}${PUMP(360,240,1.1)}<g class="ghost" transform="translate(330 120)"><path d="M-18 20 V0 A18 18 0 0 1 18 0 V20 l-6 -5 l-6 5 l-6 -5 l-6 5 l-6 -5Z" fill="#fff" opacity=".9"/><circle cx="-6" cy="0" r="3" fill="${D}"/><circle cx="6" cy="0" r="3" fill="${D}"/><ellipse cy="8" rx="3" ry="4" fill="${D}"/></g>${[[300,290],[120,300]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-10 0 l-6 -5 v10z M10 0 l6 -5 v10z" fill="#ff8fc0"/><circle r="7" fill="#ffd166"/></g>`).join('')}`;
+  return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
+}
+function seasonLayer(){
+  const t=seasonOf(),P={noel:['snow',18],hiver:['snow',16],sakura:['petal2',12],automne:['leaf',12],halloween:['bat',4]}[t];
+  return seasonSvg(t)+(P?Array.from({length:P[1]},(_,i)=>`<span class="pt ${P[0]}" style="left:${(i*53)%100}%;animation-delay:${(i*0.7)%8}s;animation-duration:${6+(i%5)}s"></span>`).join(''):'');
+}
+
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1978,6 +2044,7 @@ document.addEventListener('click',e=>{
   if(d.act==='parent'){openForm('Prénom affiché',[{k:'parent',label:'Bonjour…',value:S.parent,req:true}],v=>{S.parent=v.parent});return}
   if(d.act==='educap'){openForm('Points gagnés en apprenant',[{k:'cap',label:'Maximum par enfant et par jour',type:'number',value:S.eduCap}],v=>{S.eduCap=Math.max(0,num(v.cap))});return}
   if(d.act==='cap'){openForm('Étoiles des jeux',[{k:'cap',label:'Maximum par enfant et par jour',type:'number',value:S.starCap}],v=>{S.starCap=Math.max(0,num(v.cap))});return}
+  if(d.act==='season'){openForm('Décor de saison',[{k:'s',label:'Choisis (Automatique change tout seul selon la date)',type:'choice',opts:[['auto','Automatique'],...Object.entries(SEASONS)],value:S.season||'auto'}],v=>{S.season=v.s});return}
   if(d.act==='sound'){S.sound=!S.sound;commit();return}
   if(d.act==='logout'&&fbApi){fbApi.out();return}
   if(d.act==='login'&&fbApi){fbApi.show();return}
