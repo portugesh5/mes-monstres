@@ -385,7 +385,7 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .mem{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin-top:10px}
 .mc{aspect-ratio:1;border-radius:18px;background:linear-gradient(#c9b6f0,#8b6cf0);border:3px solid #fff;font-size:40px;padding:0}
 .mc span{opacity:0;transition:opacity .2s}.mc.up{background:var(--glass)}.mc.up span{opacity:1}.mc.ok{background:#d9f7e8}
-.basket{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.basket.sm .fr{width:44px;height:44px;font-size:28px;border-radius:12px}.mem.c10{grid-template-columns:repeat(5,1fr)}.basket{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 .fr{width:56px;height:56px;font-size:36px;padding:0;border-radius:16px;background:var(--glass);border:2px solid var(--gline)}.fr.gone{opacity:.15}
 
 #season{inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -437,6 +437,7 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 <script src="config.js"></script>
 <script>
 {
+if(location.search==='?test')window.__T=c=>eval(c);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -502,7 +503,7 @@ const ACC={
   guerrier:[['bandeau','Bandeau de ninja',2,'tete'],['bokken','Épée en bois',2,'main'],['paille','Chapeau de paille',3,'tete'],['echarpe','Écharpe de héros',3,'cou'],['pilote','Lunettes de pilote',4,'front'],['petard','Coiffure en pétard',4,'tete'],['cape','Cape de héros',5,'dos'],['armure','Armure de samouraï',6,'corps'],['katana','Katana',7,'main'],['renard','Masque de renard',8,'front'],['kabuto','Casque de samouraï',9,'tete'],['feu','Aura de feu',10,'aura'],['dragon','Ailes de dragon',12,'ailes']],
   princesse:[['queue','Queue de cheval',2,'cheveux'],['noeud','Grand nœud',2,'noeud'],['micro','Micro de pop star',3,'oreilles'],['baton','Bâton lumineux',3,'main'],['veste','Veste à paillettes',4,'corps'],['tutu','Tutu',4,'bas'],['masque','Masque d’héroïne',5,'yeux'],['couettes','Couettes',6,'cheveux'],['diademe','Diadème',7,'tete'],['lcoeur','Lunettes cœur',8,'yeux'],['capep','Cape étoilée',9,'dos'],['etoiles','Pluie d’étoiles',10,'aura'],['fee','Ailes de fée',12,'ailes']]
 };
-for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost:10+Math.max(0,lv-2)*5}));
+for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost:8+Math.max(0,lv-2)*4}));
 const accList=k=>ACC[PR(k)?'princesse':'guerrier'];
 const HATS=new Set(['paille','petard','kabuto','diademe','micro']);
 
@@ -585,7 +586,7 @@ const DECO=[
   {id:'coiffeuse',name:'Coiffeuse de star',lv:7,style:'princesse',l:'b',pos:'left:2%;bottom:18%;width:20%',act:'vanity',svg:`<svg viewBox="0 0 80 80"><ellipse cx="40" cy="28" rx="22" ry="24" fill="#bfe3ff" stroke="#ff86b6" stroke-width="4"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${(40+26*Math.cos(i*.785)).toFixed(1)}" cy="${(28+28*Math.sin(i*.785)).toFixed(1)}" r="3" fill="#ffe08a"/>`).join('')}<rect x="8" y="54" width="64" height="8" rx="3" fill="#ff86b6"/><rect x="14" y="62" width="52" height="16" rx="3" fill="#ffd1ea"/><circle cx="40" cy="70" r="2" fill="#ff5fa2"/><rect x="18" y="46" width="6" height="8" rx="1" fill="#8b6cf0"/><circle cx="56" cy="50" r="4" fill="#ff5fa2"/></svg>`},
   {id:'peluche',name:'Peluche lapin',lv:8,style:'princesse',l:'f',pos:'right:12%;bottom:3%;width:11%',act:'plush',svg:`<svg viewBox="0 0 40 60"><ellipse cx="13" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="27" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="13" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><ellipse cx="27" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><circle cx="20" cy="32" r="12" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="20" cy="50" rx="13" ry="10" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><circle cx="16" cy="31" r="1.6" fill="${D}"/><circle cx="24" cy="31" r="1.6" fill="${D}"/><path d="M18 36 Q20 38 22 36" stroke="${D}" stroke-width="1.5" fill="none"/><circle cx="20" cy="50" r="3" fill="#ff86b6"/></svg>`}
 ];
-for(const d of DECO)d.cost=10+Math.max(0,d.lv-2)*3;
+for(const d of DECO)d.cost=6+Math.max(0,d.lv-2)*3;
 
 const decoList=k=>DECO.filter(d=>!d.style||d.style===(PR(k)?'princesse':'guerrier'));
 
@@ -725,11 +726,8 @@ function nextLevel(){
     <div class="acts" style="justify-content:center"><button class="btn pink" data-close="lv">Super !</button></div></div>`);
   SFX.level();
 }
-function awardStars(k,n){
-  const d=today();if(!k.gs||k.gs.d!==d)k.gs={d,n:0};
-  const cap=S.starCap,got=Math.max(0,Math.min(n,cap-num(k.gs.n)));
-  k.gs.n=num(k.gs.n)+got;k.stars=starsOf(k)+got;commit(false);return got;
-}
+function gamesToday(k){const d=today();return k.gs&&k.gs.d===d?num(k.gs.n):0}
+function countGame(k){const d=today();if(!k.gs||k.gs.d!==d)k.gs={d,n:0};k.gs.n=num(k.gs.n)+1}
 
 /* ---------- code parent ---------- */
 function gate(cb){
@@ -770,7 +768,7 @@ const PAGES={
     const k=kidOf(petKid);if(!k)return '';
     const x=xpOf(k),lv=level(x),lo=need(lv),hi=need(lv+1),nx=STAGES.find(([,l])=>l>lv);
     return `${kidChips()}
-      <div class="glass mhead" style="--c:${col(k.color)}"><div style="flex:1"><h2>${esc(k.mname||'Sans nom')}</h2><small>${esc(k.name)} · ${STAGES[stageOf(lv)][0]} · ${GEM} ${starsOf(k)} étoiles · ${SEASONS[seasonOf()]}</small>
+      <div class="glass mhead" style="--c:${col(k.color)}"><div style="flex:1"><h2>${esc(k.mname||'Sans nom')}</h2><small>${esc(k.name)} · ${STAGES[stageOf(lv)][0]} · ${num(k.pts)} pts · ${SEASONS[seasonOf()]}</small>
       <div class="xpl"><span>${x-lo} / ${hi-lo} XP</span><span>${nx?'Évolue au niv. '+nx[1]:''}</span></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(x-lo)/(hi-lo)*100))}%"></i></div></div>
       <div class="lv">${lv}<small>niveau</small></div></div>
       <div class="room seasonal" id="petbox"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
@@ -801,14 +799,14 @@ const PAGES={
       <p class="note">Échanger des points ne fait jamais baisser le niveau du mochi.</p></div>`;
   },
   parents(){
-    const sec=(title,arr,type,val)=>`<div class="glass sec"><h2>${title}</h2><div class="list">${arr.map(x=>`<div class="item"><span class="lbl">${esc(x.label||x.name)}${type==='kid'?`<small>${PR(x)?'Mochi fille':'Mochi garçon'} · ${esc(x.mname||'sans nom')} · ${GEM} ${starsOf(x)}</small>`:''}</span><span class="pts">${val(x)}</span><button class="link needw" data-edit="${type}" data-id="${esc(x.id)}">Modifier</button></div>`).join('')}</div><div class="acts"><button class="btn light needw" data-add="${type}">Ajouter</button></div></div>`;
+    const sec=(title,arr,type,val)=>`<div class="glass sec"><h2>${title}</h2><div class="list">${arr.map(x=>`<div class="item"><span class="lbl">${esc(x.label||x.name)}${type==='kid'?`<small>${PR(x)?'Mochi fille':'Mochi garçon'} · ${esc(x.mname||'sans nom')}</small>`:''}</span><span class="pts">${val(x)}</span><button class="link needw" data-edit="${type}" data-id="${esc(x.id)}">Modifier</button></div>`).join('')}</div><div class="acts"><button class="btn light needw" data-add="${type}">Ajouter</button></div></div>`;
     const rows=S.log.slice(0,40);
     return `<h1 class="hello" style="margin-bottom:10px">Coin parent</h1>
       <div class="glass sec"><h2>Réglages</h2><div class="list">
         <div class="item"><span class="lbl">Prénom affiché<small>« Bonjour ${esc(S.parent)} ! »</small></span><button class="link needw" data-act="parent">Modifier</button></div>
         <div class="item"><span class="lbl">Code parent<small>${S.pin?'Activé : demandé pour donner des points et échanger des cadeaux':'Désactivé : les enfants peuvent se donner des points'}</small></span><button class="link needw" data-act="pin">${S.pin?'Changer':'Activer'}</button></div>
         <div class="item"><span class="lbl">Points gagnés en apprenant<small>Défi école et syllabes : maximum ${S.eduCap} par enfant et par jour</small></span><button class="link needw" data-act="educap">Modifier</button></div>
-        <div class="item"><span class="lbl">Étoiles des jeux<small>Maximum ${S.starCap} par enfant et par jour</small></span><button class="link needw" data-act="cap">Modifier</button></div>
+        <div class="item"><span class="lbl">Parties de jeux<small>Maximum ${S.starCap} par enfant et par jour</small></span><button class="link needw" data-act="cap">Modifier</button></div>
         <div class="item"><span class="lbl">Décor de saison<small>${S.season&&SEASONS[S.season]?'Forcé : '+SEASONS[S.season]:'Automatique selon la date ('+SEASONS[seasonOf()]+')'}</small></span><button class="link needw" data-act="season">Modifier</button></div>
         <div class="item"><span class="lbl">Sons<small>${S.sound?'Activés':'Coupés'}</small></span><button class="link" data-act="sound">${S.sound?'Couper':'Activer'}</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
@@ -820,7 +818,7 @@ const PAGES={
       ${calmeParent()}
       <div class="glass sec"><h2>Historique</h2>${rows.length?`<div class="list">${rows.map(e=>{const kk=kidOf(e.kid),p=num(e.pts);return `<div class="item"><span class="lbl">${e.kind==='edu'?'🎓 ':e.kind==='calme'?'🌿 ':e.kind==='mission'?'🤝 ':''}${esc(e.label)}<small>${kk?esc(kk.name)+' · ':''}${esc(new Date(e.t).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})+' '+new Date(e.t).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</small></span><span class="pts ${p>=0?'p':'m'}">${p>0?'+':''}${p}</span><button class="link needw" data-undo="${esc(e.id)}">Annuler</button></div>`}).join('')}</div>`:'<p class="note">Rien pour l’instant.</p>'}</div>
       <div class="glass sec"><h2>Synchro et sauvegarde</h2><p class="note">${fbUser?'Synchronisé avec Firebase · '+esc(fbUser.email):mode==='db'?'Synchronisé avec ton compte Claude.':'Les données restent sur ce téléphone. Fais une copie de temps en temps.'}</p>${fbOK?`<div class="acts">${fbUser?'<button class="btn light" data-act="logout">Se déconnecter</button>':'<button class="btn pink" data-act="login">Activer la synchro</button>'}</div>`:''}<div class="acts"><button class="btn light" data-act="export">Copier une sauvegarde</button><button class="btn light needw" data-act="import">Restaurer</button></div>
-      <p class="note">Niveaux : 2 à 20 XP, 5 à 140, 9 à 440, 14 à 1040, 20 à 2090, 30 à 4640. L’XP, c’est tous les bons points gagnés : elle ne baisse jamais. Les étoiles se gagnent en jouant et servent à acheter habits et décos. Les jeux s’adaptent à l’âge (moins de 6 ans : jeux sans lecture).</p></div>`;
+      <p class="note">Niveaux : 2 à 20 XP, 5 à 140, 9 à 440, 14 à 1040, 20 à 2090, 30 à 4640. L’XP, c’est tous les bons points gagnés : elle ne baisse jamais. Habits et décos s’achètent avec les points de comportement. Les jeux ne rapportent pas de points : ils rendent le mochi heureux. Les jeux s’adaptent à l’âge (moins de 6 ans : jeux sans lecture).</p></div>`;
   }
 };
 const FIXED=new Set(['spots','filantes']);
@@ -890,8 +888,8 @@ function editKid(k){
     {k:'mname',label:'Nom du mochi',value:k?.mname||''},
     {k:'birth',label:'Date de naissance (AAAA-MM-JJ, pour choisir les jeux)',value:k?.birth||(k&&BIRTH[k.id])||''},
     {k:'color',label:'Couleur',type:'color',value:k?.color||COLORS[S.kids.length%COLORS.length]},
-    ...(k?[{k:'pts',label:'Points à dépenser (correction)',type:'number',value:num(k.pts)},{k:'stars',label:'Étoiles (correction)',type:'number',value:starsOf(k)}]:[])],
-    v=>{if(k){const d=num(v.pts)-num(k.pts);if(v.style!==k.style)k.equip={};Object.assign(k,{name:v.name,mname:v.mname,style:v.style,color:v.color,stars:Math.max(0,num(v.stars))});if(/^\d{4}-\d{2}-\d{2}$/.test(v.birth))k.birth=v.birth;if(d){k.pts=num(v.pts);S.log.unshift({id:uid(),kid:k.id,label:'Correction manuelle',pts:d,xp:0,kind:'c',t:Date.now()})}}
+    ...(k?[{k:'pts',label:'Points à dépenser (correction)',type:'number',value:num(k.pts)}]:[])],
+    v=>{if(k){const d=num(v.pts)-num(k.pts);if(v.style!==k.style)k.equip={};Object.assign(k,{name:v.name,mname:v.mname,style:v.style,color:v.color});if(/^\d{4}-\d{2}-\d{2}$/.test(v.birth))k.birth=v.birth;if(d){k.pts=num(v.pts);S.log.unshift({id:uid(),kid:k.id,label:'Correction manuelle',pts:d,xp:0,kind:'c',t:Date.now()})}}
       else{const n={id:uid(),name:v.name,mname:v.mname,style:v.style,color:v.color,pts:0,xp:0,stars:20,equip:{},...(/^\d{4}-\d{2}-\d{2}$/.test(v.birth)?{birth:v.birth}:{})};S.kids.push(n);petKid=n.id;if(!S.tasks.length&&!S.rewards.length)Object.assign(S,EXAMPLE())}},
     k?()=>{S.kids=S.kids.filter(x=>x!==k);S.log=S.log.filter(e=>e.kid!==k.id)}:null);
 }
@@ -911,24 +909,26 @@ function shopCard(k,it,kind){
   const lv=level(xpOf(k)),lock=it.lv>lv,has=owned(k,it.id);
   const on=kind==='acc'?(k.equip||{})[it.slot]===it.id:!(k.decoOff||{})[it.id];
   const prev=kind==='acc'?monster(k,{lv:Math.max(lv,it.lv,9),equip:{[it.slot]:it.id},expr:'happy'}):`<span class="dp">${it.svg}</span>`;
-  const st=lock?`Niveau ${it.lv}`:!has?`${GEM} ${it.cost} · Acheter`:kind==='acc'?(on?'Porté':'Mettre'):(on?'Dans la chambre':'Rangé');
+  const st=lock?`Niveau ${it.lv}`:!has?(buyArm===it.id?`Sûr ? ${it.cost} pts`:`${it.cost} points`):kind==='acc'?(on?'Porté':'Mettre'):(on?'Dans la chambre':'Rangé');
   return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-${kind}="${it.id}" ${lock?'disabled':''}>${prev}${esc(it.name)}<small>${st}</small></button>`;
 }
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
-  openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">${GEM} ${starsOf(k)} étoiles · gagne-en en jouant.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
+  openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
     <h4>Habits</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).map(a=>shopCard(k,a,'acc')).join('')}</div>
     <p class="note">Un seul habit par endroit (tête, main, dos…).</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
 }
 function decoSheet(){
   const k=kidOf(petKid);if(!k)return;
-  openSheet(`<h3>Décos de la chambre</h3><p class="note">${GEM} ${starsOf(k)} étoiles. Touche une déco achetée pour la ranger ou la remettre.</p><div class="wardrobe" style="--c:${col(k.color)};margin-top:10px">${decoList(k).map(d=>shopCard(k,d,'dec')).join('')}</div>
+  openSheet(`<h3>Décos de la chambre</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Touche une déco achetée pour la ranger ou la remettre.</p><div class="wardrobe" style="--c:${col(k.color)};margin-top:10px">${decoList(k).map(d=>shopCard(k,d,'dec')).join('')}</div>
     <p class="note">Dans la chambre, certaines décos réagissent quand on les touche.</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
 }
+let buyArm=null;
 function buy(k,it){
   if(owned(k,it.id))return true;
-  if(starsOf(k)<it.cost){SFX.no();toast(`Il faut ${it.cost} étoiles. Joue pour en gagner !`);return false}
-  k.stars=starsOf(k)-it.cost;k.owned=k.owned||{};k.owned[it.id]=true;SFX.coin();toast(it.name+' acheté !');return true;
+  if(num(k.pts)<it.cost){SFX.no();buyArm=null;toast(`Il faut ${it.cost} points. Encore ${it.cost-num(k.pts)} !`);return false}
+  if(buyArm!==it.id){buyArm=it.id;SFX.pop();toast(`Touche encore pour acheter (${it.cost} points)`);return false}
+  buyArm=null;give([k.id],'Mochi : '+it.name,-it.cost,'r');k=kidOf(k.id);k.owned=k.owned||{};k.owned[it.id]=true;SFX.coin();toast(it.name+' acheté !');return true;
 }
 
 /* ---------- interactions mochi ---------- */
@@ -1023,20 +1023,20 @@ setInterval(checkPoops,10000);
 function gameEnd(k,type,won,stars,msg){
   if(game){game.stop();game=null}
   k=kidOf(k.id)||k;
-  mat(k);const p=petOf(k);p.j=Math.min(100,p.j+8);p.e=Math.max(0,p.e-3);
-  const got=awardStars(k,stars);
+  mat(k);const p=petOf(k),j0=Math.round(fl(p.j)),joy=4+Math.max(1,Math.min(5,stars))*4;p.j=Math.min(100,fl(p.j)+joy);p.e=Math.max(0,p.e-3);countGame(k);commit(false);
+  const gain=Math.round(p.j)-j0,left=Math.max(0,S.starCap-gamesToday(k));
   won?SFX.win():SFX.oups();
-  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:24px;margin:6px 0">${got?`+${got} ${GEM} étoiles`:'Plus d’étoiles pour aujourd’hui'}</p><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="${type}">Rejouer</button></div></div>`;
+  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:22px;margin:6px 0">${gain>0?`+${gain} ❤️ de bonheur`:'❤️ Ton mochi est déjà super heureux !'}</p><div class="bar" style="margin:4px auto;max-width:240px"><i style="width:${Math.round(p.j)}%;background:#ff5fa2"></i></div><p class="note">${msg}</p><p class="note">${left?`Encore ${left} partie${left>1?'s':''} aujourd’hui.`:'C’est fini pour aujourd’hui. À demain !'}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${left?`<button class="btn pink" data-replay="${type}">Rejouer</button>`:''}</div></div>`;
   pendingRender=true;
 }
 function playSheet(){
   const k=kidOf(petKid);if(!k)return;const s=stats(k),d=today(),n=k.gs&&k.gs.d===d?num(k.gs.n):0,en=k.es&&k.es.d===d?num(k.es.n):0,lv=Math.max(level(xpOf(k)),2);
   const G=little(k)?[['bulles','Bulles dansantes','Éclate les bulles, le mochi danse !',0],['pluie','Pluie d’étoiles','Attrape les étoiles qui tombent.',0],['memory','Memory des mochis','Retrouve les paires.',0],['nourris','Nourris le mochi','Compte les fruits.',0]]
-    :[['boutique','La boutique du mochi','Rends la monnaie aux clients.',0],['course','Course du ninja','Saute au-dessus des obstacles !',0],['combat','Combat','Affronte les onis. Tape au bon moment !',0],['danse','Danse','Suis le rythme avec les flèches.',0]];
+    :[['course','Course du ninja','Saute au-dessus des obstacles !',0],['slash','Mochi Slash','Tranche les fruits, évite les bombes.',0],['blaster','Mochi Blaster','Pilote, tire, bats le Roi Oni !',0],['boutique','La boutique','Vendeur ou client : gère l’argent.',0]];
 
-  const pic={boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
-  const tired=s.sl||s.e<15||sessOn();
-  openSheet(`<h3>On joue ?</h3><p class="note">Étoiles gagnées aujourd’hui : ${n} / ${S.starCap}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi est fatigué : il doit se reposer avant de jouer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
+  const pic={slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
+  const tired=s.sl||s.e<15||sessOn()||n>=S.starCap;
+  openSheet(`<h3>On joue ?</h3><p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n} / ${S.starCap}${n>=S.starCap?'<br>C’est fini pour aujourd’hui, à demain !':tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi est fatigué : il doit se reposer avant de jouer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
 }
 function combat(k){
@@ -1221,7 +1221,7 @@ const PAL={H:'#2b2f5c',B:'#3a7bd5',Y:'#ffc93c',K:'#f6d2b0',W:'#ffffff',D:'#1b1b2
 const ROCK=["...GGGG...","..GGGGGG..",".GGgGGGGG.","GGGGGGgGGG","GgGGGGGGGG","GGGGGGGGgG"],ONI=["....Y.....","...OOOO...","..OOOOOO..",".OWDOOWDO.",".OOOOOOOO.",".OoWoWoOO.","..OOOOOO..","..o....o.."],STARP=["...S...",".SSSSS.","..SSS..",".S...S."];
 function pix(ctx,map,x,y,s){for(let r=0;r<map.length;r++)for(let c=0;c<map[r].length;c++){const ch=map[r][c];if(ch!=='.'&&PAL[ch]){ctx.fillStyle=PAL[ch];ctx.fillRect(Math.round(x+c*s),Math.round(y+r*s),s,s)}}}
 function runner(k){
-  openSheet(`<div class="game"><h3>Course du ninja</h3><p class="note">Touche l’écran pour sauter (2 fois pour un double saut)</p><canvas id="cv" class="cv"></canvas><div class="hp"><span id="rd">0 m</span><span id="rs">0 étoiles</span></div><button class="btn pink big" id="jmp">Saute !</button><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  openSheet(`<div class="game"><h3>Course du ninja</h3><p class="note">Touche l’écran pour sauter (2 fois pour un double saut)</p><canvas id="cv" class="cv"></canvas><div class="hp"><span id="rd">0 m</span><span id="rs">0 étoiles</span><span>Record ${glv(k,'runBest',0)} m</span></div><button class="btn pink big" id="jmp">Saute !</button><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
   const cv=$('#cv'),W=cv.clientWidth,H=Math.round(W*.6),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.imageSmoothingEnabled=false;
   const s=Math.max(4,Math.round(W/80)),gy=H-24,pw=12*s,ph=14*s;
   let y=gy-ph,vy=0,jumps=0,speed=W/180,dist=0,stars=0,obs=[],coins=[],next=150,cnext=70,raf=0,frame=0,over=false,last=performance.now();
@@ -1240,11 +1240,11 @@ function runner(k){
     obs=obs.filter(o=>o.x>-80);coins=coins.filter(c=>c.x>-40&&!c.got);
     pix(ctx,NINJA[y<gy-ph-1?1:(Math.floor(frame/6)%2)],s*14,y,s);
     $('#rd').textContent=Math.floor(dist)+' m';$('#rs').textContent=stars+' étoile'+(stars>1?'s':'');
-    if(over){SFX.ouch();buzz(150);const st=Math.min(5,1+stars+Math.floor(dist/150));setTimeout(()=>gameEnd(k,'course',dist>60,st,`${Math.floor(dist)} mètres et ${stars} étoiles ramassées.`),500);cancelAnimationFrame(raf);return}
+    if(over){SFX.ouch();buzz(150);const st=Math.min(5,1+stars+Math.floor(dist/150));const rb=glv(k,'runBest',0),rec=Math.floor(dist)>rb;if(rec)glset(k,'runBest',Math.floor(dist));setTimeout(()=>gameEnd(k,'course',dist>60,st,`${Math.floor(dist)} mètres et ${stars} étoiles ramassées.${rec?' Nouveau record !':' Record : '+rb+' m'}`),500);cancelAnimationFrame(raf);return}
     raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
-function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris})[g](k)}
+function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster})[g](k)}
 
 
 /* ================= ÉCOLE ================= */
@@ -1260,12 +1260,12 @@ function record(k,skill,score,errs){
   return msg;
 }
 function schoolReward(k,pts,label,score){
-  const got=pts?eduAward(k,pts,label):0;awardStars(kidOf(k.id)||k,2);
+  const got=pts?eduAward(k,pts,label):0;{const x=kidOf(k.id)||k;mat(x);const pp=petOf(x);pp.j=Math.min(100,fl(pp.j)+8);commit(false)}
   return got;
 }
 function finishScreen(k,title,score,msg,got,replay){
   game=null;pendingRender=true;
-  $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="res">${monster(k,{expr:score>=7?'love':'happy',cls:'jump'})}</div><p class="f" style="font-size:26px;margin:4px 0">${score}/10</p>${msg?`<p style="font-weight:800">${esc(msg)}</p>`:''}<p class="note">${got?`+${got} bons points · `:''}+2 ${GEM} étoiles</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${replay?`<button class="btn pink" data-les="${replay}">Encore</button>`:''}</div></div>`;
+  $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="res">${monster(k,{expr:score>=7?'love':'happy',cls:'jump'})}</div><p class="f" style="font-size:26px;margin:4px 0">${score}/10</p>${msg?`<p style="font-weight:800">${esc(msg)}</p>`:''}<p class="note">${got?`+${got} bons points · `:''}+8 ❤️ de bonheur pour le mochi</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${replay?`<button class="btn pink" data-les="${replay}">Encore</button>`:''}</div></div>`;
   score>=7?SFX.win():SFX.ding();say(score>=7?'Bravo ! Super travail !':'Bien joué, on continue à s’entraîner !');
 }
 
@@ -1893,46 +1893,191 @@ function openSkill(k,id){
 }
 
 /* ================= NOUVEAUX JEUX DU MOCHI ================= */
-const SHOP=[['🍙','Onigiri',3],['🍡','Dango',2],['🧃','Jus',2],['🍜','Ramen',7],['🎴','Cartes',6],['🪁','Cerf-volant',9],['🧸','Peluche',12],['🎈','Ballon',1],['📒','Carnet',4],['🍫','Chocolat',3]];
-const MONEY=[[20,'b'],[10,'b'],[5,'b'],[2,'c'],[1,'c'],[.5,'c'],[.2,'c'],[.1,'c']];
-const eur=v=>(Math.round(v*100)/100).toFixed(v%1?2:0).replace('.',',')+' €';
-function boutique(k){
-  const lv=sch2(kidOf(k.id)||k).lv.mult,cents=lv>=5;let round=0,good=0,tot=0;const N=6;
-  game={stop(){}};
+/* ================= JEUX v2 : hasard sans répétition, niveaux qui s'adaptent ================= */
+const BAGS={};
+function bag(key,arr){let b=BAGS[key];if(!b||!b.length){b=BAGS[key]=shuffle(arr.slice());if(b.length>1&&b[b.length-1]===BAGS[key+'#'])[b[0],b[b.length-1]]=[b[b.length-1],b[0]]}const v=b.pop();BAGS[key+'#']=v;return v}
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function glv(k,g,d){const x=kidOf(k.id)||k;x.gl=x.gl&&typeof x.gl==='object'?x.gl:{};return Number.isFinite(+x.gl[g])?+x.gl[g]:d}
+function glset(k,g,v){const x=kidOf(k.id)||k;x.gl=x.gl&&typeof x.gl==='object'?x.gl:{};x.gl[g]=v}
+function svgImg(svg){const i=new Image(),vb=(svg.match(/viewBox="([^"]+)"/)||[,'0 0 240 240'])[1].split(/[ ,]+/).map(Number);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}" height="${vb[3]}" `));return i}
+
+/* ---------- Emilie : nourris le mochi (4 niveaux) ---------- */
+function nourris(k){
+  const L=glv(k,'nourris',1),FR=['🍓','🍎','🍌','🥕','🍒','🍇','🍑','🥝','🍐','🍊'];let round=0,good=0;const N=5;
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const draw=()=>{
-    const it=shuffle(SHOP.slice()).slice(0,ri(1,lv>=5?3:2));let price=it.reduce((a,x)=>a+x[2],0);if(cents)price+=pick([0,.5,.2,.8,.3]);price=Math.round(price*10)/10;
-    const pay=[5,10,20,50].find(x=>x>price+.01)||50,change=Math.round((pay-price)*100)/100;let given=0,coins=[];
-    const upd=()=>{$('#gv').textContent=eur(given);$('#tray').innerHTML=coins.map((c,j)=>`<button class="money ${c<5?'coin':'bill'}" data-rm="${j}">${eur(c)}</button>`).join('')||'<span class="note">Touche les pièces pour rendre la monnaie</span>'};
-    $('#sheet').innerHTML=`<div class="game"><h3>La boutique du mochi · client ${round+1}/${N}</h3><div class="shop glass"><div class="cust">${monster({...k,color:pick(COLORS),style:pick(['guerrier','princesse'])},{lv:ri(5,15),expr:'happy'})}</div><div class="ticket">${it.map(x=>`<div><span>${x[0]} ${x[1]}</span><b>${eur(x[2])}</b></div>`).join('')}${cents&&price%1?`<div><span>Emballage</span><b>${eur(Math.round((price-it.reduce((a,x)=>a+x[2],0))*100)/100)}</b></div>`:''}<div class="tot"><span>Total</span><b>${eur(price)}</b></div><div class="paid">Le client paie avec <b>${eur(pay)}</b></div></div></div>
-      <p class="f" style="font-size:20px;margin:8px 0">Rends la monnaie : <span id="gv">0 €</span></p><div class="tray glass" id="tray"></div>
-      <div class="cash">${MONEY.filter(m=>cents||m[0]>=1).map(m=>`<button class="money ${m[1]==='b'?'bill':'coin'}" data-add="${m[0]}">${eur(m[0])}</button>`).join('')}</div>
-      <div id="fb" class="fb"></div><button class="btn pink big" id="give">Rendre</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer la boutique</button></div></div>`;
-    say(`Le total fait ${eur(price).replace('€','euros')}. Le client paie avec ${pay} euros. Combien dois-tu rendre ?`);upd();
-    $('.cash').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const v=+b.dataset.add;coins.push(v);given=Math.round((given+v)*100)/100;tone(1200,1500,.06,'square',.04);upd()};
-    $('#tray').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const v=coins.splice(+b.dataset.rm,1)[0];given=Math.round((given-v)*100)/100;upd()};
+    const two=L===3,f=bag('fruit',FR);let f2=two?bag('fruit',FR.filter(x=>x!==f)):null;if(f2===f)f2=FR.find(x=>x!==f);
+    const n=L===1?bag('n1',range(5,12)):L===2?bag('n2',range(10,16)):L===3?ri(3,8):bag('n4',range(12,20)),n2=two?ri(3,8):0;
+    const items=shuffle([...Array(n+ri(2,4)).fill(f),...(two?Array(n2+ri(1,3)).fill(f2):[])]);let g1=0,g2=0;
+    const ask=two?`<span class="bigl" style="font-size:34px">${n}</span> ${f} et <span class="bigl" style="font-size:34px">${n2}</span> ${f2}`:`<span class="bigl" style="font-size:34px">${n}</span> ${f}`;
+    $('#sheet').innerHTML=`<div class="game"><h3>Nourris le mochi · niveau ${L}</h3><div class="res" style="height:120px">${monster(k,{expr:'eat',lv:Math.max(level(xpOf(k)),2)})}</div><p class="f" style="font-size:24px">Donne-lui ${ask}</p><p class="f" id="ng" style="font-size:26px;min-height:40px;word-break:break-all"></p><div class="basket${items.length>14?' sm':''}">${items.map(x=>`<button class="fr" data-f="${x}">${x}</button>`).join('')}</div><div id="fb" class="fb"></div><button class="btn pink big" id="nok">C’est fait !</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;
+    say(two?`Donne-lui ${n} et ${n2}`:`Donne-lui ${n}`);
+    const show=()=>{$('#ng').textContent=f.repeat(g1)+(two?' '+f2.repeat(g2):'')};
+    $('.basket').onclick=e=>{const b=e.target.closest('.fr');if(!b||b.classList.contains('gone'))return;b.classList.add('gone');if(b.dataset.f===f)g1++;else g2++;show();if(L<4)say(String(b.dataset.f===f?g1:g2));SFX.chomp()};
     let tries=0;
-    $('#give').onclick=()=>{if(Math.abs(given-change)<.001){if(!tries)good++;tot++;SFX.coin();say('Merci ! Au revoir !');$('#fb').style.color='var(--plus)';$('#fb').textContent='Parfait ! Le client est content.';round++;setTimeout(()=>{round<N?draw():end()},1200)}
-      else{tries++;SFX.no();$('#fb').style.color='';$('#fb').textContent=tries>=2?`Il fallait rendre ${eur(change)} : ${eur(pay)} − ${eur(price)}. Astuce : compte à partir du prix jusqu’à ${eur(pay)}.`:given>change?'Tu rends trop ! Le client est très content, mais pas ta caisse…':'Pas assez ! Compte à partir du prix jusqu’à ce que le client a donné.';if(tries>=2){tot++;round++;setTimeout(()=>{round<N?draw():end()},3500)}}}};
-  const end=()=>gameEnd(k,'boutique',good>=4,good>=6?5:good>=4?4:2,`${good} clients servis sans erreur sur ${N}.`);
+    $('#nok').onclick=()=>{if(g1===n&&g2===n2){if(!tries)good++;SFX.win();say('Miam ! Merci !');round++;setTimeout(()=>{round<N?draw():end()},1200)}
+      else{tries++;SFX.no();const less=g1<n||g2<n2;say(less?'J’ai encore faim ! Recompte.':'Oh, c’est trop ! Recommence.');$('#fb').textContent=less?'Encore !':'Trop !';g1=g2=0;show();$('.basket').querySelectorAll('.fr').forEach(x=>x.classList.remove('gone'))}}};
+  const end=()=>{let msg=`${good} repas parfaits sur ${N}.`;if(good>=4&&L<4){glset(k,'nourris',L+1);msg+=' Niveau suivant débloqué !'}else if(good<=1&&L>1){glset(k,'nourris',L-1)}gameEnd(k,'nourris',good>=3,good>=5?5:good>=3?4:2,msg)};
   openSheet('');draw();
 }
+
+/* ---------- Emilie : memory (6, 8 puis 10 paires) ---------- */
 function memoryGame(k){
-  const pairs=ageOf(k)<=4?4:6,E2=shuffle(['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🦄']).slice(0,pairs),cards=shuffle([...E2,...E2].map((e,i)=>({e,i})));let open=[],found=0,moves=0,lock=false;
+  const L=glv(k,'memory',1),pairs=[6,8,10][L-1],E2=shuffle(['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🦄','🐯','🐨','🐷','🐙','🦋','🐢']).slice(0,pairs),cards=shuffle([...E2,...E2].map((e,i)=>({e,i})));let open=[],found=0,moves=0,lock=false;
   game={stop(){}};
-  openSheet(`<div class="game"><h3>Memory des mochis</h3><p class="note">Retrouve les paires !</p><div class="mem c${pairs}">${cards.map((c,j)=>`<button class="mc" data-j="${j}"><span>${c.e}</span></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  openSheet(`<div class="game"><h3>Memory · ${pairs} paires</h3><p class="note">Retrouve les paires !</p><div class="mem c${pairs}">${cards.map((c,j)=>`<button class="mc" data-j="${j}"><span>${c.e}</span></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`);
   say('Retrouve les paires !');
   $('.mem').onclick=e=>{const b=e.target.closest('.mc');if(!b||lock||b.classList.contains('up'))return;b.classList.add('up');tone(700,900,.06,'sine',.08);open.push(b);
-    if(open.length===2){moves++;const[a,c]=open;if(cards[a.dataset.j].e===cards[c.dataset.j].e){found++;open=[];SFX.ding();a.classList.add('ok');c.classList.add('ok');if(found===pairs)setTimeout(()=>gameEnd(k,'memory',true,moves<=pairs+3?4:3,`Toutes les paires en ${moves} essais !`),700)}else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];lock=false},900)}}};
+    if(open.length===2){moves++;const[a,c]=open;if(cards[a.dataset.j].e===cards[c.dataset.j].e){found++;open=[];SFX.ding();a.classList.add('ok');c.classList.add('ok');
+      if(found===pairs)setTimeout(()=>{const top=moves<=pairs*1.8;let msg=`Toutes les paires en ${moves} essais !`;if(top&&L<3){glset(k,'memory',L+1);msg+=' La prochaine fois : plus de cartes !'}gameEnd(k,'memory',true,top?5:4,msg)},700)}
+      else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];lock=false},900)}}};
 }
-function nourris(k){
-  const max=ageOf(k)<=4?5:10;let round=0,good=0;const N=5;game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
-  const draw=()=>{const n=ri(1,max),f=pick(['🍓','🍎','🍌','🥕','🍒','🍇']);let given=0;
-    $('#sheet').innerHTML=`<div class="game"><h3>Nourris le mochi</h3><div class="res" style="height:150px" id="nm">${monster(k,{expr:'eat',lv:Math.max(level(xpOf(k)),2)})}</div><p class="f" style="font-size:26px">Donne-lui <span class="bigl" style="font-size:34px">${n}</span> ${f}</p><p class="f" id="ng" style="font-size:40px;min-height:50px"></p><div class="basket">${Array.from({length:max+2},()=>`<button class="fr">${f}</button>`).join('')}</div><div id="fb" class="fb"></div><button class="btn pink big" id="nok">C’est fait !</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;
-    say(`Donne-lui ${n}`);
-    $('.basket').onclick=e=>{const b=e.target.closest('.fr');if(!b||b.classList.contains('gone'))return;b.classList.add('gone');given++;$('#ng').textContent=f.repeat(given);say(String(given));SFX.chomp()};
-    $('#nok').onclick=()=>{if(given===n){good++;SFX.win();say('Miam ! Merci !');round++;setTimeout(()=>{round<N?draw():end()},1300)}else{SFX.no();say(given<n?'J’ai encore faim ! Recompte.':'Oh, c’est trop ! Recommence.');$('#fb').textContent=given<n?'Encore !':'Trop !';given=0;$('#ng').textContent='';$('.basket').querySelectorAll('.fr').forEach(x=>x.classList.remove('gone'))}}};
-  const end=()=>gameEnd(k,'nourris',true,good>=4?4:3,`Le mochi a bien mangé !`);
+
+/* ---------- Rodrigo : la boutique (vendeur ou client, 5 niveaux) ---------- */
+const ART=[['🍙','Onigiri',2,4],['🍡','Dango',1,3],['🧃','Jus',1,3],['🍜','Ramen',6,12],['🎴','Cartes',4,9],['🪁','Cerf-volant',8,16],['🧸','Peluche',9,25],['🎈','Ballon',1,2],['📒','Carnet',2,6],['🍫','Chocolat',1,4],['⚽','Ballon de foot',12,28],['🎮','Jeu vidéo',25,49],['👟','Baskets',30,69],['🎧','Casque',18,45],['🧩','Puzzle',7,19],['🖍️','Crayons',3,8],['🥤','Bubble tea',3,6],['📚','Manga',6,11],['🔦','Lampe',5,14],['🎒','Cartable',20,45],['🍦','Glace',2,5],['🪀','Yoyo',3,7]];
+const cents=v=>Math.round(v*100);
+const eur=v=>{const c=cents(v);return (c%100?(c/100).toFixed(2):String(c/100)).replace('.',',')+' €'};
+function boutique(k){
+  const kk=kidOf(k.id)||k,L=glv(k,'shop',Math.min(5,Math.max(1,sch2(kk).lv.mult-2)));let round=0,good=0;const N=6;
+  const DEN=[100,50,20,10,5,2,1,.5,.2,.1].filter(d=>L>=2||d>=1).filter(d=>L>=4||d<=50);
+  game={stop(){}};
+  const priceOf=a=>{let p=ri(a[2],a[3]);if(L>=2)p+=L>=3?ri(0,9)/10:pick([0,.5]);return Math.round(p*10)/10};
+  const basket=()=>{const nb=L<=1?2:L<=3?ri(2,3):ri(3,4),pool=ART.filter(a=>L>=4||a[3]<=(L<=1?9:L<=2?16:30));const it=[];while(it.length<nb){const a=bag('art'+L,pool);if(!it.includes(a))it.push(a)}const rows=it.map(a=>[a,priceOf(a)]);let tot=Math.round(rows.reduce((s,r)=>s+r[1],0)*100)/100;return{rows,tot}};
+  const ticket=(b,extra='')=>`<div class="ticket">${b.rows.map(([a,p])=>`<div><span>${a[0]} ${a[1]}</span><b>${eur(p)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${eur(b.tot)}</b></div>${extra}</div>`;
+  const header=role=>`<h3>Boutique · ${role==='vendeur'?'tu es le vendeur':'tu es le client'} · ${round+1}/${N}</h3><p class="note">Niveau ${L}</p>`;
+  const next=ok=>{if(ok)good++;round++;setTimeout(()=>{round<N?draw():end()},ok?1100:3800)};
+  const coinBtn=(v,attr)=>`<button class="money ${v<5?'coin':'bill'}" ${attr}>${eur(v)}</button>`;
+  /* rôle 1 : vendeur, rendre la monnaie */
+  const vendeur=()=>{const b=basket(),bills=[5,10,20,50,100].filter(x=>x>b.tot+.001);let pay=bills[0]||100;
+    if(L>=4&&Math.random()<.4){const t=Math.ceil(b.tot/10)*10;pay=t===b.tot?t+10:t}
+    if(L>=5&&Math.random()<.3&&b.tot%1){pay=pay+Math.round((b.tot%1)*100)/100}
+    const change=Math.round((pay-b.tot)*100)/100;let coins=[],tries=0;
+    $('#sheet').innerHTML=`<div class="game">${header('vendeur')}<div class="shop glass"><div class="cust">${monster({...k,color:pick(COLORS),style:pick(['guerrier','princesse'])},{lv:ri(5,15),expr:'happy'})}</div>${ticket(b,`<div class="paid">Le client te donne <b>${eur(pay)}</b></div>`)}</div>
+      <p class="f" style="font-size:20px;margin:8px 0">Rends la monnaie : <span id="gv">0 €</span></p><div class="tray glass" id="tray"></div>
+      <div class="cash">${DEN.filter(d=>d<=50).map(d=>coinBtn(d,`data-add="${d}"`)).join('')}</div><div id="fb" class="fb"></div><button class="btn pink big" id="give">Rendre</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer la boutique</button></div></div>`;
+    say(`Ça fait ${eur(b.tot).replace('€','euros')}. Le client donne ${eur(pay).replace('€','euros')}.`);
+    const sum=()=>Math.round(coins.reduce((s,c)=>s+c,0)*100)/100,upd=()=>{$('#gv').textContent=eur(sum());$('#tray').innerHTML=coins.map((c,j)=>coinBtn(c,`data-rm="${j}"`)).join('')||'<span class="note">Touche les pièces et billets à rendre</span>'};upd();
+    $('.cash').onclick=e=>{const x=e.target.closest('[data-add]');if(!x)return;coins.push(+x.dataset.add);tone(1200,1500,.06,'square',.04);upd()};
+    $('#tray').onclick=e=>{const x=e.target.closest('[data-rm]');if(!x)return;coins.splice(+x.dataset.rm,1);upd()};
+    $('#give').onclick=()=>{const g=sum();if(Math.abs(g-change)<.001){const few=coins.length<=minCoins(change);SFX.coin();$('#fb').style.color='var(--plus)';$('#fb').textContent=few?'Parfait, et avec le moins de pièces possible !':'Juste ! Astuce : on pouvait rendre avec moins de pièces.';next(!tries)}
+      else{tries++;SFX.no();$('#fb').style.color='';$('#fb').textContent=tries>=2?`Il fallait rendre ${eur(change)}. Compte à partir de ${eur(b.tot)} jusqu’à ${eur(pay)}.`:g>change?'Tu rends trop, ta caisse va pleurer !':'Pas assez ! Compte à partir du prix.';if(tries>=2)next(false)}};
+  };
+  /* rôle 2 : client, payer le compte juste avec son porte-monnaie */
+  const client=()=>{const b=basket(),need=cents(b.tot);let wallet=[];let r=need;for(const d of DEN){const c=cents(d);while(r>=c){if(c>=200&&Math.random()<.35&&L>=2){const h=DEN.find(x=>cents(x)<c&&c%cents(x)===0);if(h){for(let i=0;i<c/cents(h);i++)wallet.push(h);r-=c;continue}}wallet.push(d);r-=c}}
+    for(let i=0;i<ri(2,4);i++)wallet.push(pick(DEN.filter(d=>d<=20)));wallet=shuffle(wallet).sort((a,c)=>c-a);let used=[],tries=0;
+    $('#sheet').innerHTML=`<div class="game">${header('client')}<div class="shop glass"><div class="cust">${monster(k,{lv:Math.max(level(xpOf(k)),2),expr:'happy'})}</div>${ticket(b,'<div class="paid">Paie le <b>compte juste</b></div>')}</div>
+      <p class="f" style="font-size:20px;margin:8px 0">Sur le comptoir : <span id="gv">0 €</span></p><div class="tray glass" id="tray"></div>
+      <h4 style="margin:8px 0 0">Ton porte-monnaie</h4><div class="cash" id="wal"></div><div id="fb" class="fb"></div><button class="btn pink big" id="give">Payer</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer la boutique</button></div></div>`;
+    say(`Ça fait ${eur(b.tot).replace('€','euros')}. Paie le compte juste.`);
+    const sum=()=>Math.round(used.reduce((s,j)=>s+wallet[j],0)*100)/100,upd=()=>{$('#gv').textContent=eur(sum());$('#tray').innerHTML=used.map(j=>coinBtn(wallet[j],`data-rm="${j}"`)).join('')||'<span class="note">Touche ton argent pour le poser ici</span>';$('#wal').innerHTML=wallet.map((v,j)=>used.includes(j)?'':coinBtn(v,`data-add="${j}"`)).join('')};upd();
+    $('#wal').onclick=e=>{const x=e.target.closest('[data-add]');if(!x)return;used.push(+x.dataset.add);tone(1200,1500,.06,'square',.04);upd()};
+    $('#tray').onclick=e=>{const x=e.target.closest('[data-rm]');if(!x)return;used=used.filter(j=>j!==+x.dataset.rm);upd()};
+    $('#give').onclick=()=>{const g=sum();if(Math.abs(g-b.tot)<.001){SFX.coin();say('Merci, bonne journée !');$('#fb').style.color='var(--plus)';$('#fb').textContent='Compte juste, bravo !';next(!tries)}
+      else{tries++;SFX.no();$('#fb').style.color='';$('#fb').textContent=tries>=2?`Il fallait ${eur(b.tot)}. Commence par les gros billets, puis complète avec les pièces.`:g>b.tot?`Trop ! Tu as posé ${eur(g)}.`:`Il manque ${eur(Math.round((b.tot-g)*100)/100)}.`;if(tries>=2)next(false)}};
+  };
+  /* rôle 3 : client, combien me reste-t-il ? (calcul de tête) */
+  const reste=()=>{const b=basket(),have=[10,20,50,100].find(x=>x>b.tot+.001)||100,left=Math.round((have-b.tot)*100)/100;let v='',tries=0;
+    $('#sheet').innerHTML=`<div class="game">${header('client')}<div class="shop glass"><div class="cust">${monster(k,{lv:Math.max(level(xpOf(k)),2),expr:'happy'})}</div>${ticket(b,`<div class="paid">Tu as <b>${eur(have)}</b> dans ta poche</div>`)}</div>
+      <p class="f" style="font-size:20px;margin:8px 0">Combien te restera-t-il ?</p><div class="kp" id="rk"><div class="kpv" id="rkv">&nbsp;</div>${[1,2,3,4,5,6,7,8,9,',',0,'⌫'].map(x=>`<button class="kpb" data-kp="${x}">${x}</button>`).join('')}</div><div id="fb" class="fb"></div><button class="btn pink big" id="give">Valider</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer la boutique</button></div></div>`;
+    say(`Tu as ${have} euros. Combien te restera-t-il ?`);
+    const show=()=>{$('#rkv').textContent=v?v+' €':' '};
+    $('#rk').onclick=e=>{const x=e.target.closest('[data-kp]');if(!x)return;const c=x.dataset.kp;if(c==='⌫')v=v.slice(0,-1);else if(c===','){if(!v.includes(','))v=(v||'0')+','}else if(v.length<7&&!(v.includes(',')&&v.split(',')[1].length>=2))v+=c;tone(900,1000,.04,'sine',.05);show()};
+    $('#give').onclick=()=>{if(!v)return;const g=+v.replace(',','.');if(Math.abs(g-left)<.001){SFX.coin();$('#fb').style.color='var(--plus)';$('#fb').textContent=`Oui ! Il te reste ${eur(left)}.`;next(!tries)}
+      else{tries++;SFX.no();$('#fb').style.color='';$('#fb').textContent=tries>=2?`Il restait ${eur(left)} : ${eur(have)} − ${eur(b.tot)}.`:'Pas tout à fait. Astuce : arrondis le prix, puis ajuste.';v='';show();if(tries>=2)next(false)}};
+  };
+  const ROLES=L>=3?['vendeur','client','reste']:['vendeur','client'];
+  const draw=()=>{const r=bag('role'+L,ROLES);(r==='vendeur'?vendeur:r==='client'?client:reste)()};
+  const end=()=>{let msg=`${good} sur ${N} sans erreur.`;if(good>=5&&L<5){glset(k,'shop',L+1);msg+=` Niveau ${L+1} débloqué : prix plus durs !`}else if(good<=2&&L>1){glset(k,'shop',L-1);msg+=' On redescend d’un niveau pour s’entraîner.'}gameEnd(k,'boutique',good>=4,good>=6?5:good>=4?4:2,msg)};
   openSheet('');draw();
+}
+function minCoins(v){let r=cents(v),n=0;for(const c of[5000,2000,1000,500,200,100,50,20,10]){n+=Math.floor(r/c);r%=c}return n}
+
+/* ---------- Rodrigo : Mochi Slash (tranche les fruits, évite les bombes) ---------- */
+function slash(k){
+  const best=glv(k,'slashBest',0),L=Math.min(6,1+Math.floor(best/120));
+  openSheet(`<div class="game"><h3>Mochi Slash</h3><p class="note">Glisse ton doigt pour trancher. Évite les bombes 💣 !</p><canvas id="cv" class="cv" style="touch-action:none;background:linear-gradient(#2a2155,#4b3a8a)"></canvas><div class="hp"><span id="ss">0 pts</span><span id="st">60 s</span><span>Record ${best}</span></div><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  const cv=$('#cv'),W=cv.clientWidth,H=Math.round(W*1.15),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const FR=['🍉','🍊','🍎','🍍','🥝','🍑','🍋','🥥','🍇','🍓'],R=W*.075,G=H*.0008;
+  let objs=[],bits=[],trail=[],score=0,combo=0,comboT=0,spawnT=0,t0=performance.now(),last=t0,raf=0,over=false,frenzy=0,shake=0,msgs=[];
+  const launch=(kind)=>{const x=W*(.15+Math.random()*.7),vx=(W/2-x)*.006+(Math.random()-.5)*1.2,vy=-Math.sqrt(2*G*H*(.6+Math.random()*.3))*1;objs.push({x,y:H+R,vx,vy,r:kind==='gold'?R*1.1:R,rot:0,vr:(Math.random()-.5)*.1,kind,e:kind==='bomb'?'💣':kind==='gold'?'⭐':pick(FR)})};
+  const wave=()=>{const el=(performance.now()-t0)/1000,n=Math.min(6,2+Math.floor(el/15)+(L>3?1:0)+(Math.random()<.4?1:0));for(let i=0;i<n;i++)setTimeout(()=>{if(!over)launch(Math.random()<Math.min(.25,.08+el/400+L*.02)?'bomb':Math.random()<.04?'gold':'f')},i*160)};
+  const hitSeg=(o,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/l)),px=a.x+t*dx-o.x,py=a.y+t*dy-o.y;return px*px+py*py<o.r*o.r};
+  const pop=(txt,x,y,c)=>msgs.push({txt,x,y,c,t:0});
+  let swipe=0;
+  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);trail=[pt(e)];swipe=0});
+  cv.addEventListener('pointermove',e=>{if(!trail.length||over)return;const p=pt(e),a=trail[trail.length-1];trail.push(p);if(trail.length>12)trail.shift();
+    for(const o of objs){if(o.cut||!hitSeg(o,a,p))continue;o.cut=1;
+      if(o.kind==='bomb'){score=Math.max(0,score-15);shake=14;SFX.ouch();buzz([80,40,80]);pop('-15',o.x,o.y,'#ff5f5f');combo=0;continue}
+      swipe++;if(swipe>=3)pop('Combo x'+swipe+' !',o.x,o.y-30,'#7be0ad');score+=o.kind==='gold'?10:1;if(o.kind==='gold'){frenzy=performance.now()+5000;pop('FRÉNÉSIE !',W/2,H*.3,'#ffc93c');SFX.level()}else tone(500+swipe*120,300,.12,'sawtooth',.05);
+      const ang=Math.atan2(p.y-a.y,p.x-a.x);for(const s of[-1,1])bits.push({e:o.e,x:o.x,y:o.y,vx:o.vx+Math.cos(ang+Math.PI/2)*s*2,vy:o.vy*.3,r:o.r,rot:o.rot,vr:s*.08,side:s,ang});
+      for(let i=0;i<8;i++)bits.push({dot:1,x:o.x,y:o.y,vx:(Math.random()-.5)*6,vy:(Math.random()-.8)*6,c:pick(['#ff5fa2','#ffd166','#7be0ad','#ff8f5a']),life:1})}
+    });
+  const up=()=>{if(swipe>=3){score+=swipe;SFX.coin()}trail=[];swipe=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const loop=now=>{const dt=Math.min(2.5,(now-last)/16.7);last=now;const el=(now-t0)/1000,left=Math.max(0,60-el);
+    if((spawnT-=dt)<=0){if(now<frenzy){launch('f');launch('f');spawnT=14}else{wave();spawnT=Math.max(40,80-el*.7-L*5)}}
+    ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
+    ctx.clearRect(-20,-20,W+40,H+40);ctx.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<20;i++)ctx.fillRect((i*97)%W,(i*53)%H,2,2);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';
+    for(const o of objs){o.vy+=G*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;if(o.cut)continue;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);if(o.kind==='gold'){ctx.shadowColor='#ffd166';ctx.shadowBlur=20}ctx.font=`${o.r*2}px sans-serif`;ctx.fillText(o.e,0,0);ctx.restore()}
+    objs=objs.filter(o=>!o.cut&&o.y<H+R*2);
+    ctx.fillStyle='#000';for(const b of bits){b.vy+=.35*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.dot){b.life-=.03*dt;ctx.globalAlpha=Math.max(0,b.life);ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#000';continue}b.rot+=b.vr*dt;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.ang);ctx.beginPath();ctx.rect(-b.r*1.4,b.side<0?-b.r*1.4:0,b.r*2.8,b.r*1.4);ctx.clip();ctx.rotate(b.rot-b.ang);ctx.font=`${b.r*2}px sans-serif`;ctx.fillText(b.e,0,0);ctx.restore()}
+    bits=bits.filter(b=>b.y<H+60&&(!b.dot||b.life>0));
+    if(trail.length>1){ctx.lineCap='round';for(let i=1;i<trail.length;i++){ctx.strokeStyle=now<frenzy?'#ffd166':'#fff';ctx.globalAlpha=i/trail.length;ctx.lineWidth=2+i*.8;ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y);ctx.stroke()}ctx.globalAlpha=1}
+    for(const m of msgs){m.t+=dt;ctx.globalAlpha=Math.max(0,1-m.t/50);ctx.fillStyle=m.c;ctx.font='bold 22px Fredoka,Nunito,sans-serif';ctx.fillText(m.txt,m.x,m.y-m.t)}ctx.globalAlpha=1;msgs=msgs.filter(m=>m.t<50);
+    ctx.restore();
+    $('#ss').textContent=score+' pts';$('#st').textContent=Math.ceil(left)+' s';
+    if(left<=0&&!over){over=true;const rec=score>best;if(rec)glset(k,'slashBest',score);setTimeout(()=>gameEnd(k,'slash',score>=30,score>=120?5:score>=80?4:score>=40?3:2,`${score} points.${rec?' Nouveau record !':' Record à battre : '+best}`),300);return}
+    raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);game={stop(){over=true;cancelAnimationFrame(raf)}};
+}
+
+/* ---------- Rodrigo : Mochi Blaster (vaisseau, vagues d'onis, boss) ---------- */
+function blaster(k){
+  const L=glv(k,'blast',1);
+  openSheet(`<div class="game"><h3>Mochi Blaster · niveau ${L}</h3><p class="note">Glisse ton doigt pour bouger. Le tir est automatique !</p><canvas id="cv" class="cv" style="touch-action:none;background:linear-gradient(#0f1033,#2a2155)"></canvas><div class="hp"><span id="bl"></span><span id="bs">0 pts</span><span id="bw">Vague 1</span></div><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  const cv=$('#cv'),W=cv.clientWidth,H=Math.round(W*1.3),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const me=svgImg(monster(k,{lv:Math.max(level(xpOf(k)),2),expr:'fight'})),OC=['#9a7ee0','#2bb39a','#e5484d','#4a9fe0','#f2994a'],ON=OC.map(c=>svgImg(oni(c))),BOSS=svgImg(oni('#5b4a8a'));
+  const P={x:W/2,y:H*.86,s:W*.17,tx:W/2},stars=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,v:.5+Math.random()*2}));
+  let shots=[],foes=[],eb=[],pups=[],parts=[],lives=3,score=0,wave=1,waveT=0,fireT=0,inv=0,triple=0,shield=0,boss=null,raf=0,over=false,last=performance.now(),spawnT=0,killed=0;
+  const lifeUI=()=>{$('#bl').textContent='❤️'.repeat(lives)+'🤍'.repeat(Math.max(0,3-lives))};lifeUI();
+  const move=e=>{const r=cv.getBoundingClientRect();P.tx=Math.max(P.s/2,Math.min(W-P.s/2,e.clientX-r.left))};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);move(e)});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')move(e)});
+  const boom=(x,y,c,n=12)=>{for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,c,l:1})};
+  const spawn=()=>{const s=W*(.12+Math.random()*.04),pat=pick(['line','sine','dive']);foes.push({x:s/2+Math.random()*(W-s),y:-s,s,hp:1+(wave>=3?1:0)+(L>=3&&Math.random()<.3?1:0),vy:(1+wave*.25+L*.15)*(pat==='dive'?1.5:1),pat,ph:Math.random()*6,img:pick(ON),fire:wave>=2&&Math.random()<.3+L*.05?60+Math.random()*80:0})};
+  const hurt=()=>{if(inv>0)return;if(shield>0){shield=0;inv=40;SFX.pop();return}lives--;inv=90;lifeUI();SFX.ouch();buzz(120);if(lives<=0)finish(false)};
+  const finish=win=>{if(over)return;over=true;let msg=`${score} points, ${killed} onis vaincus.`;if(win){msg='Le Roi Oni est vaincu ! '+msg;if(L<6){glset(k,'blast',L+1);msg+=` Niveau ${L+1} débloqué !`}}setTimeout(()=>gameEnd(k,'blaster',win,win?(lives===3?5:4):score>=40?3:2,msg),700)};
+  const loop=now=>{const dt=Math.min(2.5,(now-last)/16.7);last=now;waveT+=dt;
+    if(!boss&&waveT>60*18){wave++;waveT=0;$('#bw').textContent=wave<=3?'Vague '+wave:'BOSS !';if(wave>3){boss={x:W/2,y:-W*.2,s:W*.42,hp:30+L*12,max:30+L*12,t:0,ph:0};foes=[];SFX.level()}else SFX.ding()}
+    if(!boss&&(spawnT-=dt)<=0){spawn();spawnT=Math.max(18,48-wave*8-L*3)}
+    P.x+=(P.tx-P.x)*.3*dt;
+    if((fireT-=dt)<=0){fireT=9;const sp=triple>0?[-.25,0,.25]:[0];for(const a of sp)shots.push({x:P.x,y:P.y-P.s*.4,vx:Math.sin(a)*9,vy:-Math.cos(a)*11});tone(900,1300,.04,'square',.015)}
+    if(triple>0)triple-=dt;if(shield>0)shield-=dt;if(inv>0)inv-=dt;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';for(const s of stars){s.y+=s.v*dt;if(s.y>H)s.y=0;ctx.globalAlpha=s.v/2.5;ctx.fillRect(s.x,s.y,2,2)}ctx.globalAlpha=1;
+    ctx.fillStyle='#7be0ff';for(const b of shots){b.x+=b.vx*dt;b.y+=b.vy*dt;ctx.beginPath();ctx.arc(b.x,b.y,4.5,0,7);ctx.fill()}
+    for(const f of foes){f.ph+=.05*dt;f.y+=f.vy*dt;if(f.pat==='sine')f.x+=Math.sin(f.ph)*2*dt;if(f.pat==='dive'&&f.y>H*.3)f.x+=(P.x-f.x)*.02*dt;
+      if(f.fire&&(f.fire-=dt)<=0){f.fire=90+Math.random()*60;eb.push({x:f.x,y:f.y+f.s/2,vx:(P.x-f.x)*.006,vy:3+L*.3})}
+      for(const b of shots)if(!b.d&&Math.abs(b.x-f.x)<f.s*.45&&Math.abs(b.y-f.y)<f.s*.45){b.d=1;f.hp--;f.flash=4;if(f.hp<=0){f.dead=1;killed++;score+=5;boom(f.x,f.y,'#ff8fc0');SFX.hit();if(Math.random()<.12)pups.push({x:f.x,y:f.y,t:pick(['triple','shield','heart'])})}}
+      if(!f.dead&&Math.abs(f.x-P.x)<(f.s+P.s)*.38&&Math.abs(f.y-P.y)<(f.s+P.s)*.38){f.dead=1;boom(f.x,f.y,'#fff');hurt()}
+      if(f.y>H+f.s)f.dead=1;
+      ctx.globalAlpha=f.flash>0?(f.flash--,.4):1;ctx.drawImage(f.img,f.x-f.s/2,f.y-f.s/2,f.s,f.s);ctx.globalAlpha=1}
+    if(boss){const b=boss;b.t+=dt;b.y+=(H*.18-b.y)*.02*dt;b.x=W/2+Math.sin(b.t*.02)*(W*.3);
+      b.ft=(b.ft??40)-dt;b.st=(b.st??160)-dt;if(b.y>H*.1&&b.ft<=0){b.ft=Math.max(25,55-L*5);const n=L>=3?5:3;for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.28;eb.push({x:b.x,y:b.y+b.s*.3,vx:Math.sin(a)*3.2,vy:Math.cos(a)*3.2})}}
+      if(b.st<=0){b.st=160;foes.push({x:Math.random()*W,y:-30,s:W*.12,hp:1,vy:2.2,pat:'dive',ph:0,img:pick(ON),fire:0})}
+      for(const s of shots)if(!s.d&&Math.abs(s.x-b.x)<b.s*.4&&Math.abs(s.y-b.y)<b.s*.4){s.d=1;b.hp--;b.flash=3;score+=1;if(Math.random()<.3)boom(s.x,s.y,'#ffd166',3)}
+      ctx.globalAlpha=b.flash>0?(b.flash--,.5):1;ctx.drawImage(BOSS,b.x-b.s/2,b.y-b.s/2,b.s,b.s);ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(W*.1,8,W*.8,10);ctx.fillStyle='#ff5fa2';ctx.fillRect(W*.1,8,W*.8*Math.max(0,b.hp)/b.max,10);
+      if(b.hp<=0){boom(b.x,b.y,'#ffd166',60);boom(b.x,b.y,'#ff5fa2',40);score+=50;boss=null;SFX.win();finish(true)}}
+    ctx.fillStyle='#ff5f5f';for(const b of eb){b.x+=b.vx*dt;b.y+=b.vy*dt;ctx.beginPath();ctx.arc(b.x,b.y,6,0,7);ctx.fill();if(Math.abs(b.x-P.x)<P.s*.3&&Math.abs(b.y-P.y)<P.s*.32){b.d=1;hurt()}}
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${W*.08}px sans-serif`;ctx.fillStyle='#000';
+    for(const p of pups){p.y+=2*dt;ctx.fillText(p.t==='triple'?'⚡':p.t==='shield'?'🛡️':'❤️',p.x,p.y);if(Math.abs(p.x-P.x)<P.s*.5&&Math.abs(p.y-P.y)<P.s*.5){p.d=1;SFX.coin();if(p.t==='triple')triple=60*8;else if(p.t==='shield')shield=60*10;else if(lives<3){lives++;lifeUI()}}}
+    for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=.03*dt;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
+    if(!(inv>0&&Math.floor(inv/5)%2)){ctx.drawImage(me,P.x-P.s/2,P.y-P.s/2,P.s,P.s);ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(P.x-8,P.y+P.s*.4);ctx.lineTo(P.x,P.y+P.s*.4+8+Math.random()*10);ctx.lineTo(P.x+8,P.y+P.s*.4);ctx.fill()}
+    if(shield>0){ctx.strokeStyle='#7be0ff';ctx.lineWidth=3;ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(P.x,P.y,P.s*.6,0,7);ctx.stroke();ctx.globalAlpha=1}
+    shots=shots.filter(b=>!b.d&&b.y>-10&&b.x>-10&&b.x<W+10);foes=foes.filter(f=>!f.dead);eb=eb.filter(b=>!b.d&&b.y<H+10);pups=pups.filter(p=>!p.d&&p.y<H+20);parts=parts.filter(p=>p.l>0);
+    $('#bs').textContent=score+' pts';
+    if(over&&!parts.length)return;raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);game={stop(){over=true;cancelAnimationFrame(raf)}};
 }
 
 
@@ -2013,7 +2158,7 @@ document.addEventListener('click',e=>{
     if(d.pet==='bath'){petMode='bath';render();toast('Frotte ton mochi !');return}
     if(d.pet==='feed'){petMode=petMode==='feed'?null:'feed';render();return}}
   if(d.game&&k){closeSheet();startGame(k,d.game);return}
-  if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&(stats(k).e<15||stats(k).sl)){closeSheet();toast('Trop fatigué : il faut dormir !');return}startGame(k,d.replay);return}
+  if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&gamesToday(k)>=S.starCap){closeSheet();toast('Plus de parties pour aujourd’hui !');return}if(!edu&&(stats(k).e<15||stats(k).sl)){closeSheet();toast('Trop fatigué : il faut dormir !');return}startGame(k,d.replay);return}
   if(d.food){const f=FOODS.find(x=>x.id===d.food);if(f)feed(f,b);return}
   if(d.bravo){const ids=[...sel];closeSheet();for(const id of ids){const kk=kidOf(id);if(!kk)continue;(kk.bravoQ=kk.bravoQ||[]).push({txt:d.bravo,pts:2,by:S.parent})}give(ids,'Je t’ai vu : '+d.bravo,2,'bravo');return}
   if(d.bravok){const kk=kidOf(d.bravok);if(!kk)return;openSheet(`<h3>⭐ Je t’ai vu, ${esc(kk.name)} !</h3><div class="chips" style="margin-top:10px">${BRAVO.map(b=>`<button class="chip" data-bravo2="${esc(kk.id)}|${esc(b)}">${esc(b)}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);return}
@@ -2036,14 +2181,14 @@ document.addEventListener('click',e=>{
   if(d.act==='decodone'){decoEdit=false;commit();return}
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
-  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a))return}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
+  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]){k.equip=k.equip||{};k.equip[a.slot]=a.id}
     commit(false);pendingRender=true;wardrobe();return}
-  if(d.dec&&k){const it=DECO.find(x=>x.id===d.dec);if(!it||it.lv>level(xpOf(k)))return;if(!owned(k,it.id)){if(!buy(k,it))return}else{k.decoOff=k.decoOff||{};k.decoOff[it.id]=!k.decoOff[it.id];SFX.pop()}commit(false);pendingRender=true;decoSheet();return}
+  if(d.dec&&k){const it=DECO.find(x=>x.id===d.dec);if(!it||it.lv>level(xpOf(k)))return;if(!owned(k,it.id)){if(!buy(k,it)){decoSheet();return}}else{k.decoOff=k.decoOff||{};k.decoOff[it.id]=!k.decoOff[it.id];SFX.pop()}commit(false);pendingRender=true;decoSheet();return}
   if(d.act==='rename'&&k){openForm('Nom du mochi',[{k:'mname',label:'Nom',value:k.mname||'',req:true}],v=>{k.mname=v.mname});return}
   if(d.act==='parent'){openForm('Prénom affiché',[{k:'parent',label:'Bonjour…',value:S.parent,req:true}],v=>{S.parent=v.parent});return}
   if(d.act==='educap'){openForm('Points gagnés en apprenant',[{k:'cap',label:'Maximum par enfant et par jour',type:'number',value:S.eduCap}],v=>{S.eduCap=Math.max(0,num(v.cap))});return}
-  if(d.act==='cap'){openForm('Étoiles des jeux',[{k:'cap',label:'Maximum par enfant et par jour',type:'number',value:S.starCap}],v=>{S.starCap=Math.max(0,num(v.cap))});return}
+  if(d.act==='cap'){openForm('Parties de jeux',[{k:'cap',label:'Parties maximum par enfant et par jour',type:'number',value:S.starCap}],v=>{S.starCap=Math.max(0,num(v.cap))});return}
   if(d.act==='season'){openForm('Décor de saison',[{k:'s',label:'Choisis (Automatique change tout seul selon la date)',type:'choice',opts:[['auto','Automatique'],...Object.entries(SEASONS)],value:S.season||'auto'}],v=>{S.season=v.s});return}
   if(d.act==='sound'){S.sound=!S.sound;commit();return}
   if(d.act==='logout'&&fbApi){fbApi.out();return}
