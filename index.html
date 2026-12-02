@@ -286,6 +286,11 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .deco .treasure{opacity:0;transition:.3s}.deco.open .treasure{opacity:1}
 .deco.rock{animation:rock 1s ease}@keyframes rock{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .deco.spin .discob{animation:spin 1.5s linear 2;transform-origin:20px 36px}
+.room.edit .deco[data-mv]{outline:2px dashed var(--pink);outline-offset:2px;border-radius:8px;cursor:move;touch-action:none}
+.deco.drag{opacity:.85;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.syl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.syl .ear{min-height:36px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 14px Nunito,sans-serif}
+.lt.q{background:#fff;color:#8b6cf0;border:3px dashed #8b6cf0}
 @keyframes press{50%{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}}
 </style>
 </head>
@@ -503,7 +508,7 @@ const SEED=()=>({parent:'Papa',sound:true,pin:'',starCap:20,eduCap:15,kids:[
   {id:'emilie',name:'Emilie',mname:'',style:'princesse',color:'#ec6fa3',pts:64,xp:64,equip:{}}],...EXAMPLE(),log:[]});
 const norm=d=>{d=d&&typeof d==='object'?d:{};const a=x=>Array.isArray(x)?x:[];return{parent:typeof d.parent==='string'?d.parent:'Papa',sound:d.sound!==false,pin:typeof d.pin==='string'?d.pin:'',starCap:Number.isFinite(+d.starCap)?Math.max(0,num(d.starCap)):20,eduCap:Number.isFinite(+d.eduCap)?Math.max(0,num(d.eduCap)):15,kids:a(d.kids).filter(k=>k&&k.id),tasks:a(d.tasks),rewards:a(d.rewards),log:a(d.log)}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let fbUser=null,fbOK=false,fbApi=null;
+let fbUser=null,fbOK=false,fbApi=null,decoEdit=false,DG=null;
 let S=null,tab='points',sel=new Set(),petKid=null,petMode=null,petExpr=null,mode='local',ref=null,canWrite=true,saving=false,dirty=false,timer=null,lastUndo=null,busy=false,pendingRender=false,unlockedUntil=0,lvQueue=[],confirmReward=null,lampOn=false,game=null;
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l)S=norm(l)}catch(e){}
 try{const t=localStorage.getItem(LS+'-tab');if(t&&t!=='parents')tab=t;petKid=localStorage.getItem(LS+'-kid')}catch(e){}
@@ -523,7 +528,7 @@ function stats(k,now=Date.now()){
   const p=petOf(k);let h=fl(p.h),c=fl(p.c),j=fl(p.j),e=fl(p.e),t=fl(p.t)||now;
   if(now-t>14*864e5)t=now-14*864e5;
   while(t<now){const dt=Math.min(9e5,now-t),hr=dt/36e5,sl=asleepAt(k,t+dt/2);
-    if(sl){h-=1.5*hr;c-=.8*hr;e+=14*hr}else{h-=4*hr;c-=2.5*hr;j-=(3+p.poops.length*2+(h<25?2:0)+(e<20?1:0))*hr;e-=5*hr}
+    if(sl){h-=1.5*hr;c-=.8*hr;e+=14*hr}else{h-=4*hr;c-=2.5*hr;j-=(3+p.poops.length*2+(h<25?2:0)+(e<20?1:0))*hr;e-=2.5*hr}
     h=clamp(h,0,100);c=clamp(c,0,100);j=clamp(j,0,100);e=clamp(e,0,100);t+=dt}
   return{h,c,j,e,sl:asleepAt(k,now)};
 }
@@ -686,12 +691,15 @@ const PAGES={
       <p class="note">Niveaux : 2 à 20 XP, 5 à 140, 9 à 440, 14 à 1040, 20 à 2090, 30 à 4640. L’XP, c’est tous les bons points gagnés : elle ne baisse jamais. Les étoiles se gagnent en jouant et servent à acheter habits et décos. Les jeux s’adaptent à l’âge (moins de 6 ans : jeux sans lecture).</p></div>`;
   }
 };
+const FIXED=new Set(['spots','filantes']);
+function decoStyle(k,d){const c=(k.decoPos||{})[d.id];if(!c||FIXED.has(d.id))return d.pos;const m=d.pos.match(/width:([\d.]+)%/),lr=d.pos.match(/left:(-?[\d.]+)%;right:(-?[\d.]+)%/);const w=m?+m[1]:lr?100-lr[1]-lr[2]:20;return `left:${fl(c.x)}%;top:${fl(c.y)}%;width:${w}%`}
 function renderDeco(k){
   const lv=level(xpOf(k)),hid=k.decoOff||{};
   const items=decoList(k).filter(d=>owned(k,d.id)&&!hid[d.id]&&d.lv<=lv);
-  const one=d=>`<button class="deco${d.act?'':' still'}${d.id==='lanterne'&&(lampOn||stats(k).sl)?' on':''}${d.id==='spots'?' on':''}" data-deco="${d.id}" style="${d.pos}" aria-label="${esc(d.name)}">${d.svg}</button>`;
-  $('#decoB').innerHTML=items.filter(d=>d.l==='b').map(one).join('')+(items.some(d=>d.id==='cerisier')?[0,1,2,3,4].map(i=>`<span class="petal" style="left:${8+i*18}%;top:${10+(i%2)*10}%;animation-delay:${i*1.2}s;position:absolute"></span>`).join(''):'');
-  $('#decoF').innerHTML=items.filter(d=>d.l==='f').map(one).join('');
+  const one=d=>`<button class="deco${d.act||(decoEdit&&!FIXED.has(d.id))?'':' still'}${d.id==='lanterne'&&(lampOn||stats(k).sl)?' on':''}${d.id==='spots'?' on':''}" data-deco="${d.id}" ${FIXED.has(d.id)?'':'data-mv="1"'} style="${decoStyle(k,d)}" aria-label="${esc(d.name)}">${d.svg}</button>`;
+  $('#decoB').innerHTML=items.map(one).join('')+(items.some(d=>d.id==='cerisier')?[0,1,2,3,4].map(i=>`<span class="petal" style="left:${8+i*18}%;top:${10+(i%2)*10}%;animation-delay:${i*1.2}s;position:absolute"></span>`).join(''):'');
+  $('#decoF').innerHTML='';
+  $('#petbox').classList.toggle('edit',decoEdit);
 }
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
@@ -714,8 +722,11 @@ function renderPet(){
   const bar=(l,v,c)=>`<div class="stat" style="--k:${c}"><span>${l}<b>${Math.round(v)}%</b></span><div class="bar"><i style="width:${Math.max(2,v)}%"></i></div></div>`;
   $('#stats').innerHTML=bar('Ventre',s.h,'#f2994a')+bar('Propre',s.c,'#4ab3e8')+bar('Câlins',s.j,'#ec6fa3')+bar('Énergie',s.e,'#8b6cf0');
   const dis=id=>(egg&&!['wear','deco','play'].includes(id))||(s.sl&&['feed','bath'].includes(id));
+  const hasDeco=decoList(k).some(d=>owned(k,d.id)&&!FIXED.has(d.id));
+  if(decoEdit){$('#ctrl').innerHTML=`<div class="glass bathbar">${ICON.deco}<span>Déplace-les !</span><button class="link" data-act="decoreset">Remettre</button><button class="btn pink" data-act="decodone">Terminé</button></div>`;$('#hint').textContent='Le mochi reste toujours devant.';return}
   $('#ctrl').innerHTML=petMode==='bath'?`<div class="glass bathbar">${ICON.bath}<span>Bain en cours… ${Math.round(s.c)}% propre</span><button class="btn pink" data-pet="bathdone">Terminé</button></div>`
     :`<div class="pacts">${[['feed','Manger'],['bath','Laver'],[s.sl?'wake':'sleep',s.sl?'Réveiller':'Dodo'],['play','Jouer'],['wear','Habits'],['deco','Déco']].map(([id,l])=>`<button class="pact glass needw${petMode===id?' on':''}" data-pet="${id}" ${dis(id)?'disabled':''}>${ICON[id]}${l}</button>`).join('')}</div>
+      ${hasDeco&&petMode!=='feed'?`<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn light" data-act="decoedit">✥ Déplacer les décos</button></div>`:''}
       ${petMode==='feed'&&!s.sl?`<div class="glass tray">${FOODS.map(f=>`<button class="food" data-food="${f.id}"><svg viewBox="0 0 48 48">${f.svg}</svg>${f.name}</button>`).join('')}</div>`:''}`;
   $('#hint').innerHTML=egg?'Le mochi sort de sa feuille au niveau 2. Gagne des bons points !':s.sl?'Chut… il dort. Il se réveille à '+DAY+'h.':petMode==='bath'?'Frotte le mochi avec ton doigt pour faire des bulles.':(k.mname?'':'<button class="link" data-act="rename">Donne-moi un nom !</button><br>')+'Gratte le mochi avec ton doigt : il ronronne !';
 }
@@ -819,6 +830,11 @@ document.addEventListener('pointermove',e=>{
       if(now-lastRender>400){lastRender=now;renderPetLight()}}
   }
 });
+document.addEventListener('touchstart',e=>{if(decoEdit&&e.target.closest&&e.target.closest('#petbox .deco[data-mv]'))e.preventDefault()},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!decoEdit||!e.target.closest)return;const el=e.target.closest('#petbox .deco[data-mv]');if(!el)return;e.preventDefault();e.stopPropagation();const r=$('#petbox').getBoundingClientRect(),er=el.getBoundingClientRect();DG={el,id:el.dataset.deco,r,ox:e.clientX-er.left,oy:e.clientY-er.top};el.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
+document.addEventListener('pointermove',e=>{if(!DG)return;const{r,el}=DG,x=clamp((e.clientX-DG.ox-r.left)/r.width*100,-10,95),y=clamp((e.clientY-DG.oy-r.top)/r.height*100,-5,95);el.style.left=x+'%';el.style.top=y+'%';el.style.right='auto';el.style.bottom='auto';DG.x=x;DG.y=y},true);
+const dropDeco=()=>{if(!DG)return;const g=DG;DG=null;g.el.classList.remove('drag');const k=kidOf(petKid);if(k&&g.x!=null){k.decoPos=k.decoPos||{};k.decoPos[g.id]={x:+g.x.toFixed(1),y:+g.y.toFixed(1)};commit(false);tone(700,900,.06,'sine',.08)}};
+document.addEventListener('pointerup',dropDeco,true);document.addEventListener('pointercancel',dropDeco,true);
 function endGesture(){
   if(!G)return;const g=G;G=null;const k=kidOf(petKid);
   if(g.sl){if(g.dist<12){SFX.snore();fx('zz',g.px,g.py-20,'z')}busy=false;if(pendingRender)render();return}
@@ -874,7 +890,7 @@ setInterval(checkPoops,10000);
 function gameEnd(k,type,won,stars,msg){
   if(game){game.stop();game=null}
   k=kidOf(k.id)||k;
-  mat(k);const p=petOf(k);p.j=Math.min(100,p.j+8);p.e=Math.max(0,p.e-10);
+  mat(k);const p=petOf(k);p.j=Math.min(100,p.j+8);p.e=Math.max(0,p.e-3);
   const got=awardStars(k,stars);
   won?SFX.win():SFX.oups();
   $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:24px;margin:6px 0">${got?`+${got} ${GEM} étoiles`:'Plus d’étoiles pour aujourd’hui'}</p><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="${type}">Rejouer</button></div></div>`;
@@ -989,22 +1005,22 @@ function rain(k){
 }
 
 /* ---------- Emilie : syllabes (rapporte des bons points) ---------- */
-const SYL=(()=>{const out=[];const C=['l','m','p','t','r','b','n','s','d','f'],V=['a','i','o','u','é'],E=['le','me','te','de','ne','se'];for(const c of C)for(const v of V)out.push(c+v);return out.concat(E,['la','les','un','une'])})();
+const SYL=(()=>{const out=[];const C=['l','m','p','t','r','b','n','s','d','f'],V=['a','i','o','u','é'],E=['le','me','te','de','ne','se'];for(const c of C)for(const v of V)out.push(c+v);return out.concat(E)})();
 function syllabes(k){
   const done=num(k.sylDone),pool=done<3?SYL.filter(s=>/^[lmp][aio]$/.test(s)):done<8?SYL.filter(s=>/^[lmptrbn][aiou]$|^(le|la|les)$/.test(s)):SYL;
-  const qs=shuffle(pool.slice()).slice(0,10);let i=0,errs=0;
+  const qs=shuffle(pool.slice()).slice(0,10);let i=0,errs=0;void 0;
+  const spell=s=>s.split('').map(c=>c==='é'?'é':c).join(' et ');
   const show=()=>{
     const s=qs[i];const ch=shuffle([s,...shuffle(pool.filter(x=>x!==s&&(x[0]===s[0]||x.slice(1)===s.slice(1)))).slice(0,2)]);while(ch.length<3)ch.push(pick(pool.filter(x=>!ch.includes(x))));
-    const parts=s.length===2&&!['un'].includes(s)?[s[0],s.slice(1)]:[s];
-    $('#sylq').innerHTML=`<div class="sylmix">${parts.length>1?`<span class="lt">${parts[0].toUpperCase()}</span><span class="pl">+</span><span class="lt v">${parts[1].toUpperCase()}</span><span class="pl">=</span>`:''}<span class="lt big2">${s.toUpperCase()}</span></div><p class="f" style="font-size:22px;margin:8px 0">Où est « ${s} » ?</p><div class="sylch">${shuffle(ch).map(c=>`<button class="syl" data-s="${c}">${c}</button>`).join('')}</div>`;
+    $('#sylq').innerHTML=`<div class="sylmix"><span class="lt">${s[0].toUpperCase()}</span><span class="pl">+</span><span class="lt v">${s.slice(1).toUpperCase()}</span><span class="pl">=</span><span class="lt q">?</span></div><p class="f" style="font-size:20px;margin:8px 0">Écoute et choisis la bonne réponse</p><div class="sylch">${shuffle(ch).map(c=>`<div class="syl" data-s="${c}" role="button" tabindex="0"><span>${c.toUpperCase()}</span><button class="ear" data-ear="${c}" aria-label="Écouter ${c}">🔊</button></div>`).join('')}</div>`;
     $('#sylp').style.width=(i*10)+'%';
-    setTimeout(()=>say(parts.length>1?`${s}. Où est ${s} ?`:`Où est ${s} ?`),250);
+    setTimeout(()=>say(`${s[0].toUpperCase()}, plus, ${s.slice(1).toUpperCase()}. Ça fait ?`),250);
   };
   openSheet(`<div class="game"><h3>Les syllabes</h3><div class="bar" style="margin:6px 0 10px"><i id="sylp" style="width:0%;background:#ff8fc0"></i></div><div class="res" style="height:120px">${monster(k,{expr:'love',lv:Math.max(level(xpOf(k)),2)})}</div><div id="sylq"></div><div class="acts" style="justify-content:center"><button class="btn light" id="again">🔊 Réécouter</button><button class="link" data-close="1">Arrêter</button></div></div>`);
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
-  $('#again').onclick=()=>say(`Où est ${qs[i]} ?`);
-  $('#sylq').addEventListener('click',e=>{const b=e.target.closest('.syl');if(!b)return;const c=b.dataset.s;
-    if(c===qs[i]){b.classList.add('ok');SFX.ding();say(c+' ! Bravo !');i++;setTimeout(()=>{if(i>=qs.length){(kidOf(k.id)||k).sylDone=done+1;game=null;const got=eduAward(k,5,'Syllabes : '+(errs?'10 trouvées':'parfait !'));$('#sheet').innerHTML=`<div class="game"><h3>Bravo ${esc(k.name)} !</h3><div class="res">${monster(k,{expr:'love',cls:'jump'})}</div><p class="f" style="font-size:24px">${got?`+${got} bons points`:'Plus de points pour aujourd’hui'}</p><p class="note">Tu as lu 10 syllabes.</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="syllabes">Encore</button></div></div>`;SFX.win();say('Bravo '+k.name+' ! Tu as gagné des points !');pendingRender=true}else show()},900)}
+  $('#again').onclick=()=>say(`${qs[i][0].toUpperCase()}, plus, ${qs[i].slice(1).toUpperCase()}. Ça fait ?`);
+  $('#sylq').addEventListener('click',e=>{const ear=e.target.closest('.ear');if(ear){e.stopPropagation();say(ear.dataset.ear);return}const b=e.target.closest('.syl');if(!b)return;const c=b.dataset.s;
+    if(c===qs[i]){b.classList.add('ok');SFX.ding();$('.lt.q').textContent=c.toUpperCase();say(c+' ! Bravo !');i++;setTimeout(()=>{if(i>=qs.length){(kidOf(k.id)||k).sylDone=done+1;game=null;const got=eduAward(k,5,'Syllabes : '+(errs?'10 trouvées':'parfait !'));$('#sheet').innerHTML=`<div class="game"><h3>Bravo ${esc(k.name)} !</h3><div class="res">${monster(k,{expr:'love',cls:'jump'})}</div><p class="f" style="font-size:24px">${got?`+${got} bons points`:'Plus de points pour aujourd’hui'}</p><p class="note">Tu as lu 10 syllabes.</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="syllabes">Encore</button></div></div>`;SFX.win();say('Bravo '+k.name+' ! Tu as gagné des points !');pendingRender=true}else show()},900)}
     else{errs++;b.classList.add('no');SFX.no();say(c+'. Essaie encore !');setTimeout(()=>b.classList.remove('no'),500)}});
   show();
 }
@@ -1100,10 +1116,10 @@ function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.closest('#form')||b.id==='tundo'||b.id==='atk'||d.lane)return;
-  if(d.tab){const go=()=>{tab=d.tab;petMode=null;confirmReward=null;closeSheet();render();scrollTo({top:0})};if(d.tab==='parents')gate(go);else go();return}
+  if(d.tab){const go=()=>{tab=d.tab;petMode=null;decoEdit=false;confirmReward=null;closeSheet();render();scrollTo({top:0})};if(d.tab==='parents')gate(go);else go();return}
   if(d.close){if(!b.closest('#form'))closeSheet();return}
   if(d.sel){sel.has(d.sel)?sel.delete(d.sel):sel.add(d.sel);render();return}
-  if(d.pk){petKid=d.pk;petMode=null;confirmReward=null;render();return}
+  if(d.pk){petKid=d.pk;petMode=null;decoEdit=false;confirmReward=null;render();return}
   if(!canWrite&&(d.act&&!['export','sound'].includes(d.act)||d.give||d.reward||d.undo||d.edit||d.add||d.acc||d.dec||d.food||d.poop||d.pet))return;
   const k=kidOf(petKid);
   if(d.act==='give'){if(!sel.size){toast('Sélectionne d’abord un enfant');return}gate(giveSheet);return}
@@ -1125,7 +1141,10 @@ document.addEventListener('click',e=>{
   if(d.game&&k){closeSheet();startGame(k,d.game);return}
   if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&(stats(k).e<15||stats(k).sl)){closeSheet();toast('Trop fatigué : il faut dormir !');return}startGame(k,d.replay);return}
   if(d.food){const f=FOODS.find(x=>x.id===d.food);if(f)feed(f,b);return}
-  if(d.deco){decoTap(d.deco,b);return}
+  if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
+  if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
+  if(d.act==='decodone'){decoEdit=false;commit();return}
+  if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
   if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a))return}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]){k.equip=k.equip||{};k.equip[a.slot]=a.id}
