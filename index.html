@@ -56,8 +56,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .cta{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin:34px 0 8px;min-height:68px;border-radius:999px;background:linear-gradient(90deg,#ec7fb1,#f0a07c);color:#fff;font:600 22px Fredoka,Nunito,sans-serif;box-shadow:0 12px 26px rgba(229,101,154,.35);border:2px solid rgba(255,255,255,.7)}
 .cta i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--pink);display:grid;place-items:center;font-style:normal;font-size:26px}
 .cta.off{filter:saturate(.4);opacity:.75}
-nav{position:fixed;left:max(10px,calc(50% - 320px));right:max(10px,calc(50% - 320px));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);padding:8px;border-radius:30px;z-index:20}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--mute);border-radius:20px;padding:6px 0}
+nav{position:fixed;left:max(10px,calc(50% - 320px));right:max(10px,calc(50% - 320px));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:30px;z-index:20}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:12px;color:var(--mute);border-radius:20px;padding:6px 0}
 nav svg{width:28px;height:28px}
 nav button.on{color:var(--pink)}
 nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);border-radius:50%;padding:3px;width:34px;height:34px;margin:-3px 0}
@@ -291,6 +291,37 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .syl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .syl .ear{min-height:36px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 14px Nunito,sans-serif}
 .lt.q{background:#fff;color:#8b6cf0;border:3px dashed #8b6cf0}
+
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:22px;text-align:left}
+.lcard b{font:600 18px Fredoka,Nunito,sans-serif}.lcard small{color:var(--mute);font-weight:700}
+.tag.new{background:#ffe3f0;color:#c2185b}
+.sess .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.qdcr{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.qdcr span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--k) 25%,transparent);color:var(--k);font:700 20px Fredoka,sans-serif;opacity:.6}
+.qdcr span.on{background:var(--k);color:#fff;opacity:1;transform:scale(1.12)}.qdcr span.done{opacity:1}
+.qdcr.big span{width:auto;height:auto;padding:8px 10px;opacity:1;flex:1;font-size:26px}.qdcr.big small{display:block;font:800 11px Nunito,sans-serif;color:var(--ink)}
+.enonce{padding:14px 16px;font:600 19px/1.6 Nunito,sans-serif;text-align:left;margin:8px 0}
+.enonce.big3{font-size:22px;text-align:center}
+.sn{border-radius:8px;padding:1px 2px;cursor:pointer}.st0 .sn:hover{background:color-mix(in srgb,#4a9fe0 15%,transparent)}
+.sn.qok{background:color-mix(in srgb,#4a9fe0 22%,transparent);box-shadow:inset 0 -3px 0 #4a9fe0}.sn.bad,.tk.bad{background:#ffb3b3}
+.st1 .tk,.big3 .tk{border-bottom:2px dotted var(--mute);cursor:pointer;padding:0 2px;border-radius:6px}
+.tk.sel{background:#7be0ad;border-bottom-color:#1f8a5b}.tk.miss,.itm.miss{box-shadow:0 0 0 3px #2bb39a;background:#d9f7e8}
+.big3 .tk.sel{background:#ffe08a}
+.fb{min-height:22px;font-weight:800;color:var(--minus);margin:6px 0}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:8px auto}
+.kpv{grid-column:1/-1;font:700 34px Fredoka,sans-serif;background:var(--glass);border:2px solid var(--gline);border-radius:16px;padding:6px}
+.kpb{min-height:56px;border-radius:16px;background:var(--glass);border:2px solid var(--gline);font:700 24px Fredoka,sans-serif;touch-action:manipulation}
+.kpb.ok{background:#2bb39a;color:#fff}
+.lsvg{display:grid;place-items:center;min-height:60px;margin:6px 0}
+.ltext{font:600 20px/1.45 Nunito,sans-serif;margin:10px 4px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font-weight:800}.ctl span{min-width:150px;text-align:right}
+.items{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.itm{min-width:70px;min-height:54px;padding:0 12px;border-radius:14px;background:var(--glass);border:2px solid var(--gline);font:700 20px Nunito,sans-serif;position:relative}
+.m-circle .itm.mk{box-shadow:0 0 0 4px #e5484d;border-radius:999px}
+.m-strike .itm.mk{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#e5484d}
+.m-under .itm.mk{text-decoration:underline;text-decoration-thickness:4px;text-decoration-color:#3a7bd5;text-underline-offset:6px}
+.itm.no{background:#ffb3b3}
 @keyframes press{50%{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}}
 </style>
 </head>
@@ -316,6 +347,7 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 <nav class="glass" id="nav">
   <button data-tab="points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Bons points</button>
   <button data-tab="monstre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c-1-5 2-11 8-11s9 6 8 11c0 1-2 1.5-8 1.5S4 20 4 19z"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/><path d="M11 16.5q1 .8 2 0"/></svg>Mochi</button>
+  <button data-tab="ecole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.5 2.5 3 5 3s5-1.5 5-3V8"/><path d="M21 6v6"/></svg>École</button>
   <button data-tab="cadeaux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6-.5 6-1.5S14 4 12 8z"/></svg>Cadeaux</button>
   <button data-tab="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Coin parent</button>
 </nav>
@@ -640,6 +672,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('#page').innerHTML=PAGES[tab]();
   if(tab==='monstre')renderPet();
+  if(tab==='ecole'&&sessOn())tickSess();
 }
 const kidChips=()=>S.kids.length>1?`<div class="kchips">${S.kids.map(k=>`<button class="kchip glass${k.id===petKid?' on':''}" data-pk="${esc(k.id)}" style="--c:${col(k.color)}"><span>${monster(k,{view:headView})}</span>${esc(k.name)}</button>`).join('')}</div>`:'';
 const PAGES={
@@ -664,6 +697,19 @@ const PAGES={
       <div id="ctrl"></div>
       <p class="hint" id="hint"></p>`;
   },
+  ecole(){
+    const ks=S.kids.filter(k=>!little(k));
+    if(!ks.length)return `<div class="glass sec" style="text-align:center"><h2>École</h2><p class="note">Pour les plus petits, les syllabes sont dans Mochi › Jouer.</p></div>`;
+    let k=kidOf(petKid);if(!k||little(k))k=ks[0];const s=sch(k);
+    const card=(id,t,d,lvk)=>`<button class="lcard glass needw" data-les="${id}"><b>${t}</b><small>${d}</small>${lvk?`<em class="tag">${LVN(s.lv[lvk])}</em>`:s.done[id]?'<em class="tag">✓ vu</em>':'<em class="tag new">nouveau</em>'}</button>`;
+    return `${ks.length>1?`<div class="kchips">${ks.map(x=>`<button class="kchip glass${x.id===k.id?' on':''}" data-pk="${esc(x.id)}" style="--c:${col(x.color)}"><span>${monster(x,{view:headView})}</span>${esc(x.name)}</button>`).join('')}</div>`:''}
+      <h1 class="hello" style="margin:6px 0 14px">L’école de ${esc(k.name)}</h1>
+      <div class="glass sec sess">${sessOn()?`<div class="row"><b>Séance en cours</b><span class="f" id="sesst" style="font-size:28px"></span></div><div class="bar"><i id="sessbar" style="width:0%;background:#2bb39a"></i></div><p class="note">Les jeux attendent la fin. Une pause mouvement arrive après 10 minutes.</p>`:`<div class="row"><span><b>Séance de 10 minutes</b><small class="note" style="display:block;margin:0">Puis une pause pour bouger.</small></span><button class="btn pink" data-act="sess">Commencer</button></div>`}</div>
+      <div class="qdcr big"><span style="--k:#4a9fe0">Q<small>Question</small></span><span style="--k:#2bb39a">D<small>Données</small></span><span style="--k:#f2994a">C<small>Calcul</small></span><span style="--k:#8b6cf0">R<small>Réponse</small></span></div>
+      <div class="glass sec"><h2>Apprendre à apprendre</h2><div class="lgrid">${card('prob','Détective des problèmes','Trouve la question et les bonnes données.','prob')}${card('consigne','Lire une consigne','Le verbe, la condition, puis j’agis.','consigne')}${card('sos','Ma carte SOS','Savoir demander de l’aide.')}</div></div>
+      <div class="glass sec"><h2>Multiplications</h2><div class="lgrid">${card('mcomp','Comprendre','Les rectangles de points.')}${card('mast','Les astuces du ninja','Doubles, ×10, ×9…')}${card('mult','Entraînement','Le niveau s’adapte tout seul.','mult')}</div></div>
+      <p class="note" style="text-align:center">Chaque activité réussie rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
+  },
   cadeaux(){
     if(!S.kids.length)return '';
     const k=kidOf(petKid);
@@ -686,6 +732,7 @@ const PAGES={
       ${sec('Enfants',S.kids,'kid',x=>num(x.pts)+' pts')}
       ${sec('Bons points et bêtises',S.tasks,'task',x=>(num(x.pts)>0?'+':'')+num(x.pts))}
       ${sec('Cadeaux',S.rewards,'reward',x=>num(x.cost)+' pts')}
+      ${S.kids.filter(k=>!little(k)).map(k=>{const s=sch(k),errs=Object.entries(s.err).sort((a,b)=>b[1]-a[1]).slice(0,3),wk=s.hist.filter(h=>Date.now()-h.t<7*864e5);return `<div class="glass sec"><h2>Suivi école · ${esc(k.name)}</h2><div class="list">${Object.keys(SK).map(x=>{const hs=s.hist.filter(h=>h.sk===x).slice(0,5);return `<div class="item"><span class="lbl">${SK[x]}<small>${hs.length?'Derniers scores : '+hs.map(h=>h.sc+'/10').join(' · '):'Pas encore commencé'}</small></span><span class="pts">${LVN(s.lv[x])}</span></div>`}).join('')}</div><p class="note">${wk.length} activité${wk.length>1?'s':''} cette semaine.${errs.length?' À travailler : '+errs.map(([e,n])=>`${ERRN[e]||e} (${n})`).join(', ')+'.':''}</p><div class="acts">${Object.keys(SK).map(x=>`<button class="link needw" data-setlv="${esc(k.id)}|${x}">Niveau ${SK[x].split(' ')[0].toLowerCase()}…</button>`).join('')}</div></div>`}).join('')}
       <div class="glass sec"><h2>Historique</h2>${rows.length?`<div class="list">${rows.map(e=>{const kk=kidOf(e.kid),p=num(e.pts);return `<div class="item"><span class="lbl">${e.kind==='edu'?'🎓 ':''}${esc(e.label)}<small>${kk?esc(kk.name)+' · ':''}${esc(new Date(e.t).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})+' '+new Date(e.t).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</small></span><span class="pts ${p>=0?'p':'m'}">${p>0?'+':''}${p}</span><button class="link needw" data-undo="${esc(e.id)}">Annuler</button></div>`}).join('')}</div>`:'<p class="note">Rien pour l’instant.</p>'}</div>
       <div class="glass sec"><h2>Synchro et sauvegarde</h2><p class="note">${fbUser?'Synchronisé avec Firebase · '+esc(fbUser.email):mode==='db'?'Synchronisé avec ton compte Claude.':'Les données restent sur ce téléphone. Fais une copie de temps en temps.'}</p>${fbOK?`<div class="acts">${fbUser?'<button class="btn light" data-act="logout">Se déconnecter</button>':'<button class="btn pink" data-act="login">Activer la synchro</button>'}</div>`:''}<div class="acts"><button class="btn light" data-act="export">Copier une sauvegarde</button><button class="btn light needw" data-act="import">Restaurer</button></div>
       <p class="note">Niveaux : 2 à 20 XP, 5 à 140, 9 à 440, 14 à 1040, 20 à 2090, 30 à 4640. L’XP, c’est tous les bons points gagnés : elle ne baisse jamais. Les étoiles se gagnent en jouant et servent à acheter habits et décos. Les jeux s’adaptent à l’âge (moins de 6 ans : jeux sans lecture).</p></div>`;
@@ -733,7 +780,7 @@ function renderPet(){
 
 /* ---------- feuilles ---------- */
 function openSheet(html){$('#sheet').innerHTML=html;$('#dlg').hidden=false}
-function closeSheet(){if(game){game.stop();game=null}$('#dlg').hidden=true;$('#sheet').innerHTML='';if(pendingRender)render();if(lvQueue.length)setTimeout(nextLevel,200)}
+function closeSheet(){if(game){game.stop();game=null}if(pausePending){pausePending=false;setTimeout(movePause,250)}$('#dlg').hidden=true;$('#sheet').innerHTML='';if(pendingRender)render();if(lvQueue.length)setTimeout(nextLevel,200)}
 $('#dlg').addEventListener('click',e=>{if((e.target.id==='dlg'&&!game)||e.target.closest('[data-close]'))closeSheet()});
 let fstate=null;
 function openForm(title,fields,onSave,onDel){
@@ -901,8 +948,8 @@ function playSheet(){
   const G=little(k)?[['syllabes','Les syllabes','Lis « la, le, li… » avec la voix.',1],['bulles','Bulles dansantes','Éclate les bulles, le mochi danse !',0],['pluie','Pluie d’étoiles','Attrape les étoiles qui tombent.',0]]
     :[['ecole','Défi du jour : '+themeToday()[1],'10 questions. 8/10 = 3 points, 10/10 = 5 points.',1],['course','Course du ninja','Saute au-dessus des obstacles !',0],['combat','Combat','Affronte les onis. Tape au bon moment !',0],['danse','Danse','Suis le rythme avec les flèches.',0]];
   const pic={syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,ecole:`<span class="dp f" style="font-size:30px;color:#3a7bd5">${{maths:'7×8',francais:'nous…',neerlandais:'hallo!'}[themeToday()[0]]}</span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
-  const tired=s.sl||s.e<15;
-  openSheet(`<h3>On joue ?</h3><p class="note">Bons points gagnés en apprenant aujourd’hui : ${en} / ${S.eduCap} · étoiles des jeux : ${n} / ${S.starCap}${tired?'<br>Ton mochi est fatigué : seuls les jeux qui rapportent des points sont ouverts.':''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
+  const tired=s.sl||s.e<15||sessOn();
+  openSheet(`<h3>On joue ?</h3><p class="note">Bons points gagnés en apprenant aujourd’hui : ${en} / ${S.eduCap} · étoiles des jeux : ${n} / ${S.starCap}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi est fatigué : seuls les jeux qui rapportent des points sont ouverts.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
 }
 function combat(k){
@@ -1112,6 +1159,228 @@ function runner(k){
 }
 function startGame(k,g){({bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance})[g](k)}
 
+
+/* ================= ÉCOLE ================= */
+const SK={prob:'Détective des problèmes',consigne:'Lire une consigne',mult:'Multiplications'};
+const ERRN={question:'trouver la question',donnees:'trier les données',operation:'choisir le calcul',calcul:'calculer',phrase:'écrire la phrase réponse',verbe:'trouver le verbe de la consigne',condition:'repérer la condition',tache:'faire ce que demande la consigne',table:'les tables'};
+function sch(k){if(!k.sch||typeof k.sch!=='object')k.sch={};const s=k.sch;s.lv=s.lv||{};s.up=s.up||{};s.err=s.err||{};s.done=s.done||{};if(!Array.isArray(s.hist))s.hist=[];for(const x in SK)if(!s.lv[x])s.lv[x]=4;return s}
+const LVN=l=>l+'e primaire';
+function record(k,skill,score,errs){
+  k=kidOf(k.id)||k;const s=sch(k);s.hist.unshift({t:Date.now(),sk:skill,lv:s.lv[skill],sc:score});s.hist=s.hist.slice(0,60);
+  for(const e of errs)s.err[e]=num(s.err[e])+1;let msg='';
+  if(score>=9){s.up[skill]=num(s.up[skill])+1;if(s.up[skill]>=2&&s.lv[skill]<6){s.lv[skill]++;s.up[skill]=0;msg=`Bravo ! Tu passes au niveau ${LVN(s.lv[skill])} !`}}else s.up[skill]=0;
+  if(score<=5&&s.lv[skill]>3){s.lv[skill]--;s.up[skill]=0;msg=`On consolide un peu en ${LVN(s.lv[skill])}.`}
+  return msg;
+}
+function schoolReward(k,pts,label,score){
+  const got=pts?eduAward(k,pts,label):0;awardStars(kidOf(k.id)||k,2);
+  return got;
+}
+function finishScreen(k,title,score,msg,got,replay){
+  game=null;pendingRender=true;
+  $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="res">${monster(k,{expr:score>=7?'love':'happy',cls:'jump'})}</div><p class="f" style="font-size:26px;margin:4px 0">${score}/10</p>${msg?`<p style="font-weight:800">${esc(msg)}</p>`:''}<p class="note">${got?`+${got} bons points · `:''}+2 ${GEM} étoiles</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${replay?`<button class="btn pink" data-les="${replay}">Encore</button>`:''}</div></div>`;
+  score>=7?SFX.win():SFX.ding();say(score>=7?'Bravo ! Super travail !':'Bien joué, on continue à s’entraîner !');
+}
+
+/* ---------- séance de 10 minutes ---------- */
+let sessEnd=0,sessTimer=0,pausePending=false;
+const sessOn=()=>sessEnd>Date.now();
+function startSession(){sessEnd=Date.now()+10*6e4;clearInterval(sessTimer);sessTimer=setInterval(tickSess,1000);render();say('C’est parti pour 10 minutes. Les jeux attendent la fin de la séance.')}
+function tickSess(){const left=sessEnd-Date.now();
+  if(left<=0){clearInterval(sessTimer);sessEnd=0;if($('#dlg').hidden)movePause();else pausePending=true;if(tab==='ecole')render();return}
+  const el=$('#sesst');if(el){el.textContent=`${Math.floor(left/6e4)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;const b=$('#sessbar');if(b)b.style.width=(100-left/6e3).toFixed(1)+'%'}}
+const MOVES=['Fais 10 sauts sur place','Touche tes pieds 10 fois','Fais 5 squats comme un ninja','Étire-toi vers le ciel pendant 10 secondes','Marche à quatre pattes jusqu’à la porte et reviens','Va boire un verre d’eau','Fais 10 moulinets avec les bras'];
+function movePause(){
+  const m=pick(MOVES);let t=60;
+  openSheet(`<div class="game"><h3>Pause mouvement !</h3><div class="res">${monster(kidOf(petKid)||S.kids[0],{expr:'love',cls:'dance'})}</div><p class="f" style="font-size:24px">${m}</p><p class="f" id="pt" style="font-size:40px;color:var(--pink)">60</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fini pour aujourd’hui</button><button class="btn pink" data-act="sess">Encore 10 minutes</button></div></div>`);
+  say('Pause ! '+m);
+  const iv=setInterval(()=>{t--;const e=$('#pt');if(!e){clearInterval(iv);return}e.textContent=t>0?t:'Super !';if(t<=0)clearInterval(iv)},1000);
+}
+
+/* ---------- pavé numérique ---------- */
+function pad(id){return `<div class="kp" id="${id}"><div class="kpv" id="${id}v">&nbsp;</div>${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(x=>`<button class="kpb${x==='OK'?' ok':''}" data-kp="${x}">${x}</button>`).join('')}</div>`}
+function bindPad(id,onOk){let v='';const show=()=>{const e=$('#'+id+'v');if(e)e.textContent=v||' '};$('#'+id).onclick=e=>{const b=e.target.closest('[data-kp]');if(!b)return;const x=b.dataset.kp;if(x==='⌫')v=v.slice(0,-1);else if(x==='OK'){if(v)onOk(+v,()=>{v='';show()})}else if(v.length<6)v+=x;show()};show()}
+
+/* ---------- dessins de rectangles ---------- */
+function dots(r,c,split=0,max=200){const g=Math.min(16,Math.floor(max/Math.max(r,c)));let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle cx="${j*g+g/2+4}" cy="${i*g+g/2+4}" r="${g*.36}" fill="${split&&j>=split?'#ff8fc0':'#4a9fe0'}"/>`;return `<svg viewBox="0 0 ${c*g+8} ${r*g+8}" style="max-width:${Math.min(300,c*g+8)}px;width:100%">${s}${split?`<path d="M${split*g+4} 0 V${r*g+8}" stroke="#2b2160" stroke-width="2" stroke-dasharray="4 3"/>`:''}</svg>`}
+function bags(n,m){return `<svg viewBox="0 0 ${n*70} 70" style="max-width:${n*70}px;width:100%">${Array.from({length:n},(_,i)=>`<ellipse cx="${i*70+35}" cy="38" rx="30" ry="28" fill="#ffe3f0" stroke="#ff8fc0" stroke-width="3"/>${Array.from({length:m},(_,j)=>`<circle cx="${i*70+22+(j%2)*26}" cy="${24+Math.floor(j/2)*16}" r="6" fill="#4a9fe0"/>`).join('')}`).join('')}</svg>`}
+
+/* ---------- leçons animées avec voix ---------- */
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/−/g,' moins ');
+function lesson(k,title,steps,after){
+  let i=0;game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const draw=()=>{const s=steps[i];
+    $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="bar" style="margin:6px 0 12px"><i style="width:${((i+1)/steps.length*100).toFixed(0)}%;background:#4a9fe0"></i></div><div class="lsvg">${s.v||''}</div><p class="ltext">${s.t}</p><div class="acts" style="justify-content:center"><button class="btn light" id="lsay">🔊</button>${i?'<button class="btn light" id="lprev">Retour</button>':''}<button class="btn pink" id="lnext">${i<steps.length-1?'Suivant':'À moi !'}</button></div><div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`;
+    say(plain(s.t));$('#lsay').onclick=()=>say(plain(s.t));
+    if($('#lprev'))$('#lprev').onclick=()=>{i--;draw()};
+    $('#lnext').onclick=()=>{if(i<steps.length-1){i++;draw()}else after()}};
+  if($('#dlg').hidden)openSheet('');draw();
+}
+
+/* ---------- Multiplication : comprendre ---------- */
+function multComp(k){
+  lesson(k,'Comprendre la multiplication',[
+    {v:bags(3,4),t:'Multiplier, c’est ajouter plusieurs fois <b>le même nombre</b>. 4 + 4 + 4, c’est <b>3 fois 4</b>. On écrit <b>3 × 4</b>.'},
+    {v:dots(3,4),t:'On peut ranger les points en <b>rectangle</b> : 3 rangées de 4 points. On compte : 12. Donc <b>3 × 4 = 12</b>.'},
+    {v:dots(4,3),t:'Tourne le rectangle : 4 rangées de 3. Il y a toujours 12 points ! <b>3 × 4 = 4 × 3</b>. L’ordre ne change rien.'},
+    {v:dots(7,8,5),t:'Un grand calcul, c’est des petits calculs collés. <b>7 × 8</b> = 7 × 5 (bleu) + 7 × 3 (rose) = 35 + 21 = <b>56</b>.'},
+    {t:'<b>La méthode du ninja</b> : si tu ne connais pas un résultat, coupe le rectangle en morceaux que tu connais, puis additionne.'}
+  ],()=>buildArrays(k));
+}
+function buildArrays(k){
+  const T=shuffle([[3,5],[4,6],[2,7],[5,4],[3,8]]).slice(0,3);let i=0,r=1,c=1,first=0,errs=[];
+  const draw=()=>{const[a,b]=T[i];$('#sheet').innerHTML=`<div class="game"><h3>Construis ${a} × ${b}</h3><p class="note">${a} rangées de ${b} points. Utilise les boutons.</p><div class="lsvg" id="arr">${dots(r,c)}</div><div class="ctl"><span>Rangées <b id="rv">${r}</b></span><button class="btn light" data-rc="r-">−</button><button class="btn light" data-rc="r+">+</button></div><div class="ctl"><span>Points par rangée <b id="cv2">${c}</b></span><button class="btn light" data-rc="c-">−</button><button class="btn light" data-rc="c+">+</button></div><button class="btn pink big" id="chk">C’est bon !</button><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;
+    say(`Construis ${a} fois ${b}`);
+    $('#sheet').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const x=b.dataset.rc;if(x==='r-')r=Math.max(1,r-1);if(x==='r+')r=Math.min(10,r+1);if(x==='c-')c=Math.max(1,c-1);if(x==='c+')c=Math.min(10,c+1);$('#arr').innerHTML=dots(r,c);$('#rv').textContent=r;$('#cv2').textContent=c;tone(600+r*40+c*20,700,.05,'sine',.06)});
+    $('#chk').onclick=()=>{if((r===a&&c===b)||(r===b&&c===a)){SFX.ding();askTotal()}else{SFX.no();errs.push('table');say(`Pas encore. Il faut ${a} rangées de ${b}.`)}}};
+  const askTotal=()=>{const[a,b]=T[i];let tries=0;$('#sheet').innerHTML=`<div class="game"><h3>Combien de points ?</h3><div class="lsvg">${dots(a,b)}</div><p class="f" style="font-size:24px">${a} × ${b} = ?</p>${pad('kp1')}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;say('Combien de points ?');
+    bindPad('kp1',(v,clr)=>{if(v===a*b){SFX.ding();if(!tries)first++;i++;r=1;c=1;if(i<T.length)draw();else{const sc=Math.round(first/T.length*10);const got=schoolReward(k,2,'École : comprendre la multiplication');sch(kidOf(k.id)||k).done.mcomp=1;finishScreen(k,'Tu as compris !',sc,'',got,'mcomp')}}else{tries++;SFX.no();clr();say('Compte les rangées : '+Array.from({length:a},(_,j)=>b*(j+1)).join(', '))}})};
+  draw();
+}
+
+/* ---------- Multiplication : astuces ---------- */
+const TIPS={2:'×2, c’est le double.',3:'×3 = ×2 puis on ajoute une fois.',4:'×4 = le double du double.',5:'×5 = la moitié de ×10.',6:'×6 = le double de ×3.',7:'×7 = ×5 + ×2.',8:'×8 = le double de ×4.',9:'×9 = ×10 moins une fois.',10:'×10 : on ajoute un 0.'};
+function multAst(k){
+  lesson(k,'Les astuces du ninja',[
+    {t:'<b>× 2</b> : c’est le double. 2 × 8 = 8 + 8 = <b>16</b>.'},
+    {t:'<b>× 4</b> : le double du double. 4 × 7 : 7 → 14 → <b>28</b>.'},
+    {t:'<b>× 8</b> : encore un double ! 8 × 6 : 6 → 12 → 24 → <b>48</b>.'},
+    {t:'<b>× 10</b> : on ajoute un 0 à droite. 10 × 7 = <b>70</b>. Les unités deviennent des dizaines.'},
+    {t:'<b>× 5</b> : la moitié de × 10. 5 × 8 = la moitié de 80 = <b>40</b>.'},
+    {t:'<b>× 9</b> : × 10 puis on enlève une fois. 9 × 7 = 70 − 7 = <b>63</b>.'},
+    {t:'<b>× 3</b> : × 2 puis on ajoute une fois. 3 × 8 = 16 + 8 = <b>24</b>. Et <b>× 6</b>, c’est le double de × 3 !'}
+  ],()=>multDrill(k,{tips:true,count:8,skill:null,title:'Astuces'}));
+}
+
+/* ---------- Multiplication : entraînement adaptatif ---------- */
+function multQ(lv){
+  if(lv<=3){const a=pick([2,3,4,5,10]),b=ri(1,10);return Math.random()<.5?[a,b]:[b,a]}
+  if(lv===4){if(Math.random()<.2){const a=ri(2,9);return[a,pick([10,100])]}return[ri(2,10),ri(2,10)]}
+  if(lv===5){if(Math.random()<.2){const a=ri(3,45);return[a,pick([10,100,1000])]}return[ri(12,49),ri(3,9)]}
+  return Math.random()<.2?[ri(3,9)*10,ri(3,9)*10]:[ri(11,39),ri(11,25)];
+}
+function hintMult(a,b){
+  if(a*b<=100&&a<=10&&b<=10)return `<div class="lsvg">${dots(a,b,b>5?5:0,240)}</div><p class="note">${TIPS[Math.min(a,b)]||''}</p>`;
+  const big=Math.max(a,b),small=Math.min(a,b),t=Math.floor(big/10)*10,u=big-t;
+  return `<p class="note">Coupe en morceaux : ${big} × ${small} = ${t} × ${small} + ${u} × ${small} = ${t*small} + ${u*small}</p>`;
+}
+function multDrill(k,o={}){
+  const s=sch(kidOf(k.id)||k),lv=s.lv.mult,n=o.count||10;
+  const qs=Array.from({length:n},()=>{const[a,b]=multQ(o.tips?4:lv);return{a,b,first:true}});const queue=qs.slice();let done=0,good=0,errs=[];
+  game={stop(){}};
+  const draw=()=>{const q=queue[0];$('#sheet').innerHTML=`<div class="game"><h3>${o.title||'Entraînement'} · ${o.tips?'':LVN(lv)}</h3><div class="bar" style="margin:6px 0 10px"><i style="width:${done/n*100}%;background:#4a9fe0"></i></div><p class="f" style="font-size:40px;margin:10px 0">${q.a} × ${q.b} = ?</p>${o.tips&&TIPS[Math.min(q.a,q.b)]?`<p class="note">Astuce : ${TIPS[Math.min(q.a,q.b)]}</p>`:''}<div id="hint"></div>${pad('kp2')}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;
+    bindPad('kp2',(v,clr)=>{if(v===q.a*q.b){SFX.ding();queue.shift();if(q.first){good++;done++}if(queue.length)draw();else end()}else{SFX.no();clr();errs.push('table');if(q.first){q.first=false;done++;queue.push({a:q.a,b:q.b,first:false,again:true})}$('#hint').innerHTML=hintMult(q.a,q.b)+`<p class="note">La réponse est <b>${q.a*q.b}</b>. Tu la retrouveras plus loin !</p>`;queue.shift();setTimeout(()=>{if(queue.length)draw();else end()},2600)}})};
+  const end=()=>{const sc=Math.round(good/n*10);let msg='';if(!o.tips)msg=record(k,'mult',sc,errs);const got=schoolReward(k,sc>=8?3:1,o.tips?'École : astuces multiplication':`École : multiplications ${sc}/10`);if(o.tips)sch(kidOf(k.id)||k).done.mast=1;finishScreen(k,sc>=8?'Super !':'Continue comme ça !',sc,msg,got,o.tips?'mast':'mult')};
+  draw();
+}
+
+/* ---------- Détective des problèmes (Question, Données, Calcul, Réponse) ---------- */
+const NAMES=[['Léo','il'],['Nina','elle'],['Sam','il'],['Lina','elle'],['Tom','il'],['Zoé','elle'],['Noah','il'],['Inès','elle']];
+const PB=[
+  lv=>{const[N,p]=pick(NAMES),a=ri(3,lv<4?5:9),b=ri(4,lv<4?10:25),c=ri(7,11);return{s:[`${N} a [[${a} paquets|u]] de [[${b} cartes|u]].`,`${N} a [[${c} ans|x]].`,`Combien de cartes a-t-${p} en tout ?`],q:2,ops:[[`${a} × ${b}`,a*b],[`${a} + ${b}`,a+b],[`${b} − ${a}`,b-a]],ans:`${N} a ${a*b} cartes en tout.`,bad:`${N} a ${a+b} paquets.`,hint:'Plusieurs paquets pareils, « en tout » : c’est une multiplication.'}},
+  lv=>{const[N,p]=pick(NAMES),a=ri(3,lv<4?20:60),b=ri(2,lv<4?20:40),h=ri(8,11);return{s:[`Au marché, ${N} achète des pommes pour [[${a} €|u]] et du pain pour [[${b} €|u]].`,`Il est [[${h} heures|x]].`,`Combien ${N} dépense-t-${p} ?`],q:2,ops:[[`${a} + ${b}`,a+b],[`${a} − ${b}`,Math.abs(a-b)],[`${a} × ${b}`,a*b]],ans:`${N} dépense ${a+b} €.`,bad:`${N} dépense ${h} €.`,hint:'On achète deux choses : on additionne les prix.'}},
+  lv=>{const[N,p]=pick(NAMES),a=ri(lv<4?40:120,lv<4?90:350),b=ri(12,a-10),c=ri(8,15);return{s:[`Le livre de ${N} a [[${a} pages|u]].`,`${p==='il'?'Il':'Elle'} en a déjà lu [[${b}|u]].`,`Le livre coûte [[${c} €|x]].`,`Calcule le nombre de pages qu’il lui reste à lire.`],q:3,ops:[[`${a} − ${b}`,a-b],[`${a} + ${b}`,a+b],[`${a} − ${c}`,a-c]],ans:`Il reste ${a-b} pages à lire.`,bad:`Il reste ${a-c} pages à lire.`,hint:'Ce qui « reste », c’est le total moins ce qui est déjà fait.'}},
+  lv=>{const a=ri(2,lv<4?5:9),b=ri(3,lv<4?6:12),d=ri(20,90);return{s:[`[[${a} enfants|u]] se partagent [[${a*b} bonbons|u]].`,`Ils jouent dans un parc de [[${d} mètres|x]].`,`Combien de bonbons reçoit chaque enfant ?`],q:2,ops:[[`${a*b} ÷ ${a}`,b],[`${a*b} − ${a}`,a*b-a],[`${a*b} × ${a}`,a*b*a]],ans:`Chaque enfant reçoit ${b} bonbons.`,bad:`Chaque enfant reçoit ${a} bonbons.`,hint:'« Se partager », « chaque » : c’est une division.'}},
+  lv=>{const a=ri(lv<4?15:30,lv<4?40:90),b=ri(3,a-5),r=pick([4,6]);return{s:[`Dans le bus, il y a [[${a} personnes|u]].`,`À l’arrêt, [[${b} personnes|u]] descendent.`,`Le bus a [[${r} roues|x]].`,`Combien de personnes reste-t-il dans le bus ?`],q:3,ops:[[`${a} − ${b}`,a-b],[`${a} + ${b}`,a+b],[`${a} − ${r}`,a-r]],ans:`Il reste ${a-b} personnes dans le bus.`,bad:`Il reste ${a-r} personnes dans le bus.`,hint:'Des personnes descendent : il y en a moins, on soustrait.'}},
+  lv=>{const[N,p]=pick(NAMES),a=ri(2,6),b=ri(2,5),c=ri(3,9),d=ri(8,12);return{min:5,s:[`${N} achète [[${a} cahiers|u]] à [[${b} € chacun|u]] et une trousse à [[${c} €|u]].`,`${p==='il'?'Il':'Elle'} a [[${d} ans|x]].`,`Combien paie-t-${p} en tout ?`],q:2,ops:[[`(${a} × ${b}) + ${c}`,a*b+c],[`${a} + ${b} + ${c}`,a+b+c],[`(${a} × ${b}) − ${c}`,a*b-c]],ans:`${N} paie ${a*b+c} € en tout.`,bad:`${N} paie ${a+b+c} € en tout.`,hint:'D’abord le prix des cahiers (multiplication), puis on ajoute la trousse.'}},
+  lv=>{const r=ri(5,12),s=ri(8,15),o=ri(10,r*s-10),m=pick([90,100,120]);return{min:5,s:[`Un cinéma a [[${r} rangées|u]] de [[${s} sièges|u]].`,`[[${o} sièges|u]] sont occupés.`,`Le film dure [[${m} minutes|x]].`,`Combien de sièges sont libres ?`],q:3,ops:[[`(${r} × ${s}) − ${o}`,r*s-o],[`${r} + ${s} − ${o}`,r+s-o],[`(${r} × ${s}) + ${o}`,r*s+o]],ans:`Il y a ${r*s-o} sièges libres.`,bad:`Il y a ${r*s} sièges libres.`,hint:'D’abord tous les sièges (multiplication), puis on enlève ceux qui sont occupés.'}},
+  lv=>{const[N,p]=pick(NAMES),a=ri(2,4),b=ri(4,9),e=a*b+ri(5,30),s=ri(5,14);return{min:5,s:[`${N} a [[${e} €|u]].`,`${p==='il'?'Il':'Elle'} achète [[${a} livres|u]] à [[${b} € chacun|u]].`,`Sa sœur a [[${s} ans|x]].`,`Combien d’argent lui reste-t-il ?`],q:3,ops:[[`${e} − (${a} × ${b})`,e-a*b],[`${e} − ${a} − ${b}`,e-a-b],[`(${a} × ${b}) + ${e}`,a*b+e]],ans:`Il lui reste ${e-a*b} €.`,bad:`Il lui reste ${e-a-b} €.`,hint:'Calcule d’abord le prix des livres, puis enlève-le de son argent.'}}
+];
+const EXTRA=[`Le soleil brille [[depuis 3 jours|x]].`,`Son chien a [[2 ans|x]].`,`Le trajet dure [[15 minutes|x]].`,`Il fait [[18 degrés|x]].`];
+function mk(t){return t.replace(/\[\[([^|\]]+)\|(\w)\]\]/g,(m,a,b)=>`<span class="tk" data-t="${b}">${a}</span>`)}
+function detective(k){
+  const s=sch(kidOf(k.id)||k),lv=s.lv.prob,N=4;
+  const pool=PB.filter((f,i)=>lv>=5?true:i<5);
+  const probs=Array.from({length:N},()=>{const p=pick(pool)(lv);if(lv>=6){const e=pick(EXTRA);p.s.splice(p.q,0,e);p.q++}return p});
+  let pi=0,step=0,pts=0,first=true,errs=[];
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const STEPS=[['Q','Question','Touche la phrase qui contient la QUESTION : ce qu’on te demande de trouver.','#4a9fe0'],['D','Données','Touche les DONNÉES UTILES pour répondre, puis Vérifier. Attention aux pièges !','#2bb39a'],['C','Calcul','Quel CALCUL faut-il faire ?','#f2994a'],['R','Réponse','Calcule la RÉPONSE.','#8b6cf0'],['P','Phrase','Choisis la bonne PHRASE RÉPONSE.','#ec6fa3']];
+  const ok=()=>{if(first)pts++;first=true;step++;SFX.ding();draw()};
+  const bad=(e,txt)=>{if(first){errs.push(e)}first=false;SFX.no();$('#fb').innerHTML=txt;say(plain(txt))};
+  const draw=()=>{
+    if(step>4){pi++;step=0;if(pi>=N)return end()}
+    const p=probs[pi],[L,name,ins,color]=STEPS[step];
+    const text=p.s.map((t,i)=>`<span class="sn${step>0&&i===p.q?' qok':''}" data-i="${i}">${mk(t)}</span>`).join(' ');
+    let body='';
+    if(step===1)body=`<button class="btn pink" id="dchk">Vérifier</button>`;
+    if(step===2)body=`<div class="qch">${shuffle(p.ops.slice()).map(o=>`<button class="qa" data-op="${esc(o[0])}">${esc(o[0])}</button>`).join('')}</div>`;
+    if(step===3)body=`<p class="f" style="font-size:22px">${esc(p.ops[0][0])} = ?</p>${pad('kp3')}`;
+    if(step===4)body=`<div class="qch" style="grid-template-columns:1fr">${shuffle([p.ans,p.bad]).map(o=>`<button class="qa" data-ph="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    $('#sheet').innerHTML=`<div class="game"><h3>Détective · problème ${pi+1}/${N}</h3><div class="qdcr">${STEPS.map((x,i)=>`<span style="--k:${x[3]}" class="${i===step?'on':i<step?'done':''}">${x[0]}</span>`).join('')}</div><p class="note" style="font-weight:800;color:${color}">${ins}</p><div class="enonce glass st${step}">${text}</div><div id="fb" class="fb"></div>${body}<div class="acts" style="justify-content:center"><button class="btn light" id="rd">🔊 Lire</button><button class="btn light" id="hn">Indice</button><button class="link" data-close="1">Arrêter</button></div></div>`;
+    $('#rd').onclick=()=>say(plain(p.s.join(' ').replace(/\[\[([^|\]]+)\|\w\]\]/g,'$1')));
+    $('#hn').onclick=()=>{const H=['La question finit souvent par un point d’interrogation, ou commence par « Calcule », « Combien », « Quel ».','Une donnée utile, c’est un nombre dont tu as besoin pour répondre à la question. Relis la question !',p.hint,'Prends ton temps, découpe le calcul en petits morceaux.','La phrase réponse reprend les mots de la question.'];$('#fb').innerHTML=H[step];say(H[step])};
+    if(step===0)$('.enonce').onclick=e=>{const sn=e.target.closest('.sn');if(!sn)return;if(+sn.dataset.i===p.q)ok();else{sn.classList.add('bad');bad('question','Ce n’est pas la question. La question, c’est ce qu’on te demande de trouver.')}};
+    if(step===1){$('.enonce').onclick=e=>{const t=e.target.closest('.tk');if(t)t.classList.toggle('sel')};
+      $('#dchk').onclick=()=>{const tk=[...$('.enonce').querySelectorAll('.tk')],wrong=tk.filter(t=>t.classList.contains('sel')&&t.dataset.t==='x'),miss=tk.filter(t=>!t.classList.contains('sel')&&t.dataset.t==='u');
+        if(!wrong.length&&!miss.length)return ok();
+        wrong.forEach(t=>t.classList.add('bad'));miss.forEach(t=>t.classList.add('miss'));
+        bad('donnees',(wrong.length?`« ${wrong.map(t=>t.textContent).join(' », « ')} » ne sert pas pour répondre à la question. `:'')+(miss.length?`Il manque : « ${miss.map(t=>t.textContent).join(' », « ')} ».`:''));
+        $('#dchk').textContent='J’ai compris';$('#dchk').onclick=()=>{first=true;step++;draw()}}}
+    if(step===2)$('.qch').onclick=e=>{const b=e.target.closest('[data-op]');if(!b)return;if(b.dataset.op===p.ops[0][0])ok();else{b.classList.add('no');bad('operation',p.hint)}};
+    if(step===3)bindPad('kp3',(v,clr)=>{if(v===p.ops[0][1])ok();else{clr();bad('calcul',first?'Pas tout à fait. Recompte calmement, morceau par morceau.':`La réponse est ${p.ops[0][1]}.`);if(!first&&$('#fb').textContent.includes('La réponse')){setTimeout(()=>{step++;first=true;draw()},2000)}}});
+    if(step===4)$('.qch').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(b.dataset.ph===p.ans)ok();else{b.classList.add('no');bad('phrase','La phrase réponse doit répondre exactement à la question, avec le bon nombre et la bonne unité.')}};
+    if(step===0)say('Problème '+(pi+1)+'. '+plain(p.s.join(' ').replace(/\[\[([^|\]]+)\|\w\]\]/g,'$1'))+' Trouve la question.');
+  };
+  const end=()=>{const sc=Math.round(pts/(N*5)*10),msg=record(k,'prob',sc,errs);const got=schoolReward(k,sc>=7?3:1,`École : détective ${sc}/10`);finishScreen(k,'Enquête terminée !',sc,msg,got,'prob')};
+  draw();
+}
+
+/* ---------- Lire une consigne ---------- */
+const ANIM=['chat','lion','vache','poule','lapin','tigre','cheval'],OBJ=['table','vélo','pomme','crayon','livre','chaise'],VB=['manger','courir','dormir','sauter','lire','chanter'],NN=['table','chien','maison','ballon','pomme','école'],FR=['pomme','banane','fraise','poire','cerise'],NF=['chaise','voiture','crayon','lampe','tasse'];
+const CS=[
+  lv=>{const n=shuffle(Array.from({length:8},()=>ri(10,99)));return{c:'[[Entoure|v]] les nombres [[pairs|k]].',m:'circle',items:n,good:n.filter(x=>x%2===0),why:'Entourer, c’est faire un rond. Pair : le nombre se termine par 0, 2, 4, 6 ou 8.'}},
+  lv=>{const l=ri(30,70),n=shuffle(Array.from({length:8},()=>ri(10,99)));return{c:`[[Barre|v]] les nombres [[plus petits que ${l}|k]].`,m:'strike',items:n,good:n.filter(x=>x<l),why:`Barrer, c’est tracer un trait. Seulement ceux qui sont plus petits que ${l}.`}},
+  lv=>{const w=shuffle([...shuffle(VB).slice(0,3),...shuffle(NN).slice(0,4)]);return{c:'[[Souligne|v]] les [[verbes|k]].',m:'under',items:w,good:w.filter(x=>VB.includes(x)),why:'Souligner, c’est tracer un trait dessous. Un verbe, c’est une action : je peux dire « je vais … ».'}},
+  lv=>{const w=shuffle([...shuffle(ANIM).slice(0,5),...shuffle(OBJ).slice(0,2)]);return{c:'[[Barre|v]] les [[intrus|k]] : [[ce ne sont pas des animaux|k]].',m:'strike',items:w,good:w.filter(x=>OBJ.includes(x)),why:'Les intrus sont ceux qui ne vont pas avec les autres.'}},
+  lv=>{const n=shuffle(Array.from({length:8},()=>ri(10,60)));return{min:4,c:'[[Souligne|v]] les [[multiples de 5|k]].',m:'under',items:n,good:n.filter(x=>x%5===0),why:'Un multiple de 5 se termine par 0 ou 5.'}},
+  lv=>{const n=shuffle(Array.from({length:9},()=>ri(5,45)));return{min:5,c:'[[Entoure|v]] les nombres [[impairs|k]] [[plus grands que 20|k]].',m:'circle',items:n,good:n.filter(x=>x%2&&x>20),why:'Il y a deux conditions : impair ET plus grand que 20. Les deux doivent être vraies.'}},
+  lv=>{const w=shuffle([...shuffle(FR).slice(0,3),...shuffle(NF).slice(0,4)]);return{min:6,c:'Ne [[barre|v]] [[pas|k]] les fruits. [[Barre|v]] [[tout le reste|k]].',m:'strike',items:w,good:w.filter(x=>NF.includes(x)),why:'Attention au « ne… pas » ! On garde les fruits et on barre le reste.'}}
+];
+function consigne(k){
+  const s=sch(kidOf(k.id)||k),lv=s.lv.consigne,N=4;
+  const pool=CS.filter(f=>{try{return(f(lv).min||3)<=lv}catch(e){return true}});
+  const items=Array.from({length:N},()=>pick(pool)(lv));let ci=0,step=0,pts=0,first=true,errs=[];
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const words=c=>c.replace(/\[\[([^|\]]+)\|(\w)\]\]/g,(m,a,b)=>a.split(' ').map(w=>`[[${w}|${b}]]`).join(' ')).split(' ').map(w=>{const m=w.match(/^\[\[(.+)\|(\w)\]\]([.:,]?)$/);return m?`<span class="tk" data-t="${m[2]}">${m[1]}</span>${m[3]}`:`<span class="tk" data-t="">${w}</span>`}).join(' ');
+  const draw=()=>{
+    if(step>2){ci++;step=0;if(ci>=N)return end()}
+    const it=items[ci];const INS=['Touche le VERBE : ce que tu dois FAIRE.','Touche les mots qui disent QUOI choisir (la condition).','Maintenant, fais ce que dit la consigne, puis Vérifier.'];
+    $('#sheet').innerHTML=`<div class="game"><h3>Consigne ${ci+1}/${N}</h3><p class="note" style="font-weight:800">${INS[step]}</p><div class="enonce glass big3" id="cc">${words(it.c)}</div><div id="fb" class="fb"></div>${step===2?`<div class="items m-${it.m}">${it.items.map((x,i)=>`<button class="itm" data-i="${i}">${esc(x)}</button>`).join('')}</div><button class="btn pink" id="cchk" style="margin-top:10px">Vérifier</button>`:''}<div class="acts" style="justify-content:center"><button class="btn light" id="rd">🔊 Lire</button><button class="link" data-close="1">Arrêter</button></div></div>`;
+    const cc=$('#cc'),plainC=it.c.replace(/\[\[([^|\]]+)\|\w\]\]/g,'$1');$('#rd').onclick=()=>say(plainC);if(step===0)say(plainC);
+    if(step<2){cc.querySelectorAll(step===0?'[data-t="v"]':'[data-t="k"]').length;
+      cc.onclick=e=>{const t=e.target.closest('.tk');if(!t)return;const want=step===0?'v':'k';
+        if(t.dataset.t===want){t.classList.add('sel');const left=[...cc.querySelectorAll(`[data-t="${want}"]`)].filter(x=>!x.classList.contains('sel'));if(!left.length){if(first)pts++;first=true;step++;SFX.ding();setTimeout(draw,500)}}
+        else{t.classList.add('bad');setTimeout(()=>t.classList.remove('bad'),500);if(first)errs.push(step===0?'verbe':'condition');first=false;SFX.no();$('#fb').textContent=step===0?'Le verbe d’action dit ce que tu dois faire avec ton crayon : entoure, barre, souligne…':'Cherche les mots qui disent lesquels choisir.'}}}
+    else{const box=$('.items');box.onclick=e=>{const b=e.target.closest('.itm');if(b)b.classList.toggle('mk')};
+      $('#cchk').onclick=()=>{const mk=[...box.querySelectorAll('.itm')].map(b=>b.classList.contains('mk'));const good=it.items.map(x=>it.good.includes(x));const okk=mk.every((v,i)=>v===good[i]);
+        if(okk){if(first)pts++;first=true;step++;SFX.ding();draw()}else{if(first)errs.push('tache');first=false;SFX.no();box.querySelectorAll('.itm').forEach((b,i)=>{b.classList.toggle('miss',good[i]&&!mk[i]);b.classList.toggle('no',!good[i]&&mk[i])});$('#fb').textContent=it.why;say(it.why);$('#cchk').textContent='Corriger';}}}
+  };
+  const end=()=>{const sc=Math.round(pts/(N*3)*10),msg=record(k,'consigne',sc,errs);const got=schoolReward(k,sc>=7?3:1,`École : consignes ${sc}/10`);finishScreen(k,'Consignes terminées !',sc,msg,got,'consigne')};
+  draw();
+}
+
+/* ---------- Carte SOS : demander de l’aide ---------- */
+const SOS=[
+  ['Dans la consigne, il y a un mot que tu ne connais pas : « périmètre ».',['Madame, que veut dire « périmètre » ?','Je laisse l’exercice vide.','Je copie sur mon voisin.']],
+  ['Tu as relu deux fois et tu ne sais pas par où commencer.',['Je ne sais pas par où commencer, tu peux m’aider à trouver la première étape ?','C’est trop dur, j’arrête.','Je réponds au hasard.']],
+  ['Ton résultat est bizarre : ton chat pèserait 300 kg !',['Je relis la question et je vérifie mon calcul.','Je laisse comme ça, tant pis.','Je demande à mon voisin sa réponse.']],
+  ['Ça parle autour de toi et tu n’arrives pas à te concentrer.',['Je lève la main et je demande si je peux me mettre au calme.','Je crie « taisez-vous ! ».','Je fais autre chose.']],
+  ['Tu as fini une interro avant les autres.',['Je relis mes réponses une par une.','Je range tout tout de suite.','Je dérange mon voisin.']],
+  ['Tu n’as pas compris l’explication de la maîtresse.',['Je lui dis : « Je n’ai pas compris cette partie, tu peux réexpliquer autrement ? »','Je fais semblant d’avoir compris.','Je me mets en colère.']]
+];
+function sos(k){
+  lesson(k,'Ma carte SOS',[
+    {t:'Demander de l’aide, ce n’est <b>pas être nul</b>. Les champions demandent conseil à leur entraîneur !'},
+    {t:'Avant de demander : <b>1.</b> je relis la consigne, <b>2.</b> je cherche le mot ou l’étape qui bloque.'},
+    {t:'Puis je demande <b>précisément</b> : « Je ne comprends pas le mot… », « Je bloque à l’étape… », « Tu peux réexpliquer autrement ? »'},
+    {t:'Et à la fin, je <b>vérifie</b> : est-ce que ma réponse a du sens ?'}
+  ],()=>{const qs=shuffle(SOS.slice()).slice(0,4);let i=0,good=0,first=true;
+    const draw=()=>{const[sit,ch]=qs[i];$('#sheet').innerHTML=`<div class="game"><h3>Que fais-tu ? ${i+1}/4</h3><div class="enonce glass">${esc(sit)}</div><div class="qch" style="grid-template-columns:1fr">${shuffle(ch.slice()).map(c=>`<button class="qa" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`;say(sit+' Que fais-tu ?');
+      $('.qch').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c===ch[0]){if(first)good++;first=true;b.classList.add('ok');SFX.ding();say('Oui ! '+ch[0]);i++;setTimeout(()=>{if(i<4)draw();else{const sc=Math.round(good/4*10);const got=schoolReward(k,2,'École : carte SOS');sch(kidOf(k.id)||k).done.sos=1;finishScreen(k,'Tu sais demander de l’aide !',sc,'',got,'sos')}},1400)}else{first=false;b.classList.add('no');SFX.no();$('#fb').textContent='Hmm, est-ce que ça t’aide vraiment à réussir ? Essaie encore.'}}};
+    draw()});
+}
+function openLesson(k,id){if($('#dlg').hidden)openSheet('');({prob:detective,consigne,sos,mcomp:multComp,mast:multAst,mult:multDrill})[id](k)}
+
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1141,6 +1410,9 @@ document.addEventListener('click',e=>{
   if(d.game&&k){closeSheet();startGame(k,d.game);return}
   if(d.replay&&k){const edu=['ecole','syllabes'].includes(d.replay);if(!edu&&(stats(k).e<15||stats(k).sl)){closeSheet();toast('Trop fatigué : il faut dormir !');return}startGame(k,d.replay);return}
   if(d.food){const f=FOODS.find(x=>x.id===d.food);if(f)feed(f,b);return}
+  if(d.les){const kk=(k&&!little(k))?k:S.kids.find(x=>!little(x));if(kk)openLesson(kk,d.les);return}
+  if(d.act==='sess'){closeSheet();startSession();return}
+  if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;openForm('Niveau : '+SK[x],[{k:'lv',label:'Année (3 à 6)',type:'number',value:sch(kk).lv[x]}],v=>{sch(kk).lv[x]=clamp(num(v.lv),3,6)});return}
   if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
   if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
   if(d.act==='decodone'){decoEdit=false;commit();return}
