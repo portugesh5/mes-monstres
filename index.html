@@ -514,6 +514,44 @@ for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost
 const accList=k=>ACC[PR(k)?'princesse':'guerrier'];
 const HATS=new Set(['paille','petard','kabuto','diademe','micro']);
 
+
+/* ---------- évolution : chaque stade change de forme ---------- */
+const sadE=e=>e==='sad'||e==='hungry'||e==='no';
+function evo(st,pr,kc,ln,fc,hat,hair,expr,on=[]){
+  const has=(...a)=>a.some(x=>on.includes(x)),o={back:'',pre:'',over:'',top:''},rb='#ff6fa5',rbd='#d94a82',gold='#ffc93c';
+  if(pr){
+    if(st>=6&&!has('fee','capep')){o.back+=`<g class="aura">${[[36,90,'#ff9ec7'],[204,90,'#9fd8ff'],[30,150,'#ffe08a'],[210,150,'#b9a2ff']].map(([x,y,c])=>HEART(x,y,1.1,c,'opacity=".8"')).join('')}</g>`;
+      const w=`<path d="M70 150 C0 120 -8 40 30 34 C56 54 66 96 80 130Z" fill="#ffd1e8" stroke="${rbd}" stroke-width="2.5"/><path d="M66 140 C30 120 22 84 40 72" stroke="#9fd8ff" stroke-width="5" fill="none" opacity=".8"/><path d="M60 130 C40 112 36 92 44 82" stroke="#ffe08a" stroke-width="5" fill="none" opacity=".8"/><path d="M72 172 C16 186 0 158 14 138 C42 140 60 150 78 160Z" fill="#e3d4ff" stroke="${rbd}" stroke-width="2.5"/>`;o.back+=w+mir(w)}
+    else if(st>=5&&!has('fee','capep')){const w=`<path d="M70 146 C14 120 4 64 34 56 C56 70 66 104 80 132Z" fill="#e8f6ff" stroke="#8fc6ea" stroke-width="2.5" opacity=".95"/><path d="M62 132 C34 112 26 86 36 74" stroke="#bfe3fa" stroke-width="4" fill="none"/><path d="M72 172 C24 182 10 156 22 140 C44 142 60 152 78 160Z" fill="#e8f6ff" stroke="#8fc6ea" stroke-width="2.5"/>`;o.back+=w+mir(w)}
+    if(st>=6)o.back+=`<circle cx="120" cy="150" r="110" fill="${kc}" opacity=".14" class="aura"/>`;
+    if(!hat){
+      if(st===2){const e=`<path d="M100 112 Q82 34 102 26 Q118 36 112 108Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><path d="M103 100 Q92 50 102 38 Q110 52 108 100Z" fill="#ffc2d4"/>`;o.pre+=e+mir(e)}
+      if(st>=3){const e=`<path d="M64 128 L62 76 L102 100Z" fill="${fc}" stroke="${ln}" stroke-width="3" stroke-linejoin="round"/><path d="M70 116 L69 88 L92 102Z" fill="#ffc2d4"/>`;o.pre+=e+mir(e)}
+      if(st>=4&&!hair){const t=`<circle cx="48" cy="132" r="20" fill="${fc}" stroke="${ln}" stroke-width="3"/><circle cx="40" cy="126" r="6" fill="#fff" opacity=".6"/><path d="M58 112 l10 -6 l0 14z" fill="${rb}" stroke="${rbd}" stroke-width="2"/>`;o.pre+=t+mir(t)}
+      if(st>=1&&st<=2&&!has('noeud'))o.top+=`<g transform="translate(146 104) rotate(12)"><path d="M0 0 L-16 -10 L-16 10Z M0 0 L16 -10 L16 10Z" fill="${rb}" stroke="${rbd}" stroke-width="2.5" stroke-linejoin="round"/><circle r="5" fill="${rbd}"/></g>`;
+      if(st>=3&&st<=4)o.top+=`<g transform="translate(150 108) rotate(14)">${STAR(0,0,11,gold)}<circle cx="-3" cy="-3" r="2.5" fill="#fff" opacity=".8"/></g>`;
+      if(st>=5)o.top+=`<path d="M92 96 L98 74 L108 88 L120 66 L132 88 L142 74 L148 96Z" fill="${gold}" stroke="#d99a1a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="120" cy="84" r="5" fill="${rb}"/><circle cx="99" cy="84" r="3" fill="#9fd8ff"/><circle cx="141" cy="84" r="3" fill="#9fd8ff"/>`;
+    }
+    if(st>=3)o.over+=[[56,104],[186,100],[200,150]].map(([x,y])=>SPARKLE(x,y,st>=5?5:4,'#fff3a8')).join('');
+    if(st>=4)o.over+=HEART(78,190,.55,rb)+HEART(162,190,.55,rb);
+  }else{
+    const red='#e5484d',dk='#2b2350';
+    if(st>=6&&!has('cape','dragon')){o.back+=`<circle cx="120" cy="150" r="112" fill="#ffd166" opacity=".18" class="aura"/>`;o.back+=`<path d="M60 128 Q-6 196 18 216 L222 216 Q246 196 180 128 Q120 156 60 128Z" fill="#8a1f3a" stroke="#5a1024" stroke-width="3"/><path d="M60 132 Q14 190 30 212 M180 132 Q226 190 210 212" stroke="#c43a5c" stroke-width="4" fill="none"/>`}
+    if(st>=5){const fl=`<path d="M56 210 Q8 170 30 110 Q40 146 54 148 Q40 100 70 64 Q74 112 90 112 Q90 84 104 70 Q104 110 112 120Z" fill="#ff9f43" opacity=".7"/><path d="M62 206 Q32 170 46 132 Q54 156 66 156 Q60 126 80 100 Q82 130 96 132Z" fill="#ffd166" opacity=".8"/>`;o.back+=`<g class="aura">${fl+mir(fl)}</g>`}
+    if(st>=4&&!hat)o.back+=`<path d="M64 136 Q60 84 120 78 Q180 84 176 136 Q150 104 120 104 Q90 104 64 136Z" fill="${dk}" stroke="#18122e" stroke-width="3"/>`;
+    if(st>=3&&st<5&&!has('armure')){const c=`<path d="M62 196 L70 172 L92 190 L84 208 L64 208Z" fill="${dk}" stroke="#18122e" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 174 L80 196" stroke="#4a3f7a" stroke-width="2.5"/>`;o.over+=c+mir(c)}
+    if(st>=5&&!has('armure')){const sp=`<path d="M40 150 Q44 126 72 126 Q80 140 74 160 Q56 164 40 150Z" fill="#c9ced8" stroke="#6b7385" stroke-width="3"/><path d="M48 146 Q54 134 68 134" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;o.over+=sp+mir(sp)}
+    if(st>=4&&!has('echarpe','armure')){o.over+=`<path d="M62 192 Q120 214 178 192 L176 204 Q120 222 64 204Z" fill="${red}" stroke="#a82a36" stroke-width="2.5"/><path d="M160 200 Q196 196 214 176 Q204 206 172 210Z" fill="${red}" stroke="#a82a36" stroke-width="2.5" class="scarf"/>`}
+    if(!hat){
+      if(st>=2&&!hair)o.top+=`<path d="M96 98 L104 70 L114 92 L122 60 L130 90 L142 68 L146 98Z" fill="${ln}" stroke="${mix(ln,D,.4)}" stroke-width="2" stroke-linejoin="round"/>`;
+      if(st>=1&&st<=3&&!has('bandeau','pilote','renard'))o.top+=`<path d="M48 136 Q120 118 192 136 L190 148 Q120 130 50 148Z" fill="${red}" stroke="#a82a36" stroke-width="2"/><circle cx="120" cy="131" r="7" fill="#fff" stroke="#a82a36" stroke-width="2"/><circle cx="120" cy="131" r="3" fill="${red}"/><path d="M190 140 L212 130 L206 146Z M190 144 L210 156 L196 158Z" fill="${red}" stroke="#a82a36" stroke-width="2"/>`;
+      if((st===4||st===5)&&!has('pilote','renard','bandeau'))o.top+=`<g transform="rotate(-8 120 110)"><rect x="84" y="104" width="30" height="16" rx="7" fill="#1d1b2e" stroke="#ffc93c" stroke-width="2"/><rect x="126" y="104" width="30" height="16" rx="7" fill="#1d1b2e" stroke="#ffc93c" stroke-width="2"/><path d="M114 110 H126" stroke="#ffc93c" stroke-width="3"/><path d="M90 108 L98 108" stroke="#fff" stroke-width="2" opacity=".6"/></g>`;
+      if(st>=6)o.top+=`<path d="M92 104 Q82 80 96 66 Q98 88 106 98Z M148 104 Q158 80 144 66 Q142 88 134 98Z" fill="${gold}" stroke="#d99a1a" stroke-width="2.5"/>`;
+    }
+    if(st>=2)o.over+=`<g transform="rotate(-18 166 162)"><rect x="152" y="156" width="26" height="11" rx="5" fill="#f6d2a8" stroke="#c99a6b" stroke-width="2"/><path d="M162 158 v7 M168 158 v7" stroke="#c99a6b" stroke-width="1.6"/></g>`;
+  }
+  return o;
+}
 function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
@@ -522,24 +560,18 @@ function monster(k,o={}){
   const expr=o.expr||'happy',dirt=o.dirt||0,vb=o.view||'0 0 240 240';
   const shadow=`<ellipse cx="120" cy="215" rx="${st?66:52}" ry="8" fill="rgba(60,30,80,.16)"/>`;
   const eyeOpen=x=>`<ellipse cx="${x}" cy="${expr==='eat'?152:156}" rx="6.5" ry="8.5" fill="${D}"/><circle cx="${x+2.2}" cy="${expr==='eat'?148.5:152.5}" r="2.4" fill="#fff"/>`;
-  if(st===0)return `<svg viewBox="${vb}" class="mon egg ${o.cls||''}" aria-label="Un mochi dans sa feuille">${shadow}<g class="bod"><g transform="translate(120 214) scale(.8) translate(-120 -214)"><path d="M44 204 C34 150 66 92 120 92 C174 92 206 150 196 204 C194 212 182 214 120 214 C58 214 46 212 44 204Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><ellipse cx="92" cy="118" rx="20" ry="10" fill="#fff" opacity=".6" transform="rotate(-20 92 118)"/>${expr==='sleep'?`<path d="M90 150 Q98 156 106 150 M134 150 Q142 156 150 150" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`:eyeOpen(98)+eyeOpen(142)}<path d="M36 166 Q120 128 204 166 L200 208 Q120 226 40 208Z" fill="#7cbf6a" stroke="#5a9a4c" stroke-width="3"/><path d="M120 146 V218 M120 168 L80 160 M120 186 L74 180 M120 168 L160 160 M120 186 L166 180" stroke="#a7dc92" stroke-width="3" fill="none" stroke-linecap="round"/></g></g></svg>`;
+  if(st===0)return `<svg viewBox="${vb}" class="mon egg ${o.cls||''}" aria-label="Un mochi dans sa feuille">${shadow}<g class="bod"><g transform="translate(120 214) scale(.8) translate(-120 -214)"><path d="M44 204 C34 150 66 92 120 92 C174 92 206 150 196 204 C194 212 182 214 120 214 C58 214 46 212 44 204Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><ellipse cx="92" cy="118" rx="20" ry="10" fill="#fff" opacity=".6" transform="rotate(-20 92 118)"/>${expr==='sleep'?`<path d="M90 150 Q98 156 106 150 M134 150 Q142 156 150 150" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`:eyeOpen(98)+eyeOpen(142)}${pr?HEART(84,128,.7,'#ff8fc0','opacity=".8"')+HEART(156,118,.5,'#ff8fc0','opacity=".8"')+HEART(150,176,.45,'#ffc2d4'):`<path d="M98 102 L110 114 L102 120 L116 130" stroke="${ln}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 92 Q112 80 120 68 Q122 78 130 80 Q128 90 120 92Z" fill="#ff9f43"/><path d="M120 90 Q116 82 121 76 Q124 84 126 84 Q124 90 120 90Z" fill="#ffd166"/>`}<path d="M36 166 Q120 128 204 166 L200 208 Q120 226 40 208Z" fill="#7cbf6a" stroke="#5a9a4c" stroke-width="3"/><path d="M120 146 V218 M120 168 L80 160 M120 186 L74 180 M120 168 L160 160 M120 186 L166 180" stroke="#a7dc92" stroke-width="3" fill="none" stroke-linecap="round"/></g></g></svg>`;
   const sc=[.78,.68,.78,.86,.92,.97,1.03][st];
   const layer=w=>on.map(id=>A[id][w]||'').join('');
   const hat=on.some(id=>HATS.has(id));
   let back='',pre='';
-  if(st>=5)back+=`<circle cx="120" cy="150" r="108" fill="${kc}" opacity=".13" class="aura"/>`;
-  if(st>=6){const c=`<g fill="#fff" stroke="${ln}" stroke-width="2"><circle cx="34" cy="146" r="18"/><circle cx="20" cy="164" r="14"/><circle cx="42" cy="168" r="16"/></g>`;back+=c+mir(c)}
-  back+=layer('b');
-  if(st>=4&&!hat){
-    if(pr){const e=`<path d="M94 112 Q74 40 96 28 Q118 40 110 110Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><path d="M98 102 Q86 54 97 42 Q108 54 105 102Z" fill="#ffc2d4"/>`;pre+=e+mir(e)}
-    else{const h=`<path d="M92 104 Q84 78 96 66 Q102 86 108 98Z" fill="#ffd27a" stroke="#d9a441" stroke-width="2.5"/>`;pre+=h+mir(h)}
-  }
+  const hair=on.includes('queue')||on.includes('couettes'),E=evo(st,pr,kc,ln,fc,hat,hair,expr,on);
+  back+=E.back+layer('b');pre+=E.pre;
   if(st>=2)pre+=`<ellipse cx="92" cy="213" rx="17" ry="7" fill="${dk}" stroke="${ln}" stroke-width="2.5"/><ellipse cx="148" cy="213" rx="17" ry="7" fill="${dk}" stroke="${ln}" stroke-width="2.5"/>`;
   if(st>=3)pre+=`<ellipse cx="44" cy="172" rx="10" ry="15" transform="rotate(32 44 172)" fill="${fc}" stroke="${ln}" stroke-width="3"/><ellipse cx="196" cy="172" rx="10" ry="15" transform="rotate(-32 196 172)" fill="${fc}" stroke="${ln}" stroke-width="3"/>`;
   let body=`<path d="M44 204 C34 150 66 92 120 92 C174 92 206 150 196 204 C194 212 182 214 120 214 C58 214 46 212 44 204Z" fill="${fc}" stroke="${ln}" stroke-width="3"/>
 <ellipse cx="90" cy="118" rx="22" ry="11" fill="#fff" opacity=".6" transform="rotate(-22 90 118)"/><circle cx="140" cy="106" r="2.5" fill="#fff" opacity=".8"/><circle cx="152" cy="114" r="2" fill="#fff" opacity=".8"/><circle cx="74" cy="140" r="2" fill="#fff" opacity=".8"/>`;
-  if(!hat&&!on.includes('queue')&&!on.includes('couettes'))body+=pr?`<path d="M120 93 Q130 74 116 70 Q126 80 114 86" stroke="${ln}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:`<path d="M120 93 Q110 74 122 66 Q118 80 132 76 Q126 88 120 93Z" fill="${ln}"/>`;
-  if(st>=5)body+=pr?STAR(120,122,7,'#ffc93c'):`<path d="M120 114 l6 7 l-6 7 l-6 -7z" fill="#e5484d"/>`;
+  if(!hat&&!hair&&!(!pr&&st>=2))body+=pr?`<path d="M120 93 Q130 74 116 70 Q126 80 114 86" stroke="${ln}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:`<path d="M120 93 Q110 74 122 66 Q118 80 132 76 Q126 88 120 93Z" fill="${ln}"/>`;
   if(dirt>0)body+=[[76,128,8],[158,188,10],[104,198,7],[166,140,6],[64,182,9],[138,112,5]].map(([x,y,r],i)=>i<2+dirt*5?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}" fill="#8b6b4a" opacity="${(.25+dirt*.45).toFixed(2)}"/>`:'').join('');
   body+=layer('u');
   const closed=expr==='purr'||expr==='love';
@@ -547,8 +579,10 @@ function monster(k,o={}){
   if(expr==='sleep')face=`<path d="M90 156 Q98 163 106 156 M134 156 Q142 163 150 156" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if(closed)face=`<path d="M90 159 Q98 149 106 159 M134 159 Q142 149 150 159" stroke="${D}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
   else if(expr==='tired')face=`<ellipse cx="98" cy="159" rx="6" ry="4" fill="${D}"/><ellipse cx="142" cy="159" rx="6" ry="4" fill="${D}"/><path d="M89 155 H107 M133 155 H151" stroke="${D}" stroke-width="3" stroke-linecap="round"/>`;
+  else if(pr&&st>=2){const ey=x=>`<ellipse cx="${x}" cy="155" rx="8.5" ry="11" fill="${D}"/><ellipse cx="${x}" cy="160" rx="6" ry="5" fill="${mix(kc,D,.2)}" opacity=".7"/><circle cx="${x+3}" cy="150" r="3.4" fill="#fff"/><circle cx="${x-3}" cy="160" r="1.6" fill="#fff"/>${st>=4?SPARKLE(x+3,150,3.4,'#fff'):''}`;face=ey(98)+ey(142)}
+  else if(!pr&&st>=3&&!sadE(expr)){const ey=x=>`<ellipse cx="${x}" cy="157" rx="7" ry="8" fill="${D}"/><circle cx="${x+2.4}" cy="155" r="2.2" fill="#fff"/><path d="M${x-9} 151 Q${x} 147 ${x+9} 152 L${x+9} 154 Q${x} 151 ${x-9} 154Z" fill="${D}"/>`;face=ey(98)+ey(142)}
   else face=eyeOpen(98)+eyeOpen(142);
-  const sad=expr==='sad'||expr==='hungry'||expr==='no';
+  const sad=sadE(expr);
   if(sad)face+=`<path d="M89 145 L105 139 M151 145 L135 139" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`;
   else if(!pr&&!closed&&expr!=='sleep'&&expr!=='tired')face+=`<path d="M89 141 L106 143.5 M151 141 L134 143.5" stroke="${D}" stroke-width="4.5" stroke-linecap="round"/>`;
   if(pr&&!closed&&expr!=='sleep'&&expr!=='tired')face+=`<path d="M91 150 L85 145 M94 148 L91 141 M149 150 L155 145 M146 148 L149 141" stroke="${D}" stroke-width="2.8" stroke-linecap="round"/>`;
@@ -560,8 +594,9 @@ function monster(k,o={}){
   else if(sad)face+=`<path d="M111 181 Q120 172 129 181" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   else if(expr==='fight')face+=`<path d="M107 172 H133 Q131 186 120 186 Q109 186 107 172Z" fill="${D}"/><rect x="110" y="172" width="20" height="4" fill="#fff"/>`;
   else if(closed||pr)face+=omega;
+  else if(!pr&&st>=2)face+=`<path d="M108 176 Q122 182 132 172" stroke="${D}" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M127 176 l3 4 l2 -5z" fill="#fff"/>`;
   else face+=`<path d="M111 172 Q120 186 129 172Z" fill="${D}"/><ellipse cx="120" cy="179" rx="4" ry="2.2" fill="#ff8fab"/>`;
-  const halo=st>=6?`<ellipse class="halo" cx="120" cy="72" rx="30" ry="8" fill="none" stroke="#ffd166" stroke-width="5"/>`:'';
+  const halo=E.over+E.top;
   return `<svg viewBox="${vb}" class="mon ${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}">${shadow}<g class="bod"><g transform="translate(120 214) scale(${sc}) translate(-120 -214)">${back}${pre}${body}${face}${layer('f')}${halo}</g></g></svg>`;
 }
 function oni(c,expr){const ln=mix(c,D,.4),fc=mix(c,'#ffffff',.25);return `<svg viewBox="0 0 240 240" class="mon ${expr||''}"><ellipse cx="120" cy="215" rx="62" ry="8" fill="rgba(60,30,80,.18)"/><g class="bod"><path d="M108 96 L116 62 L128 96Z" fill="#ffd27a" stroke="#d9a441" stroke-width="3"/><path d="M44 204 C34 150 66 92 120 92 C174 92 206 150 196 204 C194 212 182 214 120 214 C58 214 46 212 44 204Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><ellipse cx="92" cy="208" rx="16" ry="7" fill="${ln}"/><ellipse cx="148" cy="208" rx="16" ry="7" fill="${ln}"/><path d="M86 140 L108 150 M154 140 L132 150" stroke="${D}" stroke-width="6" stroke-linecap="round"/><ellipse cx="100" cy="160" rx="7" ry="8" fill="#fff"/><ellipse cx="140" cy="160" rx="7" ry="8" fill="#fff"/><circle cx="101" cy="161" r="4" fill="${D}"/><circle cx="139" cy="161" r="4" fill="${D}"/><path d="M104 184 Q120 176 136 184" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M108 181 l4 8 l3 -9 M132 181 l-4 8 l-3 -9" fill="#fff"/></g></svg>`}
