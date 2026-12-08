@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mes Monstres</title>
-<meta name="theme-color" content="#fbe0dc">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbe0dc">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f2a">
+<meta name="description" content="Bons points et petits monstres à faire grandir pour les enfants.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monstres">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: doux, rêveur, ludique ; les enfants touchent, les parents donnent les points
@@ -230,7 +236,7 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 .pin{display:flex;gap:10px;justify-content:center;margin:14px 0}
 .pin input{width:200px;text-align:center;letter-spacing:.5em;font-size:26px!important}
 .toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sky1);border-radius:999px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px;font-weight:800;z-index:30;max-width:calc(100% - 28px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.toast[hidden]{display:none}
+.toast[hidden]{display:none}.toast{min-height:44px}.toast:has(#tundo[hidden]){padding-right:18px}
 .toast button{color:var(--sun);font-weight:800;padding:0 12px}
 .ro .needw{pointer-events:none;opacity:.45}
 #petsvg,#petsvg svg{pointer-events:none}
