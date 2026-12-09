@@ -600,12 +600,13 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
   const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
   const fil=rot?`hue-rotate(${rot}deg)`:'';
-  const [by,bw]=PICB[L][st],sb=bw*f/152,bY=y0+by*f,nY=ey+(bY-ey)*.42;
-  const TB=`translate(${ex.toFixed(1)} ${bY.toFixed(1)}) scale(${sb.toFixed(3)}) translate(-120 -200)`,TN=`translate(${ex.toFixed(1)} ${nY.toFixed(1)}) scale(${(sb*.9).toFixed(3)}) translate(-120 -190)`;
+  const [by,bw]=PICB[L][st],sb=bw*f/152,bY=y0+by*f,nY=ey+(bY-ey)*.66;
+  const TB=`translate(${ex.toFixed(1)} ${bY.toFixed(1)}) scale(${sb.toFixed(3)}) translate(-120 -200)`,TN=`translate(${ex.toFixed(1)} ${nY.toFixed(1)}) scale(${(sb*.82).toFixed(3)}) translate(-120 -190)`;
   const slot=id=>(accList(k).find(a=>a.id===id)||{}).slot;
   const grp=(w,pick)=>{const t=st?on.filter(pick).map(id=>A[id][w]||'').join(''):'';return t};
-  const isH=id=>HEADSLOT.has(slot(id)),isN=id=>slot(id)==='cou',isB=id=>!isH(id)&&!isN(id);
-  const layer=w=>`<g transform="${TB}">${grp(w,isB)}</g><g transform="${TN}">${grp(w,isN)}</g><g transform="${T}">${grp(w,isH)}</g>`;
+  const isH=id=>HEADSLOT.has(slot(id)),isN=id=>slot(id)==='cou',isC=id=>slot(id)==='corps',isL=id=>slot(id)==='bas',isB=id=>!isH(id)&&!isN(id)&&!isC(id)&&!isL(id);
+  const TBy=(dy,k)=>`translate(${ex.toFixed(1)} ${(bY+dy*bw*f).toFixed(1)}) scale(${(sb*k).toFixed(3)}) translate(-120 -200)`;
+  const layer=w=>`<g transform="${TB}">${grp(w,isB)}</g><g transform="${TBy(st===1?.06:-.12,.92)}">${grp(w,isC)}</g><g transform="${TBy(.26,1)}">${grp(w,isL)}</g><g transform="${TN}">${grp(w,isN)}</g><g transform="${T}">${grp(w,isH)}</g>`;
   const dirtS=dirt>0?[[76,128,8],[158,188,10],[104,198,7],[166,140,6],[64,182,9],[138,112,5]].map(([x,y,r],i)=>i<2+dirt*5?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}" fill="#8b6b4a" opacity="${(.25+dirt*.45).toFixed(2)}"/>`:'').join(''):'';
   const em=(t,x,y,z=26)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${t}</text>`;
   let fx='';
