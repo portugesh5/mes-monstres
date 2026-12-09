@@ -587,18 +587,19 @@ const EVO_IMG=(k,i)=>`img/evo-${PR(k)?'p':'b'}${i}.webp`;
 const ISL_IMG={num:'isl-nombres',nb:'isl-nombres',data:'isl-logique'};
 const islBg=id=>ISL_IMG[id]?`background:url(img/${ISL_IMG[id]}.webp) center 35%/cover`:'';
 /* Repères de chaque image (coordonnées sur 256) : centre des yeux x, y, largeur de tête */
-const PIC={b:[[125,130,150],[126,132,200],[132,94,150],[132,100,130],[121,92,120],[128,86,112],[121,72,110]],
-           p:[[125,130,150],[114,84,180],[128,84,150],[115,89,140],[111,89,130],[113,84,120],[114,79,112]]};
+const PIC={b:[[130,140,130],[143,120,185],[141,85,130],[132,92,120],[143,85,105],[135,85,90],[124,75,85]],
+           p:[[125,150,130],[120,110,180],[119,95,130],[109,95,110],[112,80,100],[109,82,95],[101,100,85]]};
 /* corps : y de la taille et largeur du corps (sur 256) */
-const PICB={b:[[0,0],[214,180],[178,150],[186,120],[180,118],[176,104],[172,100]],p:[[0,0],[206,160],[182,140],[182,120],[186,110],[176,104],[172,100]]};
+const PICB={b:[[0,0],[170,185],[150,140],[165,100],[160,90],[155,80],[150,75]],p:[[0,0],[178,170],[165,120],[172,100],[165,90],[160,80],[165,75]]};
 const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
-const PIC_D=[120,150,172,184,196,206,216];
+const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
+  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
   const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
-  const fil=[rot?`hue-rotate(${rot}deg)`:'',expr==='sleep'?'brightness(.82)':'',sadE(expr)||expr==='tired'?'saturate(.7)':''].filter(Boolean).join(' ');
+  const fil=rot?`hue-rotate(${rot}deg)`:'';
   const [by,bw]=PICB[L][st],sb=bw*f/152,bY=y0+by*f,nY=ey+(bY-ey)*.42;
   const TB=`translate(${ex.toFixed(1)} ${bY.toFixed(1)}) scale(${sb.toFixed(3)}) translate(-120 -200)`,TN=`translate(${ex.toFixed(1)} ${nY.toFixed(1)}) scale(${(sb*.9).toFixed(3)}) translate(-120 -190)`;
   const slot=id=>(accList(k).find(a=>a.id===id)||{}).slot;
@@ -608,14 +609,9 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const dirtS=dirt>0?[[76,128,8],[158,188,10],[104,198,7],[166,140,6],[64,182,9],[138,112,5]].map(([x,y,r],i)=>i<2+dirt*5?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}" fill="#8b6b4a" opacity="${(.25+dirt*.45).toFixed(2)}"/>`:'').join(''):'';
   const em=(t,x,y,z=26)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${t}</text>`;
   let fx='';
-  if(expr==='sleep')fx=em('💤',ex+D*.32,ey-D*.12);
-  else if(sadE(expr))fx=em('💧',ex+D*.2,ey+D*.02,20);
-  else if(expr==='tired')fx=em('💦',ex+D*.3,ey-D*.1,20);
-  else if(expr==='love'||expr==='purr')fx=em('💕',ex+D*.3,ey-D*.14,22);
-  else if(expr==='fight')fx=em('💢',ex+D*.3,ey-D*.16,22);
-  else if(expr==='eat')fx=em('😋',ex+D*.3,ey-D*.12,20);
-  else if(expr==='sing')fx=em('🎵',ex+D*.32,ey-D*.14,22);
-  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="216" rx="${D*.3}" ry="7" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
+  if(expr==='sing')fx=em('🎵',ex+D*.3,ey-D*.12,22);
+  else if(expr==='tired')fx=em('💦',ex+D*.28,ey-D*.1,20);
+  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
 }
 function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
