@@ -236,6 +236,42 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 #splash.out{opacity:0;pointer-events:none}
 .evo .cur{border-color:var(--c)}
 .evo2{margin-top:12px;padding:12px 10px}
+.crhero{text-align:center;padding:14px 12px;margin-bottom:12px}
+.crhero.alert{border:3px solid #e5484d;box-shadow:0 0 0 6px rgba(229,72,77,.15)}
+.crtop{font:800 18px Fredoka,Nunito,sans-serif;color:#e5484d}
+.cmon{position:relative;width:170px;height:170px;margin:4px auto}
+.cmon svg{width:100%;height:100%}
+.cmon.hot.colere svg{filter:drop-shadow(0 0 14px rgba(229,72,77,.7))}
+.cmon.hot{animation:cshk .5s ease-in-out infinite}
+.cmon.shk{animation:cshk .12s 5}
+@keyframes cshk{25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
+.cfx{position:absolute;right:6%;top:8%;font-size:34px;animation:cpop 1s ease-in-out infinite}
+.cfx.b{left:4%;right:auto;top:0;font-size:38px;animation-delay:.4s}
+@keyframes cpop{50%{transform:scale(1.25)}}
+.btn.big{font-size:20px;padding:14px 28px}
+.crise .cstage{margin:0 auto}
+.crise .cmon{width:150px;height:150px}
+.cbub{display:inline-block;background:#fff;color:#2b2350;border:3px solid #2b2350;border-radius:18px;padding:6px 14px;font:700 17px Fredoka,Nunito,sans-serif;margin:2px auto 8px;max-width:92%}
+.therm{display:flex;gap:4px;align-items:center;justify-content:center;margin:4px 0}
+.therm i{width:28px;height:12px;border-radius:6px;background:rgba(127,127,127,.2)}
+.therm i.on{background:var(--k)}
+.therm small{margin-left:6px;font-weight:800}
+.emos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.emo{border:3px solid var(--k);border-radius:18px;background:var(--glass);padding:8px;font:800 16px Nunito,sans-serif;color:inherit}
+.emo span{display:block;font-size:44px}
+.emo.ok{background:var(--k);color:#fff}
+.sigs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sig{border:2px solid rgba(127,127,127,.35);border-radius:999px;padding:10px 14px;background:var(--glass);font:700 15px Nunito,sans-serif;color:inherit}
+.sig.ok{background:#2bb39a;color:#fff;border-color:#2bb39a}.sig.no{opacity:.4;text-decoration:line-through}
+.cpows{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cpow{border-radius:16px;padding:10px;background:var(--glass);opacity:.55;border:2px dashed rgba(127,127,127,.4)}
+.cpow.cpon{opacity:1;border-style:solid;border-color:#2bb39a}
+.cpow.cpme{border-color:#ffc93c;box-shadow:0 0 0 3px rgba(255,201,60,.35)}
+.cpow b{display:block}.cpow small{display:block;color:var(--mute)}.cpow em{display:block;font-style:normal;font-weight:800;color:#d99a1a;font-size:12px}
+.pwcard{margin:8px auto;padding:10px 18px;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#ffc93c);color:#2b2350;display:inline-block}
+.pwcard small{display:block;font-weight:700}.pwcard b{font:800 22px Fredoka,Nunito,sans-serif}
+details.more summary{cursor:pointer;font:800 18px Fredoka,Nunito,sans-serif;padding:4px 0}
+details.more[open] summary{margin-bottom:8px}
 .evo2 h3{margin:0 0 8px;text-align:center}
 .evrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
 .evc{flex:0 0 92px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent;border-radius:18px;padding:6px 4px;background:var(--glass);font:inherit;color:inherit}
@@ -908,7 +944,8 @@ const PAGES={
       <div class="glass sec"><h2>Langues et monde</h2><div class="lgrid">${card('fr','Français','Conjugaison et a/à, et/est…','fr','🇫🇷')}${card('nl','Néerlandais','Mots et phrases avec la voix.','nl','🇧🇪')}${card('geo','Géographie','La Belgique, ses régions, ses fleuves.','geo','🗺️')}</div></div>
       <p class="note" style="text-align:center">Chaque activité réussie rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
   },
-  calme(){const k=kidOf(petKid)||S.kids[0];if(!k)return '';return little(k)?calmePage():behPage(k)},
+  calme(){const k=kidOf(petKid)||S.kids[0];if(!k)return '';const old=(little(k)?calmePage():behPage(k)).replace(kidChips(),'').replace(/<h1 class="hello"[^>]*>.*?<\/h1>/,'');
+    return `${kidChips()}<h1 class="hello" style="margin:6px 0 12px;font-size:clamp(24px,6.5vw,32px)">${little(k)?'Aide ton mochi':'Aide ton mochi à se calmer'}</h1>${crisisHero(k)}<details class="glass sec more"><summary>Mes autres outils calme</summary>${old}</details>`},
   cadeaux(){
     if(!S.kids.length)return '';
     const k=kidOf(petKid);
@@ -970,6 +1007,7 @@ function renderPet(){
   else if(s.e<25)th='Je suis fatigué…';
   else if(s.c<30)th='Je sens pas bon…';
   else if(s.j<30)th='On joue ?';
+  else if(crisisPending(k)&&new Date().getHours()>=15)th='Grrr… viens m’aider dans Calme !';
   $('#think').innerHTML=th?`<div class="think glass">${th}</div>`:'';
   const bar=(l,v,c)=>`<div class="stat" style="--k:${c}"><span>${l}<b>${Math.round(v)}%</b></span><div class="bar"><i style="width:${Math.max(2,v)}%"></i></div></div>`;
   $('#stats').innerHTML=bar('Ventre',s.h,'#f2994a')+bar('Propre',s.c,'#4ab3e8')+bar('Câlins',s.j,'#ec6fa3')+bar('Énergie',s.e,'#8b6cf0');
@@ -1715,6 +1753,97 @@ function runTool(k,id,done){
   })();
 }
 
+
+/* ================= AIDE TON MOCHI : le mochi fait une crise, l'enfant l'aide à se calmer ================= */
+const EMOS={colere:['Fâché','😡','#e5484d'],triste:['Triste','😢','#8fb8ff'],peur:['Peur','😨','#b9a2ff'],joie:['Content','😄','#7be0ad']};
+const CSIG={colere:['Visage tout rouge','Poings serrés','Voix qui crie'],triste:['Des larmes','Épaules toutes basses','Voix toute petite'],peur:['Cœur qui bat vite','Il tremble','Il veut se cacher']};
+const CSIG_X=['Il sourit','Il bâille','Il chante'];
+/* [id, situation, émotion, ce que crie le mochi, bonne solution, 2 mauvaises, idée pour la prochaine fois] */
+const CRISES_G=[
+ ['ecran','Papa dit au mochi : « Fin de la tablette ! » Il était au milieu de son niveau.','colere','NOOON ! Juste encore une partie !','Demander gentiment : « Je peux finir ce niveau, et après j’arrête ? »',['Jeter la tablette par terre','Faire semblant de ne pas entendre'],'Mettre un minuteur avant de jouer, comme ça la fin n’est pas une surprise.'],
+ ['perdre','Le mochi perd aux cartes contre sa sœur.','colere','C’EST NUL ! Tu as triché !','Dire « Bien joué » et proposer une revanche',['Déchirer les cartes','Dire qu’il ne jouera plus jamais'],'Se rappeler : perdre, ça arrive à tous les champions. On apprend en perdant.'],
+ ['devoir','Le mochi n’arrive pas à faire son calcul. Il a déjà essayé 3 fois.','colere','JE SUIS TROP NUL ! J’arrête !','Faire une pause, puis demander de l’aide en disant ce qui bloque',['Gribouiller toute la feuille','Copier la réponse sans comprendre'],'Quand c’est dur, ce n’est pas qu’on est nul : c’est que le cerveau est en train d’apprendre.'],
+ ['jouet','La petite sœur du mochi a pris son jouet préféré sans demander.','colere','RENDS-LE MOI !','Dire « C’est à moi, tu peux me le rendre ? » et appeler un adulte si elle refuse',['Lui arracher le jouet des mains','La pousser'],'Utiliser des mots forts, pas des mains fortes.'],
+ ['non','Le mochi veut un bonbon. Maman dit non.','colere','T’ES MÉCHANTE !','Dire « D’accord, je suis déçu » et demander quand ce sera possible',['Crier jusqu’à ce qu’elle dise oui','Claquer la porte'],'Un non, ce n’est pas « je ne t’aime pas ». On peut être déçu ET rester calme.'],
+ ['moque','Un copain se moque du dessin du mochi.','colere','ARRÊTE ! C’est même pas drôle !','Dire calmement « Ça ne me fait pas rire, arrête », et aller voir un adulte si ça continue',['Se moquer de lui encore plus fort','Le taper'],'Rester calme, c’est plus fort que de se battre. Et un adulte peut aider.'],
+ ['attendre','Le mochi doit attendre son tour au toboggan. La file est longue.','colere','C’EST TROP LONG !','Compter dans sa tête ou regarder les autres glisser en attendant',['Doubler tout le monde','Pousser celui qui est devant'],'Trouver un petit jeu dans sa tête pour que l’attente passe plus vite.'],
+ ['tour','Le château de blocs du mochi est tombé. Il y avait passé tout l’après-midi.','triste','Snif… tout est cassé…','Dire qu’il est triste, puis le reconstruire avec quelqu’un',['Taper sur les blocs','Dire « je m’en fiche » et garder sa tristesse pour lui'],'Dire ce qu’on ressent, ça rend la tristesse plus légère.'],
+ ['orage','Il y a un gros orage. Le tonnerre fait BOUM !','peur','J’ai peur ! Je veux pas !','Aller près d’un adulte et respirer ensemble',['Se cacher tout seul sans rien dire','Crier sur tout le monde'],'Quand on a peur, on n’est pas obligé d’être seul : on va vers quelqu’un de confiance.']
+];
+const CRISES_P=[
+ ['doudou','Le mochi a perdu son doudou.','triste','Snif… mon doudou…','Chercher le doudou avec Papa ou Maman',['Crier très très fort','Jeter ses jouets'],'Quand je suis triste, je demande un câlin.'],
+ ['tourp','La tour du mochi est tombée.','colere','Grrr ! Ma tour !','Respirer, puis reconstruire la tour',['Taper les blocs','Taper quelqu’un'],'Quand je suis fâchée, je respire comme un ballon.'],
+ ['jouetp','Le grand frère a pris le jouet du mochi.','colere','C’est à moi !','Dire « C’est à moi » et appeler Papa ou Maman',['Mordre','Taper'],'Je dis avec des mots : « C’est à moi ».'],
+ ['bain','C’est la fin du bain. Le mochi veut encore jouer.','colere','Non non non !','Demander « Encore une minute, s’il te plaît ? »',['Crier non non non','Jeter l’eau partout'],'Je demande gentiment, avec « s’il te plaît ».'],
+ ['noir','Il fait tout noir dans la chambre du mochi.','peur','J’ai peur du noir…','Appeler Papa ou Maman et faire un câlin',['Se cacher sans rien dire','Crier sur tout le monde'],'Quand j’ai peur, j’appelle quelqu’un.'],
+ ['bonbonp','Le mochi veut un bonbon. Papa dit non.','colere','Je veux un bonbon !','Dire « Je suis fâché » avec des mots',['Se rouler par terre','Taper Papa'],'Je dis « Je suis fâchée » avec des mots.']
+];
+const crisesOf=k=>little(k)?CRISES_P:CRISES_G;
+const toolsOf=k=>little(k)?TOOLS_P:TOOLS_G;
+const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
+const crisisPending=k=>{const c=k.crisis||{};return c.d!==today()};
+function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':emo==='colere'?(lvl>=3?'fight':'sad'):'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
+function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
+function crisisHero(k){
+  const pr=little(k),c=k.crisis||{},name=esc(k.mname||'ton mochi'),pend=crisisPending(k),pw=k.myPower,T=k.taught||{},n=Object.values(T).reduce((a,b)=>a+num(b),0);
+  const pow=toolsOf(k).map(t=>`<div class="cpow ${T[t[0]]?'cpon':''} ${pw===t[0]?'cpme':''}"><b>${esc(t[1])}</b><small>${T[t[0]]?`Montré ${T[t[0]]} fois`:'À découvrir'}</small>${pw===t[0]?'<em>⭐ mon super-pouvoir</em>':''}</div>`).join('');
+  return `<div class="glass crhero ${pend?'alert':''}" style="--c:${col(k.color)}">
+    ${pend?`<div class="crtop">⚠️ ${pr?'Oh non !':'Alerte !'} ${name} fait une crise !</div>${crisisMon(k,'colere',5)}<p class="f" style="font-size:20px;margin:4px 0">${pr?'Viens vite l’aider à se calmer !':'Toi seul peux l’aider à se calmer.'}</p><button class="btn pink big needw" data-crise="go">${pr?'J’arrive !':'J’y vais !'}</button>`
+      :`${crisisMon(k,'joie',1)}<p class="f" style="font-size:19px;margin:4px 0">${c.tool?`Merci ! Aujourd’hui, tu m’as appris : <b>${esc(toolName(c.tool))}</b>.`:'Je suis tout calme, merci !'}</p>${pw?`<p class="note" style="margin:0 0 8px">Et toi, quand ton monstre se réveille : <b>${esc(toolName(pw))}</b> !</p>`:''}<button class="btn light needw" data-crise="go">Une autre situation</button>`}
+  </div>
+  <div class="glass sec"><h2>${pr?'Mes super-pouvoirs calme':'Mes super-pouvoirs calme'}</h2><p class="note" style="margin:0 0 8px">${n?`Tu as aidé ${name} ${num(k.crisN||0)} fois.`:'Aide ton mochi pour découvrir tes super-pouvoirs.'}</p><div class="cpows">${pow}</div></div>`;
+}
+function crisis(k,id){
+  k=kidOf(k.id)||k;const pr=little(k),P=crisesOf(k),name=k.mname||'ton mochi';
+  const done=(k.crisis&&k.crisis.d===today()&&k.crisis.ids)||[];
+  const sc=id?P.find(x=>x[0]===id):(shuffle(P.filter(x=>!done.includes(x[0])))[0]||pick(P));
+  const [sid,sit,emo,cri,good,bads,next]=sc;let lvl=pr?4:5,used=[];game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const sh=()=>$('#sheet');
+  const frame=(title,body)=>{sh().innerHTML=`<div class="game crise"><h3>${title}</h3>${thermo(lvl)}<div class="cstage">${crisisMon(k,emo,lvl)}</div>${body}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`};
+  const bubble=t=>`<div class="cbub">${esc(t)}</div>`;
+  const shake=()=>{const m=$('.cmon');if(m){m.classList.remove('shk');void m.offsetWidth;m.classList.add('shk')}buzz(60)};
+  const last=k.crisis&&k.crisis.tool;
+  /* 1. la scène */
+  const s1=()=>{frame('Oh non !',`${bubble(cri)}<p class="ltext">${esc(sit)}</p><div class="acts" style="justify-content:center"><button class="btn pink" id="cn">${pr?'Je l’aide !':'Je vais l’aider'}</button></div>`);SFX.oups&&SFX.oups();say(sit+' '+cri);$('#cn').onclick=s2};
+  /* 2. je remarque : l'émotion */
+  const s2=()=>{const E=pr?['colere','triste','peur']:['colere','triste','peur','joie'];
+    frame('Qu’est-ce qu’il ressent ?',`<p class="note">Regarde bien ${esc(name)}.</p><div class="emos">${shuffle(E).map(e=>`<button class="emo" data-e="${e}" style="--k:${EMOS[e][2]}"><span>${EMOS[e][1]}</span>${EMOS[e][0]}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    say('Qu’est-ce qu’il ressent ?');
+    $('.emos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;if(b.dataset.e===emo){b.classList.add('ok');SFX.ding();const t=`Oui ! Il est ${EMOS[emo][0].toLowerCase()}. C’est normal de ressentir ça.`;$('#fb').textContent=t;say(t);setTimeout(pr?s3:s2b,1700)}else{b.disabled=true;b.style.opacity='.35';SFX.no();$('#fb').textContent='Regarde son visage… essaie encore.';say('Regarde son visage. Essaie encore.')}}};
+  /* 2b. ses signaux (grands) */
+  const s2b=()=>{const ok=CSIG[emo],opts=shuffle([...ok,...shuffle(CSIG_X.slice()).slice(0,2)]);let found=0;
+    frame('Comment tu le sais ?',`<p class="note">Touche les 3 signaux que son corps envoie.</p><div class="sigs">${opts.map(o=>`<button class="sig" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    say('Comment tu le sais ? Touche les trois signaux que son corps envoie.');
+    $('.sigs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;b.disabled=true;if(ok.includes(b.dataset.s)){b.classList.add('ok');SFX.ding();found++;if(found>=3){const t='Bravo ! Ce sont ses signaux d’alerte. Toi aussi, ton corps t’envoie des signaux.';$('#fb').textContent=t;say(t);setTimeout(s3,2200)}}else{b.classList.add('no');SFX.no();$('#fb').textContent='Ça, ce n’est pas un signal de '+EMOS[emo][0].toLowerCase()+'.'}}};
+  /* 3. je m'approche */
+  const s3=()=>{const word={colere:'fâché',triste:'triste',peur:'tout effrayé'}[emo];
+    const A=[[1,`Je m’approche doucement : « Je vois que tu es ${word}. Je suis là. »`,''],[0,'Je crie : « Arrête de crier ! »','Crier plus fort réveille encore plus son monstre.'],[0,'Je me moque : « T’es un bébé ! »','Ça le blesse, et il se sent encore plus mal.']];if(!pr)A.push([0,'Je le laisse tout seul sans rien dire','Il se sent seul. On peut rester à côté de lui, calmement.']);
+    frame('Comment tu t’approches ?',`<div class="qch" style="grid-template-columns:1fr">${shuffle(A).map((a,i)=>`<button class="qa" data-a="${a[0]}" data-w="${esc(a[2])}">${esc(a[1])}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    say('Comment tu t’approches ?');
+    $('.qch').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='1'){b.classList.add('ok');SFX.ding();lvl=Math.max(1,lvl-1);const t='Oui. Il t’entend. Il est prêt à se calmer avec toi.';$('#fb').textContent=t;say(t);setTimeout(s4,1900)}else{b.disabled=true;b.classList.add('no');lvl=Math.min(5,lvl+1);SFX.no();shake();const th=$('.therm');if(th)th.outerHTML=thermo(lvl);$('#fb').textContent=b.dataset.w;say(b.dataset.w+' Essaie autrement.')}}};
+  /* 4. on se calme ensemble */
+  const s4=()=>{const T=toolsOf(k);
+    frame(lvl<=2?'Encore un peu ?':'On se calme ensemble',`${bubble(lvl<=2?'Ça va mieux… encore un ?':last&&!used.length?`La dernière fois, « ${toolName(last)} » m’a aidé…`:'Aide-moi… montre-moi comment faire !')}<p class="note"><b>Fais-le VRAIMENT avec lui</b>, avec ton corps. C’est comme ça que ça marche.</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-tool="${t[0]}" ${used.includes(t[0])?'disabled':''}><b>${esc(t[1])}${t[0]===last?' ⭐':''}</b><small>${used.includes(t[0])?'✓ fait':esc(t[2])}</small></button>`).join('')}</div>`);
+    say(lvl<=2?'Ça va mieux. On en fait encore un ?':'Choisis comment l’aider. Fais-le vraiment avec lui.');
+    sh().querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const tid=b.dataset.tool;used.push(tid);runTool(k,tid,()=>{lvl=Math.max(1,lvl-(pr?3:2));game={stop(){try{speechSynthesis.cancel()}catch(e){}}};SFX.level();if(lvl<=1)s5();else s4()})})};
+  /* 5. on en parle */
+  const s5=()=>{lvl=1;const O=shuffle([[1,good],[0,bads[0]],[0,bads[1]]]);
+    frame('Il est calme !',`${bubble('Merci… Qu’est-ce que j’aurais pu faire, au lieu de '+(emo==='colere'?'crier':'paniquer')+' ?')}<div class="qch" style="grid-template-columns:1fr">${O.map(o=>`<button class="qa" data-g="${o[0]}">${esc(o[1])}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    say('Merci. Qu’est-ce que j’aurais pu faire ?');
+    $('.qch').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;if(b.dataset.g==='1'){b.classList.add('ok');SFX.ding();$('#fb').innerHTML='<b>Bonne idée !</b> '+esc(next);say('Bonne idée ! '+next);setTimeout(s6,3200)}else{b.disabled=true;b.classList.add('no');SFX.no();$('#fb').textContent='Hmm, est-ce que ça arrangerait les choses ? Essaie encore.';say('Est-ce que ça arrangerait les choses ?')}}};
+  /* 6. mon super-pouvoir */
+  const s6=()=>{const T=toolsOf(k);
+    frame('Et toi ?',`<p class="f" style="font-size:20px">${pr?'Quand TOI tu es fâchée, qu’est-ce que tu vas faire ?':'Quand TON monstre se réveille, quel super-pouvoir tu vas utiliser ?'}</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-pw="${t[0]}"><b>${esc(t[1])}${used.includes(t[0])?' ⭐':''}</b><small>${esc(t[2])}</small></button>`).join('')}</div>`);
+    say(pr?'Et toi, quand tu es fâchée, qu’est-ce que tu vas faire ?':'Et toi, quand ton monstre se réveille, quel super-pouvoir tu vas utiliser ?');
+    sh().querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const kk=kidOf(k.id)||k,pw=b.dataset.pw,d=today();
+      kk.myPower=pw;kk.taught=kk.taught||{};used.forEach(u=>kk.taught[u]=num(kk.taught[u])+1);kk.crisN=num(kk.crisN)+1;
+      const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={d,ids:[...ids,sid],tool:used[used.length-1]||pw};
+      const got=calmPts(kk,2,'A aidé son mochi à se calmer');game=null;pendingRender=true;SFX.win();
+      const msg=`Retiens bien ton super-pouvoir : « ${toolName(pw)} ». Ton mochi t’a vu faire, toi aussi tu sais le faire !`;
+      sh().innerHTML=`<div class="game crise"><h3>Tu l’as calmé ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:20px">${esc(name)} te dit merci !</p><div class="pwcard"><small>Mon super-pouvoir</small><b>${esc(toolName(pw))}</b></div><p class="note">${esc(msg)}${got?` · +${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center"><button class="btn pink" data-close="1">Super !</button></div></div>`;say(name+' te dit merci ! '+msg)})};
+  openSheet('');s1();
+}
+
 /* ---------- le feu tricolore ---------- */
 function feu(k){
   const pr=little(k);
@@ -1802,7 +1931,7 @@ function calmeParent(){
     const extra=little(k)?'':`<p class="note">${(k.plans||[]).length?'Ses plans : '+(k.plans||[]).map(p=>'si '+esc(p.si.toLowerCase())+' → '+esc(p.alors.toLowerCase())).join(' ; ')+'.':'Pas encore de plans « Si… alors… ».'} ${(k.deb||[]).length?(k.deb||[]).length+' scène(s) rejouée(s).':''}</p>`;
     return `<div class="glass sec"><h2>Comportement · ${esc(k.name)}</h2><div class="acts" style="margin:0 0 8px"><button class="btn pink needw" data-bravok="${esc(k.id)}">⭐ Je t’ai vu !</button></div>${extra}
       <div class="week">${days.map(d=>`<div><i style="height:${d.mx?d.mx*14+6:4}px;background:${colL(d.mx)}"></i><small>${d.lab}</small></div>`).join('')}</div>
-      <p class="note">Pire météo de chaque jour (vert calme → rouge tempête). ${wk.length} météo${wk.length>1?'s':''} cette semaine.${Object.keys(why).length?' Déclencheurs : '+Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`${esc(w)} (${n})`).join(', ')+'.':''}${tools.length?' Outils de calme utilisés : '+tools.map(([t,n])=>`${t} (${n})`).join(', ')+'.':''}</p>
+      <p class="note">Pire météo de chaque jour (vert calme → rouge tempête). ${wk.length} météo${wk.length>1?'s':''} cette semaine.${Object.keys(why).length?' Déclencheurs : '+Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`${esc(w)} (${n})`).join(', ')+'.':''}${num(k.crisN)?` Mochi calmé ${num(k.crisN)} fois${k.myPower?', super-pouvoir choisi : '+esc(toolName(k.myPower)):''}.`:''}${tools.length?' Outils de calme utilisés : '+tools.map(([t,n])=>`${t} (${n})`).join(', ')+'.':''}</p>
       ${pend.length?`<h2 style="font-size:18px;margin-top:10px">Missions à valider</h2><div class="list">${pend.map(p=>{const m=p.mid==='semaine'?[0,'Mission de la semaine : '+((k.mw&&k.mw.t)||''),2]:misOf(k).find(x=>x[0]===p.mid);return `<div class="item"><span class="lbl">${esc(m?m[1]:p.mid)}<small>${esc(new Date(p.t).toLocaleString('fr-BE',{weekday:'short',hour:'2-digit',minute:'2-digit'}))} · +${m?m[2]:0}</small></span><button class="link needw" data-mv2="${esc(k.id)}|${p.id}|0">Pas cette fois</button><button class="btn pink needw" data-mv2="${esc(k.id)}|${p.id}|1">Valider</button></div>`}).join('')}</div>`:''}</div>`}).join('');
 }
 
@@ -2569,6 +2698,7 @@ document.addEventListener('click',e=>{
   if(d.act==='sess'){closeSheet();startSession();return}
   if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;const P=!!SKP[x];openForm('Niveau : '+(SKP[x]||SKG[x]),[{k:'lv',label:P?'1 = 2e mat., 2 = 3e mat., 3 = 1re prim., 4 = 2e prim.':'Année primaire (3 à 6)',type:'number',value:sch2(kk).lv[x]}],v=>{sch2(kk).lv[x]=clamp(num(v.lv),P?1:3,P?4:6)});return}
   if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
+  if(d.crise){const kk=kidOf(petKid)||S.kids[0];if(kk)crisis(kk);return}
   if(d.evo){const kk=kidOf(petKid);if(!kk)return;const l=+d.evo,lv=level(xpOf(kk)),n=STAGES.find(x=>x[1]===l);if(l>lv){toast(`Mystère… Cette forme arrive au niveau ${l}. Encore ${l-lv} niveau${l-lv>1?'x':''} !`);say('Encore '+(l-lv)+' niveaux pour la découvrir !')}else{toast(`${n[0]} : débloqué au niveau ${l} ✓`)}SFX.tap&&SFX.tap();return}
   if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
   if(d.act==='decodone'){decoEdit=false;commit();return}
