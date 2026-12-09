@@ -586,12 +586,44 @@ function evo(st,pr,kc,ln,fc,hat,hair,expr,on=[]){
 const EVO_IMG=(k,i)=>`img/evo-${PR(k)?'p':'b'}${i}.webp`;
 const ISL_IMG={num:'isl-nombres',nb:'isl-nombres',data:'isl-logique'};
 const islBg=id=>ISL_IMG[id]?`background:url(img/${ISL_IMG[id]}.webp) center 35%/cover`:'';
+/* Repères de chaque image (coordonnées sur 256) : centre des yeux x, y, largeur de tête */
+const PIC={b:[[125,130,150],[126,132,200],[132,94,150],[132,100,130],[121,92,120],[128,86,112],[121,72,110]],
+           p:[[125,130,150],[114,84,180],[128,84,150],[115,89,140],[111,89,130],[113,84,120],[114,79,112]]};
+/* corps : y de la taille et largeur du corps (sur 256) */
+const PICB={b:[[0,0],[214,180],[178,150],[186,120],[180,118],[176,104],[172,100]],p:[[0,0],[206,160],[182,140],[182,120],[186,110],[176,104],[172,100]]};
+const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
+const PIC_D=[120,150,172,184,196,206,216];
+function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
+function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
+  const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
+  const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
+  const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
+  const fil=[rot?`hue-rotate(${rot}deg)`:'',expr==='sleep'?'brightness(.82)':'',sadE(expr)||expr==='tired'?'saturate(.7)':''].filter(Boolean).join(' ');
+  const [by,bw]=PICB[L][st],sb=bw*f/152,bY=y0+by*f,nY=ey+(bY-ey)*.42;
+  const TB=`translate(${ex.toFixed(1)} ${bY.toFixed(1)}) scale(${sb.toFixed(3)}) translate(-120 -200)`,TN=`translate(${ex.toFixed(1)} ${nY.toFixed(1)}) scale(${(sb*.9).toFixed(3)}) translate(-120 -190)`;
+  const slot=id=>(accList(k).find(a=>a.id===id)||{}).slot;
+  const grp=(w,pick)=>{const t=st?on.filter(pick).map(id=>A[id][w]||'').join(''):'';return t};
+  const isH=id=>HEADSLOT.has(slot(id)),isN=id=>slot(id)==='cou',isB=id=>!isH(id)&&!isN(id);
+  const layer=w=>`<g transform="${TB}">${grp(w,isB)}</g><g transform="${TN}">${grp(w,isN)}</g><g transform="${T}">${grp(w,isH)}</g>`;
+  const dirtS=dirt>0?[[76,128,8],[158,188,10],[104,198,7],[166,140,6],[64,182,9],[138,112,5]].map(([x,y,r],i)=>i<2+dirt*5?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}" fill="#8b6b4a" opacity="${(.25+dirt*.45).toFixed(2)}"/>`:'').join(''):'';
+  const em=(t,x,y,z=26)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${t}</text>`;
+  let fx='';
+  if(expr==='sleep')fx=em('💤',ex+D*.32,ey-D*.12);
+  else if(sadE(expr))fx=em('💧',ex+D*.2,ey+D*.02,20);
+  else if(expr==='tired')fx=em('💦',ex+D*.3,ey-D*.1,20);
+  else if(expr==='love'||expr==='purr')fx=em('💕',ex+D*.3,ey-D*.14,22);
+  else if(expr==='fight')fx=em('💢',ex+D*.3,ey-D*.16,22);
+  else if(expr==='eat')fx=em('😋',ex+D*.3,ey-D*.12,20);
+  else if(expr==='sing')fx=em('🎵',ex+D*.32,ey-D*.14,22);
+  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="216" rx="${D*.3}" ry="7" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
+}
 function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
   const eq=o.equip??(k.equip||{}),list=accList(k);
   const on=Object.values(eq).filter(id=>list.some(a=>a.id===id)&&A[id]);
   const expr=o.expr||'happy',dirt=o.dirt||0,vb=o.view||'0 0 240 240';
+  if(!o.svg)return monsterPic(k,o,st,pr,eq,on,expr,dirt,vb);
   const shadow=`<ellipse cx="120" cy="215" rx="${st?66:52}" ry="8" fill="rgba(60,30,80,.16)"/>`;
   const eyeOpen=x=>`<ellipse cx="${x}" cy="${expr==='eat'?152:156}" rx="6.5" ry="8.5" fill="${D}"/><circle cx="${x+2.2}" cy="${expr==='eat'?148.5:152.5}" r="2.4" fill="#fff"/>`;
   if(st===0)return `<svg viewBox="${vb}" class="mon egg ${o.cls||''}" aria-label="Un mochi dans sa feuille">${shadow}<g class="bod"><g transform="translate(120 214) scale(.8) translate(-120 -214)"><path d="M44 204 C34 150 66 92 120 92 C174 92 206 150 196 204 C194 212 182 214 120 214 C58 214 46 212 44 204Z" fill="${fc}" stroke="${ln}" stroke-width="3"/><ellipse cx="92" cy="118" rx="20" ry="10" fill="#fff" opacity=".6" transform="rotate(-20 92 118)"/>${expr==='sleep'?`<path d="M90 150 Q98 156 106 150 M134 150 Q142 156 150 150" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`:eyeOpen(98)+eyeOpen(142)}${pr?HEART(84,128,.7,'#ff8fc0','opacity=".8"')+HEART(156,118,.5,'#ff8fc0','opacity=".8"')+HEART(150,176,.45,'#ffc2d4'):`<path d="M98 102 L110 114 L102 120 L116 130" stroke="${ln}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 92 Q112 80 120 68 Q122 78 130 80 Q128 90 120 92Z" fill="#ff9f43"/><path d="M120 90 Q116 82 121 76 Q124 84 126 84 Q124 90 120 90Z" fill="#ffd166"/>`}<path d="M36 166 Q120 128 204 166 L200 208 Q120 226 40 208Z" fill="#7cbf6a" stroke="#5a9a4c" stroke-width="3"/><path d="M120 146 V218 M120 168 L80 160 M120 186 L74 180 M120 168 L160 160 M120 186 L166 180" stroke="#a7dc92" stroke-width="3" fill="none" stroke-linecap="round"/></g></g></svg>`;
@@ -798,7 +830,7 @@ function nextLevel(){
   const evolved=stageOf(to)>stageOf(from);
   const news=[...accList(k),...decoList(k)].filter(a=>a.lv>from&&a.lv<=to);
   const conf=Array.from({length:30},(_,i)=>`<i class="conf" style="left:${(i*37)%100}%;background:${[col(k.color),'#ffc93c','#b99cf0','#ff8fab'][i%4]};animation-delay:${(i%7)*.12}s"></i>`).join('');
-  openSheet(`<div class="lvup">${conf}<p style="color:var(--mute)">${esc(k.name)}</p><h3>Niveau ${to} !</h3><div class="st">${evolved?`<img class="evoart jump" src="${EVO_IMG(k,stageOf(to))}" alt="">`:monster(k,{lv:to,cls:'jump'})}</div>
+  openSheet(`<div class="lvup">${conf}<p style="color:var(--mute)">${esc(k.name)}</p><h3>Niveau ${to} !</h3><div class="st">${monster(k,{lv:to,cls:'jump'})}</div>
     ${evolved?`<p>${esc(k.mname||'Ton mochi')} a évolué : ${STAGES[stageOf(to)][0]} !</p>`:''}
     ${news.length?`<p>Nouveau dans la boutique : ${news.map(a=>esc(a.name)).join(', ')}</p>`:''}
     <div class="acts" style="justify-content:center"><button class="btn pink" data-close="lv">Super !</button></div></div>`);
@@ -994,7 +1026,7 @@ function shopCard(k,it,kind){
 }
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
-  openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}"><img src="${EVO_IMG(k,i)}" alt="" loading="lazy">${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
+  openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
     <h4>Habits</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).map(a=>shopCard(k,a,'acc')).join('')}</div>
     <p class="note">Un seul habit par endroit (tête, main, dos…).</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
 }
