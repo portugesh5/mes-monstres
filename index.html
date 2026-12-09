@@ -235,6 +235,16 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 #splash b{font-size:42px;color:#fff;text-shadow:0 3px 12px rgba(120,60,40,.45);letter-spacing:.5px}
 #splash.out{opacity:0;pointer-events:none}
 .evo .cur{border-color:var(--c)}
+.evo2{margin-top:12px;padding:12px 10px}
+.evo2 h3{margin:0 0 8px;text-align:center}
+.evrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.evc{flex:0 0 92px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent;border-radius:18px;padding:6px 4px;background:var(--glass);font:inherit;color:inherit}
+.evc .evi{width:78px;height:78px;display:block}.evc .evi svg{width:100%;height:100%}
+.evc b{font-size:13px}.evc small{font-size:11px;color:var(--mute)}
+.evc.cur{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.evc.lock .evi svg{filter:brightness(0) opacity(.6)}
+.evc.nxt .evi{animation:evglow 1.8s ease-in-out infinite}
+@keyframes evglow{50%{filter:drop-shadow(0 0 8px #ffd166);transform:scale(1.06)}}
 .lvup{text-align:center;position:relative;overflow:hidden}
 .lvup .st{height:230px}.lvup .st svg{width:100%;height:100%}
 .lvup h3{font-size:42px}
@@ -881,7 +891,9 @@ const PAGES={
       <div class="room seasonal" id="petbox"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
       <div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
-      <p class="hint" id="hint"></p>`;
+      <p class="hint" id="hint"></p>
+      <div class="glass evo2"><h3>Mes évolutions</h3><div class="evrow">${STAGES.map(([n,l],i)=>{const st=stageOf(lv),lock=l>lv,nxt=nx&&l===nx[1];return `<button class="evc${lock?' lock':''}${i===st?' cur':''}${nxt?' nxt':''}" data-evo="${l}" style="--c:${col(k.color)}"><span class="evi">${monster(k,{lv:l,equip:{}})}</span><b>${lock?'???':esc(n)}</b><small>${i===st?'C’est toi !':lock?'Niveau '+l:'Niveau '+l+' ✓'}</small></button>`}).join('')}</div>
+      <p class="note" style="text-align:center;margin:6px 0 0">${nx?`Encore <b>${nx[1]-lv} niveau${nx[1]-lv>1?'x':''}</b> pour découvrir la prochaine forme !`:'Forme légendaire atteinte, bravo !'}</p></div>`;
   },
   ecole(){
     if(!S.kids.length)return '';
@@ -942,6 +954,7 @@ function renderDeco(k){
 }
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
+  const ec=document.querySelector('.evc.cur');if(ec&&!ec.dataset.sc){ec.dataset.sc=1;const r=ec.parentElement;r.scrollLeft=ec.offsetLeft-r.clientWidth/2+ec.clientWidth/2}
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
   box.classList.toggle('sleep',s.sl);const se=$('#season');if(se&&se.dataset.t!==seasonOf()){se.innerHTML=seasonLayer();se.dataset.t=seasonOf()}
   const expr=petExpr||moodOf(k);
@@ -2556,6 +2569,7 @@ document.addEventListener('click',e=>{
   if(d.act==='sess'){closeSheet();startSession();return}
   if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;const P=!!SKP[x];openForm('Niveau : '+(SKP[x]||SKG[x]),[{k:'lv',label:P?'1 = 2e mat., 2 = 3e mat., 3 = 1re prim., 4 = 2e prim.':'Année primaire (3 à 6)',type:'number',value:sch2(kk).lv[x]}],v=>{sch2(kk).lv[x]=clamp(num(v.lv),P?1:3,P?4:6)});return}
   if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
+  if(d.evo){const kk=kidOf(petKid);if(!kk)return;const l=+d.evo,lv=level(xpOf(kk)),n=STAGES.find(x=>x[1]===l);if(l>lv){toast(`Mystère… Cette forme arrive au niveau ${l}. Encore ${l-lv} niveau${l-lv>1?'x':''} !`);say('Encore '+(l-lv)+' niveaux pour la découvrir !')}else{toast(`${n[0]} : débloqué au niveau ${l} ✓`)}SFX.tap&&SFX.tap();return}
   if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
   if(d.act==='decodone'){decoEdit=false;commit();return}
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
