@@ -532,6 +532,10 @@ body.thc .qbtn{background:linear-gradient(90deg,rgba(60,40,20,.78),rgba(60,40,20
 .qdi{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto}
 h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-right:6px}
 .item .rwi{width:40px;height:40px;object-fit:contain;flex:none;margin-right:8px}
+.wcbtn{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);pointer-events:auto;border-radius:999px;padding:8px 16px;font:700 16px Fredoka,Nunito,sans-serif;color:#5b4632;background:rgba(255,250,238,.95);border:2px solid rgba(176,138,92,.5);box-shadow:0 4px 12px rgba(120,84,40,.2);animation:wcp 1s ease-in-out infinite;white-space:nowrap}
+@keyframes wcp{50%{transform:translateX(-50%) scale(1.07)}}
+.wcshake{animation:wcs .5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wcs{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 </style>
 </head>
 <body>
@@ -704,7 +708,7 @@ const PYJ=['chien','alien','eclair'],PYJ_SLEEP=new Set(['bchien','pchien','balie
 function pyjOf(k,eq,L){const e=String((eq||{}).pyj||(k.equip||{}).pyj||'').slice(2),w=PYJ.includes(e)?e:'chien';return PYJ_SLEEP.has(L+w)?w:null}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
-  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
+  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry',urgent:WC_IMG?'urgent':'scared',relief:WC_IMG?'relief':'love'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
   const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
@@ -724,7 +728,12 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   if(OF&&!fx){const z={sleep:'💤',love:'💖',sad:'💧',hungry:'🍙',eat:'😋'}[expr]||(expr==='no'?'💧':'');if(z)fx=em(z,ex+D*.3,ey-D*.14,22)}
   return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${OF?'-'+OF:XP==='sleep'&&st&&pyjOf(k,eq,L)?'-'+pyjOf(k,eq,L)+'-sleep':XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
 }
-function monster(k,o={}){
+/* toilettes : pressé → cabine 2 s → soulagé. WC_IMG passe à true quand les images (planches 26) sont dans img/ */
+const WC_IMG=false;
+function wcCabin(k){const L=PR(k)?'p':'b';if(WC_IMG)return `<svg viewBox="0 0 240 240" class="mon pic wcshake"><image href="img/wc-${L}.webp" x="40" y="30" width="160" height="190"/></svg>`;
+  const c=PR(k)?'#ff9cc5':'#7fb8ef',d=PR(k)?'#e2709f':'#4f8fd0';
+  return `<svg viewBox="0 0 240 240" class="mon pic wcshake"><ellipse cx="120" cy="214" rx="64" ry="7" fill="rgba(60,30,80,.16)"/><path d="M58 92 L120 44 L182 92Z" fill="${d}" stroke="#5b3a22" stroke-width="4" stroke-linejoin="round"/><rect x="68" y="88" width="104" height="124" rx="10" fill="#e8c597" stroke="#5b3a22" stroke-width="4"/><rect x="84" y="102" width="72" height="104" rx="8" fill="${c}" stroke="#5b3a22" stroke-width="4"/><path d="M120 128 c-6 -10 -20 -4 -14 6 l14 12 l14 -12 c6 -10 -8 -16 -14 -6z" fill="#fff6e8"/><circle cx="146" cy="160" r="5" fill="#ffc93c" stroke="#5b3a22" stroke-width="2"/><path d="M64 176 q-14 4 -12 18" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`}
+function monster(k,o={}){if(o.expr==='wc')return wcCabin(k);
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
   const eq=o.equip??(k.equip||{}),list=accList(k);
@@ -971,7 +980,7 @@ const BG={points:'colline',monstre:'cabane',ecole:'ecole',calme:'jardin',cadeaux
 const SEA_IMG={noel:'noel',hiver:'hiver',sakura:'sakura',paques:'paques',printemps:'tulipes',ete:'ete',automne:'automne',halloween:'halloween'};
 function bgNight(){const h=new Date().getHours();return h>=21||h<6}
 function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc');if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme='light'}
-function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(new Date().getHours()>=15&&typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
+function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(petOf(k).poops.length)return 'urgent';if(new Date().getHours()>=15&&typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
 const headView='30 72 180 180';
 function migSuits(k){if(k.suitV)return;k.suitV=1;k.owned=k.owned||{};const eq=k.equip||{},pcs=Object.values(eq).filter(i=>!String(i).startsWith('t-'));
   for(const [o,ids] of Object.entries(OUTFIT))if(ids.some(i=>k.owned[i]))k.owned['t-'+o]=true;
@@ -1081,13 +1090,13 @@ function renderPet(){
   const expr=petExpr||moodOf(k);
   $('#petsvg').innerHTML=monster(k,{expr,dirt:egg?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance'}[expr]||''});
   renderDeco(k);
-  $('#poops').innerHTML=p.poops.map(pp=>`<button class="poop" data-poop="${esc(pp.id)}" style="left:${clamp(num(pp.x),8,92)}%" aria-label="Ramasser le caca">${POOP}</button>`).join('')
-    +(p.poops.length||s.c<30?[0,1,2].map(i=>`<span class="fly" style="left:${(p.poops[0]?clamp(num(p.poops[0].x),8,92):50)+(i-1)*6}%;bottom:${p.poops.length?14+i*4:60+i*6}%;animation-delay:${i*.4}s"></span>`).join(''):'')
+  $('#poops').innerHTML=(p.poops.length&&!s.sl&&petExpr!=='wc'&&petExpr!=='relief'?`<button class="wcbtn" data-wc="1" aria-label="Aller aux toilettes">🚽 ${little(k)?'Vite, toilettes !':'Vite, aux toilettes !'}</button>`:'')
+    +(!p.poops.length&&s.c<30?[0,1,2].map(i=>`<span class="fly" style="left:${50+(i-1)*6}%;bottom:${60+i*6}%;animation-delay:${i*.4}s"></span>`).join(''):'')
     +(s.sl?[0,1,2].map(i=>`<span class="fxi zz" style="left:${58+i*5}%;top:${34-i*4}%;animation-delay:${i*.8}s">z</span>`).join(''):'');
   let th='';
   if(egg||s.sl)th='';
   else if(s.h<30)th=`<svg viewBox="0 0 48 48">${FOODS[0].svg}</svg>J’ai faim !`;
-  else if(p.poops.length)th='Beurk, nettoie !';
+  else if(p.poops.length)th='Vite, aux toilettes !';
   else if(s.e<25)th='Je suis fatigué…';
   else if(s.c<30)th='Je sens pas bon…';
   else if(s.j<30)th='On joue ?';
@@ -1222,6 +1231,9 @@ function endGesture(){
   busy=false;commit();
 }
 document.addEventListener('pointerup',endGesture);document.addEventListener('pointercancel',endGesture);
+function toiletSeq(k){if(petExpr==='wc')return;mat(k);const p=petOf(k);petExpr='wc';SFX.pop();renderPet();
+  setTimeout(()=>{p.poops=[];p.j=Math.min(100,p.j+3);petExpr='relief';SFX.ding();renderPet();const b=$('#petbox');if(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++)fx('spark',r.width*(.3+Math.random()*.4),r.height*(.25+Math.random()*.4),SPARK)}setTimeout(()=>mochiTalk('relief',1),200);
+    setTimeout(()=>{if(petExpr==='relief')petExpr=null;commit()},2400)},2000)}
 function renderPetLight(){const k=kidOf(petKid);if(!k||!$('#petbox'))return;const s=stats(k),expr=petExpr||moodOf(k);$('#petsvg').innerHTML=monster(k,{expr,dirt:level(xpOf(k))<2?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance'}[expr]||''});
   const st=$('#stats');if(st){const v=[s.h,s.c,s.j,s.e];st.querySelectorAll('.stat').forEach((e,i)=>{e.querySelector('i').style.width=Math.max(2,v[i])+'%';e.querySelector('b').textContent=Math.round(v[i])+'%'})}
   const bb=$('.bathbar span');if(bb)bb.textContent=`Bain en cours… ${Math.round(s.c)}% propre`}
@@ -2572,7 +2584,8 @@ const TALK={
   hungry:()=>['Tenho fome!','J’ai faim !','🍽️'],
   full:()=>['Já não tenho fome!','Je n’ai plus faim !','🙅'],
   ate:k=>[pick(['Que bom!','Que delícia!','Hum, que bom!'])+' '+(PR(k)?'Obrigada!':'Obrigado!'),'C’est bon ! Merci !','😋'],
-  poop:()=>pick([['Ups! Fiz cocó!','Oups ! J’ai fait caca !','💩'],['Tenho de ir à casa de banho!','Je dois aller aux toilettes !','🚽']]),
+  poop:()=>pick([['Tenho de ir à casa de banho! Depressa!','Je dois aller aux toilettes ! Vite !','🚽'],['Ai, ai! Preciso de ir à casa de banho!','Aïe aïe ! Il faut que j’aille aux toilettes !','🚽']]),
+  relief:()=>['Ufa! Que alívio!','Ouf ! Ça va mieux !','😌'],
   clean:k=>[(PR(k)?'Obrigada!':'Obrigado!')+' Que limpo!','Merci ! C’est tout propre !','✨'],
   dirty:()=>['Preciso de tomar duche!','Je dois prendre ma douche !','🚿'],
   bath:()=>['Vou tomar banho!','Je vais prendre mon bain !','🛁'],
@@ -2809,6 +2822,7 @@ document.addEventListener('click',e=>{
   if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
   if(d.act==='decodone'){decoEdit=false;commit();return}
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
+  if(d.wc&&k){toiletSeq(k);return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);if(!p.poops.length)setTimeout(()=>mochiTalk('clean',1),400);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
   if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]){k.equip=k.equip||{};k.equip[a.slot]=a.id}
