@@ -521,6 +521,8 @@ body.thc .room{border:4px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec inset}
 .qmapimg{height:130px;border-radius:22px;background:center 45%/cover no-repeat;margin:8px 0 10px;border:3px solid #fff8ec;box-shadow:0 3px 0 #e8d2b2}
 .mc:not(.up){background:url(img/sp-carte.webp) center/82% no-repeat,light-dark(#fff3f3,#3b2e66)!important}
 .acc small.tn{color:#c9734f;font-weight:800}
+.icimg{width:30px;height:30px;object-fit:contain;flex:none}.food .icimg{width:44px;height:44px;display:block;margin:0 auto 2px}
+body.thc .qbtn{background:linear-gradient(90deg,rgba(60,40,20,.78),rgba(60,40,20,.35) 70%,rgba(60,40,20,.1)),url(img/map.webp) center 40%/cover;border:3px solid #fff8ec;box-shadow:0 3px 0 #e2c497,0 10px 20px rgba(110,80,40,.2);text-shadow:0 1px 3px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -809,6 +811,12 @@ const ICON={
   deco:IC(`<path d="M24 36 Q12 36 12 24 Q12 14 24 10 Q36 14 36 24 Q36 36 24 36Z" fill="#c94f7c"/><path d="M8 40 H40" stroke="#c8935a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="23" r="4" fill="#ffc93c"/>`)
 };
 
+/* icônes dessinées (planche 5) à la place des anciens SVG, gardés dans ICON0 et f.svg0 */
+const ICON0={...ICON};
+Object.assign(ICON,{feed:'repas',bath:'bain',sleep:'lune',wake:'soleil',play:'jeu',wear:'cintre',deco:'deco'});
+for(const k in ICON)if(!ICON[k].startsWith('<'))ICON[k]=`<img class="icimg" src="img/ic-${ICON[k]}.webp" alt="">`;
+const FOOD_IMG={onigiri:'ic-onigiri',pomme:'ic-pomme',ramen:'ic-ramen',poisson:'ic-poisson',dango:'sp-dango'};
+for(const f of FOODS)if(FOOD_IMG[f.id]){f.svg0=f.svg;f.img=FOOD_IMG[f.id]}
 /* ---------- données ---------- */
 const EXAMPLE=()=>({
   tasks:[['Ranger sa chambre',5],['Faire ses devoirs',3],['Mettre la table',2],['Se brosser les dents',1],["S'habiller seul",2],["Aider sans qu'on demande",3],['Bien manger',2],['Dispute',-3],['Ne pas écouter',-2],['Gros mots',-2]].map(([label,pts])=>({id:uid(),label,pts})),
@@ -1069,7 +1077,7 @@ function renderPet(){
   $('#ctrl').innerHTML=petMode==='bath'?`<div class="glass bathbar">${ICON.bath}<span>Bain en cours… ${Math.round(s.c)}% propre</span><button class="btn pink" data-pet="bathdone">Terminé</button></div>`
     :`<div class="pacts">${[['feed','Manger'],['bath','Laver'],[s.sl?'wake':'sleep',s.sl?'Réveiller':'Dodo'],['play','Jouer'],['wear','Habits'],['deco','Déco']].map(([id,l])=>`<button class="pact glass needw${petMode===id?' on':''}" data-pet="${id}" ${dis(id)?'disabled':''}>${ICON[id]}${l}</button>`).join('')}</div>
       ${hasDeco&&petMode!=='feed'?`<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn light" data-act="decoedit">✥ Déplacer les décos</button></div>`:''}
-      ${petMode==='feed'&&!s.sl?`<div class="glass tray">${FOODS.map(f=>`<button class="food" data-food="${f.id}"><svg viewBox="0 0 48 48">${f.svg}</svg>${f.name}</button>`).join('')}</div>`:''}`;
+      ${petMode==='feed'&&!s.sl?`<div class="glass tray">${FOODS.map(f=>`<button class="food" data-food="${f.id}">${f.img?`<img class="icimg" src="img/${f.img}.webp" alt="">`:`<svg viewBox="0 0 48 48">${f.svg}</svg>`}${f.name}</button>`).join('')}</div>`:''}`;
   $('#hint').innerHTML=egg?'Le mochi sort de sa feuille au niveau 2. Gagne des bons points !':s.sl?'Chut… il dort. Il se réveille à '+DAY+'h.':petMode==='bath'?'Frotte le mochi avec ton doigt pour faire des bulles.':(k.mname?'':'<button class="link" data-act="rename">Donne-moi un nom !</button><br>')+'Gratte le mochi avec ton doigt : il ronronne !';
 }
 
@@ -1196,7 +1204,7 @@ function feed(f,btn){
   const k=kidOf(petKid);if(!k||!canWrite)return;mat(k);const p=petOf(k);
   if(p.h>=96){petExpr='no';renderPetLight();$('#petsvg svg')?.classList.add('shake');SFX.no();mochiTalk('full',1);setTimeout(()=>{petExpr=null;renderPetLight()},900);return}
   const box=$('#petbox'),br=box.getBoundingClientRect(),fr=btn.getBoundingClientRect();
-  const el=document.createElement('span');el.className='fxi';el.style.cssText=`left:${fr.left+fr.width/2-br.left}px;top:${fr.top+fr.height/2-br.top}px;width:56px;height:56px`;el.innerHTML=`<svg viewBox="0 0 48 48">${f.svg}</svg>`;$('#fx').appendChild(el);
+  const el=document.createElement('span');el.className='fxi';el.style.cssText=`left:${fr.left+fr.width/2-br.left}px;top:${fr.top+fr.height/2-br.top}px;width:56px;height:56px`;el.innerHTML=f.img?`<img src="img/${f.img}.webp" alt="" style="width:100%;height:100%">`:`<svg viewBox="0 0 48 48">${f.svg}</svg>`;$('#fx').appendChild(el);
   busy=true;const tx=br.width/2,ty=br.height*.7;
   const an=el.animate([{left:el.style.left,top:el.style.top,transform:'translate(-50%,-50%) scale(1)'},{left:tx+'px',top:(ty-80)+'px',transform:'translate(-50%,-50%) scale(1.2)',offset:.6},{left:tx+'px',top:ty+'px',transform:'translate(-50%,-50%) scale(.3)',opacity:.2}],{duration:650,easing:'ease-in'});
   petExpr='eat';renderPetLight();
