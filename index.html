@@ -696,6 +696,9 @@ function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=
 const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
 const OUTFIT_N={foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
 function outfitOf(on){const su=on.find(i=>typeof i==='string'&&i.startsWith('t-'));if(su)return su.slice(2);let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
+/* pyjama de nuit : quand il dort, il met son pyjama (celui qu'il porte, sinon un pyjama acheté, sinon le toutou). Activé dès que les images « -sleep » sont dans img/ */
+const PYJ=['chien','alien','eclair'],PYJ_SLEEP=new Set([]);
+function pyjOf(k,eq,L){const w=Object.values(eq||{}).map(i=>String(i).slice(2)).find(o=>PYJ.includes(o))||PYJ.find(o=>owned(k,'t-'+o))||'chien';return PYJ_SLEEP.has(L+w)?w:null}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
   const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
@@ -716,7 +719,7 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   if(expr==='sing')fx=em('🎵',ex+D*.3,ey-D*.12,22);
   else if(expr==='tired')fx=em('💦',ex+D*.28,ey-D*.1,20);
   if(OF&&!fx){const z={sleep:'💤',love:'💖',sad:'💧',hungry:'🍙',eat:'😋'}[expr]||(expr==='no'?'💧':'');if(z)fx=em(z,ex+D*.3,ey-D*.14,22)}
-  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${OF?'-'+OF:XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
+  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${OF?'-'+OF:XP==='sleep'&&st&&pyjOf(k,eq,L)?'-'+pyjOf(k,eq,L)+'-sleep':XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
 }
 function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
