@@ -980,7 +980,7 @@ const BG={points:'colline',monstre:'cabane',ecole:'ecole',calme:'jardin',cadeaux
 const SEA_IMG={noel:'noel',hiver:'hiver',sakura:'sakura',paques:'paques',printemps:'tulipes',ete:'ete',automne:'automne',halloween:'halloween'};
 function bgNight(){const h=new Date().getHours();return h>=21||h<6}
 function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc');if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme='light'}
-function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(petOf(k).poops.length)return 'urgent';if(new Date().getHours()>=15&&typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
+function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(petOf(k).poops.length)return 'urgent';if(typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
 const headView='30 72 180 180';
 function migSuits(k){if(k.suitV)return;k.suitV=1;k.owned=k.owned||{};const eq=k.equip||{},pcs=Object.values(eq).filter(i=>!String(i).startsWith('t-'));
   for(const [o,ids] of Object.entries(OUTFIT))if(ids.some(i=>k.owned[i]))k.owned['t-'+o]=true;
@@ -1100,7 +1100,7 @@ function renderPet(){
   else if(s.e<25)th='Je suis fatigué…';
   else if(s.c<30)th='Je sens pas bon…';
   else if(s.j<30)th='On joue ?';
-  else if(crisisPending(k)&&new Date().getHours()>=15)th='Grrr… viens m’aider dans Calme !';
+  else if(crisisPending(k))th='Grrr… viens m’aider dans Calme !';
   $('#think').innerHTML=th?`<div class="think glass">${th}</div>`:'';
   const bar=(l,v,c)=>`<div class="stat" style="--k:${c}"><span>${l}<b>${Math.round(v)}%</b></span><div class="bar"><i style="width:${Math.max(2,v)}%"></i></div></div>`;
   $('#stats').innerHTML=bar('Ventre',s.h,'#f2994a')+bar('Propre',s.c,'#4ab3e8')+bar('Câlins',s.j,'#ec6fa3')+bar('Énergie',s.e,'#8b6cf0');
@@ -1883,7 +1883,10 @@ const CRISES_P=[
 const crisesOf=k=>little(k)?CRISES_P:CRISES_G;
 const toolsOf=k=>little(k)?TOOLS_P:TOOLS_G;
 const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
-const crisisPending=k=>{const c=k.crisis||{};return c.d!==today()};
+/* le mochi fait 1 ou 2 crises par jour, à des moments tirés au hasard (15h-17h30, puis une fois sur deux 17h30-19h30) ; calmé = calme jusqu'à la suivante */
+function crisisSlots(k){const d=today();let h=0;for(const ch of k.id+d)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1103515245+12345)>>>0;return (h>>>8)/16777216};
+  const t=[15*60+r()*150];if(r()<.5)t.push(17.5*60+r()*120);return t}
+const crisisPending=k=>{const c=k.crisis||{},now=new Date(),m=now.getHours()*60+now.getMinutes(),due=crisisSlots(k).filter(t=>t<=m).length,done=c.d===today()?(c.ids||[]).length:0;return done<due};
 const CRI_IMG=true; /* passe à true quand les images colère et peur (planche 22) sont dans img/ */
 function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'angry':CRI_IMG&&emo==='peur'?'scared':CRI_IMG&&emo==='triste'?'cry':'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,noOutfit:lvl>1,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
 function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
@@ -1930,7 +1933,7 @@ function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
     say(lvl<=2?'Ça va mieux. On en fait encore un ?':'Choisis comment l’aider. Fais-le vraiment avec lui.');
     sh().querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const tid=b.dataset.tool;used.push(tid);runTool(k,tid,()=>{lvl=Math.max(1,lvl-(pr?3:2));game={stop(){try{speechSynthesis.cancel()}catch(e){}}};SFX.level();if(lvl<=1)s5();else s4()})})};
   /* 5. on en parle */
-  const s5=()=>{lvl=1;const O=shuffle([[1,good],[0,bads[0]],[0,bads[1]]]);
+  const s5=()=>{lvl=1;{const kk=kidOf(k.id)||k,d=today(),ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];if(!ids.includes(sid)){kk.crisis={...(kk.crisis||{}),d,ids:[...ids,sid]};commit(false)}}const O=shuffle([[1,good],[0,bads[0]],[0,bads[1]]]);
     frame('Il est calme !',`${bubble('Merci… Qu’est-ce que j’aurais pu faire, au lieu de '+(emo==='colere'?'crier':'paniquer')+' ?')}<div class="qch" style="grid-template-columns:1fr">${O.map(o=>`<button class="qa" data-g="${o[0]}">${esc(o[1])}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
     say('Merci. Qu’est-ce que j’aurais pu faire ?');
     $('.qch').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;if(b.dataset.g==='1'){b.classList.add('ok');SFX.ding();$('#fb').innerHTML='<b>Bonne idée !</b> '+esc(next);say('Bonne idée ! '+next);setTimeout(s6,3200)}else{b.disabled=true;b.classList.add('no');SFX.no();$('#fb').textContent='Hmm, est-ce que ça arrangerait les choses ? Essaie encore.';say('Est-ce que ça arrangerait les choses ?')}}};
@@ -1940,7 +1943,7 @@ function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
     say(pr?'Et toi, quand tu es fâchée, qu’est-ce que tu vas faire ?':'Et toi, quand ton monstre se réveille, quel super-pouvoir tu vas utiliser ?');
     sh().querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const kk=kidOf(k.id)||k,pw=b.dataset.pw,d=today();
       kk.myPower=pw;kk.taught=kk.taught||{};used.forEach(u=>kk.taught[u]=num(kk.taught[u])+1);kk.crisN=num(kk.crisN)+1;
-      const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={d,ids:[...ids,sid],tool:used[used.length-1]||pw};
+      const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={d,ids:ids.includes(sid)?ids:[...ids,sid],tool:used[used.length-1]||pw};
       const got=calmPts(kk,2,'A aidé son mochi à se calmer');game=null;pendingRender=true;SFX.win();
       const msg=`Retiens bien ton super-pouvoir : « ${toolName(pw)} ». Ton mochi t’a vu faire, toi aussi tu sais le faire !`;
       sh().innerHTML=`<div class="game crise"><h3>Tu l’as calmé ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:20px">${esc(name)} te dit merci !</p><div class="pwcard"><small>Mon super-pouvoir</small><b>${esc(toolName(pw))}</b></div><p class="note">${esc(msg)}${got?` · +${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center"><button class="btn pink" data-close="1">Super !</button></div></div>`;say(name+' te dit merci ! '+msg)})};
@@ -2824,7 +2827,7 @@ document.addEventListener('click',e=>{
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
   if(d.wc&&k){toiletSeq(k);return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);if(!p.poops.length)setTimeout(()=>mochiTalk('clean',1),400);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
-  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
+  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}const kb=kidOf(k.id)||k;kb.equip=kb.equip||{};kb.equip[a.slot]=a.id}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]){k.equip=k.equip||{};k.equip[a.slot]=a.id}
     commit(false);pendingRender=true;wardrobe();return}
   if(d.dec&&k){const it=DECO.find(x=>x.id===d.dec);if(!it||it.lv>level(xpOf(k)))return;if(!owned(k,it.id)){if(!buy(k,it)){decoSheet();return}}else{k.decoOff=k.decoOff||{};k.decoOff[it.id]=!k.decoOff[it.id];SFX.pop()}commit(false);pendingRender=true;decoSheet();return}
