@@ -541,6 +541,7 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 .runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
 .bfly{width:150px;height:150px;margin:6px auto;cursor:pointer;animation:bfl 1.6s ease-in-out infinite}.bfly img{width:100%;height:100%;object-fit:contain;pointer-events:none}.bfly.flap{animation:bflap .35s ease-out}@keyframes bfl{50%{transform:translateY(-8px) scaleX(.92)}}@keyframes bflap{0%{transform:scaleX(1)}40%{transform:scaleX(.6) scale(1.1)}100%{transform:scaleX(1)}}
 .wccab{animation:wcshk 1.2s ease-in-out .3s 2}@keyframes wcshk{0%,100%{transform:none}20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}.wccab{transform-origin:50% 92%}.wcz{animation:wczz 1s ease-in-out infinite}@keyframes wczz{50%{opacity:.3}}
+.revbtn{background:linear-gradient(135deg,#e8892f,#f2b01e)}body.thc .revbtn{background:linear-gradient(135deg,#e8892f,#f2b01e);border:3px solid #fff8ec}.revbtn .revi{font-size:40px;display:grid;place-items:center}.medal{font-size:84px;line-height:1;margin:6px 0;animation:medin .7s cubic-bezier(.2,1.6,.4,1)}.medal.up{filter:drop-shadow(0 0 14px #ffd166)}@keyframes medin{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}.medrow{display:flex;justify-content:center;gap:8px;margin:8px 0}.medrow span{font-size:28px;opacity:.25;filter:grayscale(1);display:grid;text-align:center}.medrow span.on{opacity:1;filter:none}.medrow small{font-size:11px;font-weight:800}
 .runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
 .erow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;margin:6px 0}
 img.ei{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.32em;display:inline-block}.mc img.ei{width:1em;height:1em}
@@ -1058,7 +1059,7 @@ const PAGES={
     const k=kidOf(petKid)||S.kids[0],s=sch2(k),pr=little(k);
     const card=(id,t,d,lvk,icon)=>`<button class="lcard glass needw" data-les="${id}">${LES_IC.includes(id)?`<img class="lci" src="img/ic-${id}.webp" alt="">`:''}<b>${icon&&!LES_IC.includes(id)?icon+' ':''}${t}</b><small>${d}</small>${lvk?`<em class="tag">${lvName(k,lvk)}</em>`:s.done[id]?'<em class="tag">✓ vu</em>':''}</button>`;
     const sess=`<div class="glass sec sess">${sessOn()?`<div class="row"><b>Séance en cours</b><span class="f" id="sesst" style="font-size:28px"></span></div><div class="bar"><i id="sessbar" style="width:0%;background:#2bb39a"></i></div><p class="note">Les jeux attendent la fin. Une pause mouvement arrive après 10 minutes.</p>`:`<div class="row"><span><b>Séance de ${pr?'5':'10'} minutes</b><small class="note" style="display:block;margin:0">Puis une pause pour bouger.</small></span><button class="btn pink" data-act="sess">Commencer</button></div>`}</div>`;
-    const qq=qst(k),head=`${kidChips()}<h1 class="hello" style="margin:6px 0 14px">L’école ${pr?'d’':'de '}${esc(k.name)}</h1><button class="qbtn needw" data-quest="1"><span class="qbi">${monster(k,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(k)),2)})}</span><span><b>${pr?'🗺️ Le voyage du mochi':'⚔️ La quête du mochi'}</b><small>${pr?`Rends les monstres grognons heureux · 💖 ${qq.force}`:`Combats en répondant juste · Force ${qq.force}`}</small></span></button>${sess}`;
+    const qq=qst(k),head=`${kidChips()}<h1 class="hello" style="margin:6px 0 14px">L’école ${pr?'d’':'de '}${esc(k.name)}</h1><button class="qbtn needw" data-quest="1"><span class="qbi">${monster(k,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(k)),2)})}</span><span><b>${pr?'🗺️ Le voyage du mochi':'⚔️ La quête du mochi'}</b><small>${pr?`Rends les monstres grognons heureux · 💖 ${qq.force}`:`Combats en répondant juste · Force ${qq.force}`}</small></span></button>${revCard(k)}${sess}`;
     if(pr)return head+`<div class="glass sec"><h2>J’apprends en jouant</h2><div class="lgrid">${card('sons','Les sons','Syllabes, rimes, premier son.','sons','👂')}${card('lettres','Les lettres','Lettres, syllabes, premiers mots.','lettres','🔤')}${card('nombres','Les nombres','Compter, comparer, calculer.','nombres','🔢')}${card('logique','La logique','Suites et intrus.','logique','🧩')}</div></div><p class="note" style="text-align:center">Tout est lu à voix haute. Chaque activité rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
     return head+`<div class="qdcr big"><span style="--k:#4a9fe0"><img class="qdi" src="img/ic-q.webp" alt="Q"><small>Question</small></span><span style="--k:#2bb39a"><img class="qdi" src="img/ic-d.webp" alt="D"><small>Données</small></span><span style="--k:#f2994a"><img class="qdi" src="img/ic-c.webp" alt="C"><small>Calcul</small></span><span style="--k:#8b6cf0"><img class="qdi" src="img/ic-r.webp" alt="R"><small>Réponse</small></span></div>
       <div class="glass sec"><h2>Apprendre à apprendre</h2><div class="lgrid">${card('prob','Détective des problèmes','Question et bonnes données.','prob','🔎')}${card('consigne','Lire une consigne','Verbe, condition, action.','consigne','📝')}${card('lecture','Lire et comprendre','Écrit ou deviné ? Idée principale.','lecture','📖')}${card('cards','Mes cartes mémoire','Retenir ses leçons sans s’épuiser.','','🧠')}${card('exam','Préparer une interro','Un plan sur 3 jours.','','📅')}${card('sos','Ma carte SOS','Savoir demander de l’aide.','','🆘')}</div></div>
@@ -1515,7 +1516,7 @@ function genQ(theme){
 const THEMES=[['maths','Maths'],['francais','Conjugaison'],['neerlandais','Néerlandais']];
 const themeToday=()=>{const d=new Date();return THEMES[Math.floor((+new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5))%3]};
 function ecole(k){
-  const[th,label]=themeToday(),qs=Array.from({length:10},()=>genQ(th));let i=0,ok=0;
+  const[th,label]=themeToday(),qs=[];for(let t=0;qs.length<10&&t<80;t++){const q=genQ(th);if(!qs.some(x=>x.q===q.q)||t>60)qs.push(q)}let i=0,ok=0;
   openSheet(`<div class="game"><h3>Défi du jour : ${label}</h3><div class="bar" style="margin:6px 0 10px"><i id="qp" style="width:0%;background:#4a9fe0"></i></div><p class="note" id="qn"></p><div class="qbox glass" id="qq"></div><div class="qch" id="qc"></div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`);
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const show=()=>{const q=qs[i];$('#qp').style.width=(i*10)+'%';$('#qn').textContent=`Question ${i+1} / 10 · ${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}`;$('#qq').textContent=q.q;$('#qc').innerHTML=q.ch.map(c=>`<button class="qa" data-a="${esc(c)}">${esc(c)}</button>`).join('');if(q.sayq)say(q.nl,'nl-NL',.8)};
@@ -2197,21 +2198,54 @@ function record2(k,skill,score,errs){
 }
 /* gen(lv,i) -> {q, say?, sayLang?, html?, ch:[{v,html?,t?}], a, exp?, err?} */
 const HINTS={mult:'Indice : pars d’une table que tu connais par cœur, puis ajoute ou enlève un paquet.',fr:'Indice : trouve qui fait l’action (le sujet), puis accorde le verbe avec lui.',heures:'Indice : la petite aiguille donne l’heure, la grande donne les minutes (chaque chiffre = 5 minutes).',geo:'Indice : imagine la carte de la Belgique et élimine ce qui est sûr d’être faux.',nl:'Indice : dis le mot à voix haute, il ressemble souvent à l’anglais ou au français.',prob:'Indice : souligne la question, puis garde seulement les nombres utiles.',consigne:'Indice : relis la consigne et cherche le verbe d’action (entoure, colorie, souligne…).',lecture:'Indice : retourne dans le texte et cherche le mot-clé de la question.',calc:'Indice : arrondis d’abord pour estimer, puis vérifie les unités.',_:'Indice : élimine d’abord la réponse impossible, puis compare les deux qui restent.'};
+/* ================= ANTI-RÉPÉTITION ET RÉVISIONS ================= */
+/* jamais 2 fois la même question dans une partie, et on évite les 25 dernières vues de ce type */
+const qSig=q=>{const t=(plain(String(q.q||''))+'|'+q.a+'|'+String(q.html||'').slice(-80));let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+function freshQ(kk,key,gen,seen){
+  if(!kk.qseen||typeof kk.qseen!=='object')kk.qseen={};const rec=Array.isArray(kk.qseen[key])?kk.qseen[key]:(kk.qseen[key]=[]);
+  let best=null,alt=null;for(let t=0;t<18;t++){const q=gen();if(!q)continue;const g=qSig(q);if(!seen.has(g)&&!rec.includes(g)){best=q;break}if(!alt&&!seen.has(g))alt=q;if(!alt&&t===17)alt=q}
+  best=best||alt||gen();const g=qSig(best);seen.add(g);rec.push(g);if(rec.length>25)rec.splice(0,rec.length-25);return best}
+/* une question ratée part dans « À revoir » (24 max) */
+function addRev(kk,sk,q){try{if(!q)return;const r=Array.isArray(kk.revQ)?kk.revQ:(kk.revQ=[]),g=qSig(q);if(r.some(x=>x.g===g))return;
+  const c={g,s:sk,q:q.q,a:q.a,ch:q.ch,exp:q.exp,say:q.say,sayLang:q.sayLang,cols:q.cols,hint:q.hint,err:q.err,d:today()};if(q.html&&q.html.length<4000)c.html=q.html;r.push(c);if(r.length>24)r.shift()}catch(e){}}
+const MEDALS=[[1,'🥉','Bronze'],[5,'🥈','Argent'],[10,'🥇','Or'],[20,'🏆','Champion'],[40,'👑','Légende']];
+const medalOf=n=>[...MEDALS].reverse().find(m=>n>=m[0]);
+const REV_G={sons:genSons,lettres:genLettres,nombres:genNombres,logique:genLogique,fr:genFr,geo:genGeo,heures:genHeures,tab:genTab,num:genNum,frac:genFrac,mes:genMes};
+function revCard(k){const kk=kidOf(k.id)||k,n=num(kk.medals),m=medalOf(n),nx=MEDALS.find(x=>x[0]>n),todo=(kk.revQ||[]).length;
+  return `<button class="qbtn needw revbtn" data-les="rev"><span class="qbi revi">${m?m[1]:'⭐'}</span><span><b>⭐ Révisions${n?` · ${n} médaille${n>1?'s':''}`:''}</b><small>${todo?`${todo} question${todo>1?'s':''} à revoir + un mélange de ce que tu as déjà fait`:'Un mélange de tout ce que tu as déjà fait'}${nx?` · prochaine : ${nx[1]} ${nx[2]} à ${nx[0]}`:''}</small></span></button>`}
+function revision(k){
+  const kk=kidOf(k.id)||k,pr=little(kk),n=pr?6:8,s=sch2(kk),seen=new Set();
+  const miss=shuffle((kk.revQ||[]).slice()).slice(0,Math.ceil(n/2)).map(c=>{seen.add(c.g);return{...c,ch:shuffle(c.ch.slice()),_rev:c.g}});
+  const pool=pr?['sons','lettres','nombres','logique']:['fr','geo','heures','tab','num','frac','mes'];
+  const list=miss.slice();while(list.length<n){const sk=pick(pool),lv=Math.max(1,num(s.lv[sk])||(pr?2:4));list.push(freshQ(kk,'rev-'+sk,()=>REV_G[sk](lv),seen))}
+  const L=shuffle(list);
+  quiz(kk,{skill:'rev',title:'⭐ Révisions',color:'#f2b01e',n,list:L,
+    onOk:(q,ok)=>{if(!ok){q._bad=1;return}if(q._rev&&!q._bad){kk.revQ=(kk.revQ||[]).filter(x=>x.g!==q._rev)}},
+    end:(good,nn)=>{const sc=Math.round(good/nn*10),win=sc>=7,d=today();kk.medDay=kk.medDay&&kk.medDay.d===d?kk.medDay:{d,n:0};
+      let med=false;if(win&&kk.medDay.n<2){kk.medDay.n++;kk.medals=num(kk.medals)+1;med=true}
+      const got=schoolReward(kk,win?3:1,`Révisions ${sc}/10`),n2=num(kk.medals),m=medalOf(n2),up=med&&MEDALS.some(x=>x[0]===n2);
+      game=null;pendingRender=true;commit(false);
+      $('#sheet').innerHTML=`<div class="game"><h3>${win?'Révisions réussies !':'Bien essayé !'}</h3>${med?`<div class="medal${up?' up':''}">${m[1]}</div><p class="f" style="font-size:22px;margin:4px 0">${up?`Nouvelle médaille : ${m[2]} !`:`+1 médaille (${n2} en tout)`}</p>`:`<div class="res">${monster(kk,{expr:win?'love':'happy',cls:'jump'})}</div>`}
+        <p class="f" style="font-size:24px;margin:4px 0">${sc}/10</p><p class="note">${win&&!med?'2 médailles par jour maximum : reviens demain ! ':''}${!win?'Il faut 7/10 pour la médaille. ':''}${got?`+${got} bons points`:''}${(kk.revQ||[]).length?` · encore ${(kk.revQ||[]).length} à revoir`:' · plus rien à revoir, bravo !'}</p>
+        <div class="medrow">${MEDALS.map(x=>`<span class="${n2>=x[0]?'on':''}">${x[1]}<small>${x[0]}</small></span>`).join('')}</div>
+        <div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-les="rev">Encore</button></div></div>`;
+      win?SFX.win():SFX.ding();say(med?(up?`Bravo ! Nouvelle médaille ${m[2]} !`:'Bravo ! Une médaille de plus !'):win?'Bravo !':'Bien essayé, on recommence quand tu veux.')}});
+}
 function quiz(k,o){
   const kk=kidOf(k.id)||k,lv=sch2(kk).lv[o.skill],n=o.n||(little(kk)?8:10),pr=little(kk);
-  const Q=Array.from({length:n},(_,i)=>o.gen(lv,i));let i=0,good=0,first=true,errs=[];
+  const seen=new Set(),Q=o.list||Array.from({length:n},(_,i)=>freshQ(kk,o.skill,()=>o.gen(lv,i),seen));let i=0,good=0,first=true,errs=[];
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const draw=()=>{const q=Q[i];
     $('#sheet').innerHTML=`<div class="game"><h3>${o.title}</h3><div class="bar" style="margin:6px 0 8px"><i style="width:${i/n*100}%;background:${o.color||'#4a9fe0'}"></i></div>${q.html||''}<p class="qtext${pr?' p':''}">${q.q}</p><div class="qch${q.cols?' c'+q.cols:''}${pr?' pic2':''}">${q.ch.map(c=>`<button class="qa" data-v="${esc(c.v)}">${c.html||esc(c.t||c.v)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="btn light" id="qs">🔊</button><button class="link" data-close="1">Arrêter</button></div></div>`;
     const sp=()=>{if(q.sayLang)say(q.say,q.sayLang,.8);else say(q.say||plain(q.q))};sp();$('#qs').onclick=sp;
     $('.qch').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||$('.qch').dataset.lock)return;
       if(b.dataset.v===String(q.a)){if(first)good++;first=true;b.classList.add('ok');SFX.ding();if(o.onOk)o.onOk(q,true);$('.qch').dataset.lock=1;if(q.exp&&!pr){$('#fb').style.color='var(--plus)';$('#fb').innerHTML=q.exp}if(pr)say(pick(['Bravo !','Super !','Oui !','Génial !']));setTimeout(()=>{i++;i<n?draw():end()},pr?1100:(q.exp?2200:900))}
-      else{if(first){errs.push(q.err||o.skill);if(o.onOk)o.onOk(q,false)}first=false;b.classList.add('no');SFX.no();
+      else{if(first){errs.push(q.err||o.skill);if(!o.list)addRev(kk,o.skill,q);if(o.onOk)o.onOk(q,false)}first=false;b.classList.add('no');SFX.no();
         if(pr){say('Essaie encore !');setTimeout(()=>b.classList.remove('no'),500)}
         else if(!q._hint){q._hint=1;b.disabled=true;b.style.opacity='.35';const other=[...$('.qch').querySelectorAll('[data-v]')].filter(x=>x!==b&&x.dataset.v!==String(q.a));if(other.length>1){const z=pick(other);z.disabled=true;z.style.opacity='.35'}$('#fb').style.color='#7a5cff';$('#fb').innerHTML='💡 '+(q.hint||HINTS[o.skill]||HINTS._);say(plain(q.hint||HINTS[o.skill]||HINTS._))}
         else{$('.qch').dataset.lock=1;$('.qch').querySelectorAll('[data-v]').forEach(x=>{if(x.dataset.v===String(q.a))x.classList.add('ok')});$('#fb').style.color='';$('#fb').innerHTML=(q.exp||'La bonne réponse est en vert.');say(plain(q.exp||''));
           $('#fb').insertAdjacentHTML('beforeend','<div class="acts" style="justify-content:center"><button class="btn pink" id="qn">Suivant</button></div>');$('#qn').onclick=()=>{first=true;i++;i<n?draw():end()}}}}};
-  const end=()=>{const sc=Math.round(good/n*10),msg=record2(kk,o.skill,sc,errs),got=schoolReward(kk,sc>=7?3:1,`École : ${o.title} ${sc}/10`);finishScreen(kk,sc>=7?'Bravo !':'Bien essayé !',sc,msg,got,o.skill)};
+  const end=()=>{if(o.end)return o.end(good,n);const sc=Math.round(good/n*10),msg=record2(kk,o.skill,sc,errs),got=schoolReward(kk,sc>=7?3:1,`École : ${o.title} ${sc}/10`);finishScreen(kk,sc>=7?'Bravo !':'Bien essayé !',sc,msg,got,o.skill)};
   if($('#dlg').hidden)openSheet('');draw();
 }
 const EI=e=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="ei" src="img/${EMO_SPR[e]}.webp" alt="" data-emo="${e}">`:e;
@@ -2328,8 +2362,41 @@ function genFr(lv){
 /* Géographie de la Belgique */
 const PROV=[['Anvers','Anvers','Flandre'],['Limbourg','Hasselt','Flandre'],['Flandre orientale','Gand','Flandre'],['Flandre occidentale','Bruges','Flandre'],['Brabant flamand','Louvain','Flandre'],['Brabant wallon','Wavre','Wallonie'],['Hainaut','Mons','Wallonie'],['Liège','Liège','Wallonie'],['Namur','Namur','Wallonie'],['Luxembourg','Arlon','Wallonie']];
 const GEOF=[['Quelle est la capitale de la Belgique ?','Bruxelles',['Liège','Namur'],'Bruxelles est la capitale du pays et une des 3 régions.'],['Combien la Belgique a-t-elle de régions ?','3',['2','10'],'La Flandre, la Wallonie et Bruxelles-Capitale.'],['Combien la Belgique a-t-elle de provinces ?','10',['3','9'],'5 en Flandre et 5 en Wallonie.'],['Quelles sont les 3 langues officielles ?','français, néerlandais, allemand',['français, anglais, néerlandais','français, néerlandais, wallon'],'L’allemand est parlé à l’est, près de la frontière.'],['Quelle mer borde la Belgique ?','la mer du Nord',['la Méditerranée','la mer Baltique'],'La côte belge fait environ 65 km.'],['Lequel n’est PAS un pays voisin de la Belgique ?','la Suisse',['la France','l’Allemagne'],'Voisins : France, Pays-Bas, Allemagne, Luxembourg.'],['Quel fleuve passe par Namur et Liège ?','la Meuse',['l’Escaut','la Seine'],'La Meuse traverse la Wallonie.'],['Quel fleuve passe par Anvers ?','l’Escaut',['la Meuse','la Sambre'],'L’Escaut arrive à la mer en passant par Anvers.'],['Sur une carte, le nord est…','en haut',['en bas','à gauche'],'Nord en haut, sud en bas, est à droite, ouest à gauche.'],['Dans quelle province habites-tu ?','Brabant wallon',['Hainaut','Namur'],'Hélécine est dans le Brabant wallon, chef-lieu Wavre.']];
+/* faits en plus (vérifiés) : [question, bonne, [2 leurres], explication, niveau mini] */
+const GEOF2=[['Quelle est la capitale de la Wallonie ?','Namur',['Liège','Mons'],'Le gouvernement wallon siège à Namur.',3],
+ ['Quel est le point le plus haut de Belgique ?','le Signal de Botrange',['le mont Blanc','l’Atomium'],'Le Signal de Botrange, dans les Hautes Fagnes, monte à 694 m.',4],
+ ['Qui est le roi des Belges ?','Philippe',['Albert','Baudouin'],'Le roi Philippe règne depuis 2013.',3],
+ ['Quelles sont les couleurs du drapeau belge ?','noir, jaune, rouge',['bleu, blanc, rouge','vert, jaune, rouge'],'Trois bandes verticales : noir, jaune et rouge.',3],
+ ['Quel jour est la fête nationale belge ?','le 21 juillet',['le 14 juillet','le 1er mai'],'Le 21 juillet 1831, Léopold Ier a prêté serment comme premier roi.',4],
+ ['Quelle rivière coule sous Bruxelles ?','la Senne',['la Meuse','la Lys'],'La Senne a été recouverte : elle coule sous la ville.',5],
+ ['Dans quelle ville la Sambre se jette-t-elle dans la Meuse ?','Namur',['Liège','Charleroi'],'La Sambre et la Meuse se rejoignent au pied de la citadelle de Namur.',4],
+ ['Quelle est la plus grande province de Belgique ?','le Luxembourg',['le Hainaut','Anvers'],'La province de Luxembourg est la plus grande, mais une des moins peuplées.',5],
+ ['Quelle ville a le plus grand port de Belgique ?','Anvers',['Namur','Mons'],'Le port d’Anvers est un des plus grands d’Europe.',4],
+ ['Dans quelle ville se trouve l’Atomium ?','Bruxelles',['Liège','Gand'],'L’Atomium a été construit pour l’Exposition universelle de 1958.',3],
+ ['Quelle ville est surnommée « la Venise du Nord » ?','Bruges',['Namur','Arlon'],'Bruges est célèbre pour ses canaux.',4],
+ ['Quelle ville est au bord de la mer ?','Ostende',['Namur','Liège'],'Ostende est sur la côte belge, au bord de la mer du Nord.',3],
+ ['Quelle langue parle-t-on surtout à Eupen ?','l’allemand',['le néerlandais','l’anglais'],'Eupen est la capitale de la Communauté germanophone.',4],
+ ['Quelle est la monnaie de la Belgique ?','l’euro',['le franc','le dollar'],'L’euro remplace le franc belge depuis 2002.',3],
+ ['Quel pays est au NORD de la Belgique ?','les Pays-Bas',['la France','l’Espagne'],'Au nord : les Pays-Bas. Au sud : la France.',4],
+ ['Quel pays est au SUD de la Belgique ?','la France',['les Pays-Bas','le Danemark'],'La France est au sud et au sud-ouest.',4],
+ ['Quels pays sont à l’EST de la Belgique ?','l’Allemagne et le Luxembourg',['la France et l’Espagne','les Pays-Bas et l’Angleterre'],'À l’est : l’Allemagne et le Grand-Duché de Luxembourg.',5],
+ ['Où se trouvent les Ardennes ?','au sud-est',['au bord de la mer','au nord'],'Les Ardennes, avec leurs forêts et collines, sont au sud-est.',5],
+ ['Dans quelle province se trouvent les grottes de Han ?','Namur',['Anvers','Limbourg'],'Les grottes de Han-sur-Lesse sont dans la province de Namur.',5],
+ ['Quelles langues parle-t-on officiellement à Bruxelles ?','le français et le néerlandais',['l’anglais et l’allemand','seulement le français'],'La Région de Bruxelles-Capitale est bilingue.',4],
+ ['Quel fleuve traverse Liège ?','la Meuse',['l’Escaut','la Senne'],'La Meuse traverse Namur puis Liège avant les Pays-Bas.',3],
+ ['Combien de pays voisins a la Belgique ?','4',['3','6'],'France, Pays-Bas, Allemagne, Luxembourg.',4]];
+/* boussole : plusieurs façons de demander les points cardinaux */
+const DIRS=[['en haut','le nord'],['en bas','le sud'],['à droite','l’est'],['à gauche','l’ouest']];
 function genGeo(lv){
-  if(Math.random()<.45){const f=pick(GEOF);return{q:f[0],ch:shuffle([f[1],...f[2]]).map(c=>({v:c})),a:f[1],exp:f[3],err:'geo',cols:1}}
+  const r=Math.random();
+  if(r<.15){const d=pick(DIRS);if(Math.random()<.5)return{q:`Sur une carte, ${d[0]}, c’est…`,ch:shuffle(DIRS.map(x=>x[1])).slice(0,4).map(c=>({v:c})),a:d[1],exp:'Nord en haut, sud en bas, est à droite, ouest à gauche.',err:'geo',cols:2};
+    return{q:`Sur une carte, où est ${d[1]} ?`,ch:shuffle(DIRS.map(x=>x[0])).map(c=>({v:c})),a:d[0],exp:'Nord en haut, sud en bas, est à droite, ouest à gauche.',err:'geo',cols:2}}
+  if(r<.22){const e=Math.random()<.5;return{q:e?'Le soleil se lève à…':'Le soleil se couche à…',ch:shuffle(['l’est','l’ouest','au nord']).map(c=>({v:c})),a:e?'l’est':'l’ouest',exp:'Le soleil se lève à l’est et se couche à l’ouest.',err:'geo',cols:1}}
+  if(r<.5){const F=[...GEOF.filter((f,i)=>i!==8),...GEOF2.filter(f=>f[4]<=Math.max(lv,3))],f=pick(F);return{q:f[0],ch:shuffle([f[1],...f[2]]).map(c=>({v:c})),a:f[1],exp:f[3],err:'geo',cols:1}}
+  if(r<.6){const reg=pick(['Flandre','Wallonie']),g=pick(PROV.filter(x=>x[2]===reg)),b=shuffle(PROV.filter(x=>x[2]!==reg)).slice(0,2);
+    return{q:`Quelle ville est en ${reg} ?`,ch:shuffle([g,...b]).map(x=>({v:x[1]})),a:g[1],exp:`${g[1]} est le chef-lieu de la province de ${g[0]}, en ${reg}.`,err:'geo',cols:1}}
+  if(lv>=5&&r<.7){const p=pick(PROV.filter(x=>x[0]!==x[1])),b=shuffle(PROV.filter(x=>x!==p)).slice(0,2).map(x=>x[0]);
+    return{q:`${p[1]} est le chef-lieu de quelle province ?`,ch:shuffle([p[0],...b]).map(c=>({v:c})),a:p[0],exp:`${p[1]} est le chef-lieu de la province de ${p[0]}.`,err:'geo',cols:1}}
   const p=pick(PROV);if(lv<=4||Math.random()<.5){return{q:`La province de ${p[0]} est en…`,ch:['Flandre','Wallonie'].map(c=>({v:c})),a:p[2],exp:`${p[0]} : province de ${p[2]}, chef-lieu ${p[1]}.`,err:'geo',cols:2}}
   const b=shuffle(PROV.filter(x=>x!==p)).slice(0,2).map(x=>x[1]);return{q:`Quel est le chef-lieu de la province de ${p[0]} ?`,ch:shuffle([p[1],...b]).map(c=>({v:c})),a:p[1],exp:`Le chef-lieu de ${p[0]} est ${p[1]}.`,err:'geo',cols:1};
 }
@@ -2377,6 +2444,7 @@ const daysTo=s=>Math.round((new Date(s+'T12:00:00')-new Date(today2()+'T12:00:00
 function examSteps(e){const d=daysTo(e.date);return[{when:'J-3',t:'Relire la leçon et faire une fiche (ou des cartes mémoire)',d:d-3},{when:'J-2',t:'Me tester avec mes cartes, sans regarder',d:d-2},{when:'J-1',t:'Refaire 2 exercices, revoir ce que je rate, puis dormir tôt',d:d-1},{when:'Jour J',t:'Lire toutes les consignes, commencer par le plus facile, relire à la fin',d}]}
 function openSkill(k,id){
   const G={sons:['Les sons',genSons,'#ff8fc0'],lettres:['Les lettres',genLettres,'#8b6cf0'],nombres:['Les nombres',genNombres,'#4a9fe0'],logique:['La logique',genLogique,'#2bb39a'],fr:['Français',genFr,'#ec6fa3'],geo:['Géographie',genGeo,'#2bb39a'],heures:['Heures et fractions',genHeures,'#f2994a']};
+  if(id==='rev')return revision(k);
   if(G[id])return quiz(k,{skill:id,title:G[id][0],gen:G[id][1],color:G[id][2]});
   if(id==='lecture')return lecture(k);if(id==='nl')return nl(k);if(id==='cards')return cardsHome(k);if(id==='exam')return examHome(k);
   return openLesson(k,id);
@@ -2774,7 +2842,7 @@ function battle(k,isl){
   const gi=({son:1,let:2,log:3}[isl[0]]??ri(0,3)),oid=['num','tab','frac','mes','heure','fr','nl','geo','data'].includes(isl[0])?isl[0]:'num';
   const foe=()=>pr?grumpyPic(gi,hp<=0?1:1-hp/HPm):oniPic(oid);
   game={stop(){over=true;try{speechSynthesis.cancel()}catch(e){}}};
-  const gen=()=>{try{if(isl[0]==='pt')return ptQ(kk,tier);return QGEN[isl[0]](tier,stage)}catch(e){console.warn(e);return genCalc(4)}};
+  const seenB=new Set(),gen=()=>{try{return freshQ(kk,'isl-'+isl[0],()=>isl[0]==='pt'?ptQ(kk,tier):QGEN[isl[0]](tier,stage),seenB)}catch(e){console.warn(e);return genCalc(4)}};
   const frame=()=>`<div class="game"><h3>${isl[2]} ${isl[1]} · ${boss?'👑 BOSS':'combat '+(stage+1)+'/4'}</h3>
     <div class="arena${ISL_IMG[isl[0]]?' pic':''}" style="--k:${isl[4]};${islBg(isl[0])}"><div class="foe ${boss?'boss':''}" id="foe">${foe()}${boss&&!pr?'<span class="crown">👑</span>':''}</div><div class="hpb"><i id="hpb" style="width:${hp/HPm*100}%"></i></div>
       <div class="me" id="me">${monster(kk,{expr:'fight',lv:Math.max(level(xpOf(kk)),2)})}</div><div class="hrt" id="hrt">${pr?'':'❤️'.repeat(hearts)+'🤍'.repeat(3-hearts)}</div><div id="bfx"></div><div class="combo2" id="cb"></div></div>
@@ -2786,7 +2854,7 @@ function battle(k,isl){
       if(b.dataset.v===String(cur.a)){$('.qch').dataset.lock=1;b.classList.add('ok');combo=first?combo+1:0;const dmg=combo>=3?2:1;if(combo>=3){combo=0;$('#cb').textContent=pr?'Super câlin !':'COUP SPÉCIAL !';setTimeout(()=>{const c=$('#cb');if(c)c.textContent=''},1200)}
         hit(dmg);if(cur.exp&&!pr){$('#fb').style.color='var(--plus)';$('#fb').innerHTML=cur.exp}
         setTimeout(()=>{if(hp<=0)win();else if(hearts<=0)lose();else ask()},pr?1300:(cur.exp?1700:1100))}
-      else{b.disabled=true;b.style.opacity='.35';SFX.no();if(first){first=false;combo=0;if(!pr)ouch()}
+      else{b.disabled=true;b.style.opacity='.35';SFX.no();if(first){first=false;combo=0;addRev(kk,isl[3],cur);if(!pr)ouch()}
         if(pr){say('Essaie encore !');return}
         if(!cur._h){cur._h=1;const other=[...$('.qch').querySelectorAll('[data-v]')].filter(x=>!x.disabled&&x.dataset.v!==String(cur.a));if(other.length>1){const z=pick(other);z.disabled=true;z.style.opacity='.35'}$('#fb').style.color='#7a5cff';$('#fb').innerHTML='💡 '+(cur.hint||HINTS._);say(plain(cur.hint||HINTS._))}
         else{$('.qch').dataset.lock=1;$('.qch').querySelectorAll('[data-v]').forEach(x=>{if(x.dataset.v===String(cur.a))x.classList.add('ok')});$('#fb').style.color='';$('#fb').innerHTML=(cur.exp||'')+'<div class="acts" style="justify-content:center"><button class="btn pink" id="qn">Continuer</button></div>';$('#qn').onclick=()=>{if(hearts<=0)lose();else ask()}}}};
