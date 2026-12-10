@@ -90,7 +90,8 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 #decoB{inset:0;z-index:1}#decoF{inset:0;z-index:4;pointer-events:none}
 #poops{inset:0;z-index:5;pointer-events:none}
 #night{inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(circle at 80% 12%,rgba(255,244,200,.35),transparent 18%),linear-gradient(rgba(20,16,60,.72),rgba(30,22,80,.5))}
-.room.sleep #night{opacity:1}
+.room.sleep #night{opacity:.3}
+.roomimg.rn{opacity:0;transition:opacity .8s}.room.sleep .roomimg.rn{opacity:1}
 #night svg{position:absolute;right:8%;top:5%;width:46px;height:46px}
 #think{z-index:7;right:3%;top:3%}
 #fx{inset:0;z-index:8;pointer-events:none;overflow:visible}
@@ -415,6 +416,7 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .week small{font-weight:800;color:var(--mute)}
 .qa.pic{display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;min-height:70px}
 .qa.pic span{font-size:36px}
+.qa.pic img.gsi{width:64px;height:64px;flex:none;object-fit:contain;margin:-4px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:0 14px;border-radius:999px;background:var(--glass);border:2px solid var(--gline);font-weight:700;font-size:14px;min-height:40px}.chip.on{background:var(--ink);color:var(--sky1)}
 
 .qtext{font:600 20px/1.35 Fredoka,Nunito,sans-serif;margin:10px 4px}.qtext.p{font-size:22px}
@@ -539,6 +541,7 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 .runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
 .runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
 .erow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;margin:6px 0}
+img.ei{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.32em;display:inline-block}.mc img.ei{width:1em;height:1em}
 img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block;border:0;background:none;padding:0;border-radius:0}
 .shad{display:inline-block;filter:brightness(0) opacity(.7)}
 .cmp{display:flex;flex-direction:column;gap:6px}
@@ -1003,7 +1006,7 @@ function gate(cb){
 const BG={points:'colline',monstre:'cabane',ecole:'ecole',calme:'jardin',cadeaux:'grotte',parents:'etude'};
 const SEA_IMG={noel:'noel',hiver:'hiver',sakura:'sakura',paques:'paques',printemps:'tulipes',ete:'ete',automne:'automne',halloween:'halloween'};
 function bgNight(){const h=new Date().getHours();return h>=21||h<6}
-function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc');if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme='light'}
+function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight();const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc');if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme='light'}
 function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(petOf(k).poops.length)return 'urgent';if(typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
 const headView='30 72 180 180';
 function migSuits(k){if(k.suitV)return;k.suitV=1;k.owned=k.owned||{};const eq=k.equip||{},pcs=Object.values(eq).filter(i=>!String(i).startsWith('t-'));
@@ -2019,19 +2022,23 @@ const STO_G=[
   ['Tu sens la chaleur monter : ton monstre gronde.',['J’applique le feu : STOP, je respire, je m’éloigne.','Je laisse le monstre exploser.','Je serre les dents en attendant que ça passe.']]
 ];
 const STO_P=[
-  ['Ton amie prend ta poupée.',[['🗣️','Je demande gentiment : « Tu me la rends ? »'],['✋','Je la tape.'],['😭','Je crie très fort.']]],
+  ['Ton amie prend ta poupée.',[['🗣️','Je demande gentiment : « Tu me la rends ? »'],['✋','Je la tape.'],['😤','Je crie très fort.']]],
   ['C’est l’heure d’aller au lit.',[['🛏️','Je fais un bisou et je vais au lit.'],['😡','Je tape des pieds.'],['🙈','Je me cache.']]],
   ['Tu as fait tomber le verre de ton frère.',[['💗','Je dis pardon.'],['🏃','Je pars en courant.'],['🤐','Je ne dis rien.']]],
   ['Tu veux le jouet de Rodrigo.',[['🙋','Je demande : « Je peux jouer ? »'],['✊','Je le prends.'],['😢','Je pleure.']]],
   ['Tu es très fâchée.',[['🎈','Je souffle comme un ballon.'],['💥','Je casse un jouet.'],['😤','Je crie.']]],
-  ['Papa dit non.',[['🤗','Je dis d’accord.'],['😡','Je tape.'],['😭','Je pleure très longtemps.']]]
+  ['Papa dit non.',[['🤗','Je dis d’accord.'],['⛈️','Je fais une grosse colère.'],['😭','Je pleure très longtemps.']]],
+  ['Ton cousin veut jouer avec ta balle.',[['🤲','Je partage ma balle.'],['🙅','Je boude, les bras croisés.'],['🏃','Je pars avec la balle.']]],
+  ['Ton cœur bat très fort, tu es énervée.',[['🧘','Je m’assois et je respire doucement.'],['😡','Je tape des pieds.'],['💥','Je laisse l’orage éclater.']]],
+  ['Tu es triste, ta copine est partie.',[['🧸','Je fais un câlin à mon doudou et j’en parle à Maman.'],['🤐','Je ne dis rien à personne.'],['😤','Je crie sur tout le monde.']]]
 ];
+const GST={'🗣️':'demande','✋':'orage','😤':'crie','🛏️':'dodo','😡':'pieds','🙈':'cache','💗':'pardon','🏃':'court','🤐':'silence','🙋':'main','✊':'prend','😢':'pleure','😭':'pleure','🎈':'ballon','💥':'orage','🤗':'accord','⛈️':'orage','🧸':'doudou','🤲':'partage','🧘':'respire','🙅':'boude'};
 function histoires(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k),pool=shuffle((pr?STO_P:STO_G).slice()).slice(0,pr?3:5);let i=0,good=0,first=true;
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const FB={0:pr?'Bravo ! Ton cœur est content et tout le monde aussi.':'Bravo ! Tu as gardé le contrôle de ton monstre. Tout le monde y gagne.',1:pr?'Oh non… ça fait mal et tout le monde est triste. Essaie encore !':'Le monstre a pris le contrôle : dispute, punition, et tu te sens mal après. Essaie encore !',2:pr?'Hmm, ça ne règle pas le problème. Cherche mieux !':'Le monstre n’a pas explosé, mais le problème n’est pas réglé. Il y a mieux !'};
   const draw=()=>{const[sit,ch]=pool[i];const opts=shuffle(ch.map((c,j)=>[c,j]));
-    $('#sheet').innerHTML=`<div class="game"><h3>${pr?'Que fais-tu ?':'Histoire '+(i+1)+'/'+pool.length}</h3><div class="res" style="height:100px">${inner((pr?MOODS_P:MOODS_G)[pr?0:2])}</div><div class="enonce glass" style="text-align:center">${esc(sit)}</div><div class="qch" style="grid-template-columns:1fr">${opts.map(([c,j])=>pr?`<button class="qa pic" data-j="${j}"><span>${c[0]}</span>${esc(c[1])}</button>`:`<button class="qa" data-j="${j}">${esc(c)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="btn light" id="rd">🔊</button><button class="link" data-close="1">Arrêter</button></div></div>`;
+    $('#sheet').innerHTML=`<div class="game"><h3>${pr?'Que fais-tu ?':'Histoire '+(i+1)+'/'+pool.length}</h3><div class="res" style="height:100px">${inner((pr?MOODS_P:MOODS_G)[pr?0:2])}</div><div class="enonce glass" style="text-align:center">${esc(sit)}</div><div class="qch" style="grid-template-columns:1fr">${opts.map(([c,j])=>pr?`<button class="qa pic" data-j="${j}">${GST[c[0]]?`<img class="gsi" src="img/gs-${GST[c[0]]}.webp" alt="">`:`<span>${c[0]}</span>`}${esc(c[1])}</button>`:`<button class="qa" data-j="${j}">${esc(c)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="btn light" id="rd">🔊</button><button class="link" data-close="1">Arrêter</button></div></div>`;
     const read=()=>say(sit+(pr?' '+opts.map(([c])=>c[1]).join(' ... Ou ... '):''));read();$('#rd').onclick=read;
     $('.qch').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=+b.dataset.j;
       if(j===0){if(first)good++;first=true;b.classList.add('ok');$('.res').innerHTML=inner((pr?MOODS_P:MOODS_G)[0]);SFX.ding();say(FB[0]);$('#fb').style.color='var(--plus)';$('#fb').textContent=FB[0];i++;setTimeout(()=>{if(i<pool.length)draw();else end()},2600)}
@@ -2196,6 +2203,7 @@ function quiz(k,o){
   const end=()=>{const sc=Math.round(good/n*10),msg=record2(kk,o.skill,sc,errs),got=schoolReward(kk,sc>=7?3:1,`École : ${o.title} ${sc}/10`);finishScreen(kk,sc>=7?'Bravo !':'Bien essayé !',sc,msg,got,o.skill)};
   if($('#dlg').hidden)openSheet('');draw();
 }
+const EI=e=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="ei" src="img/${EMO_SPR[e]}.webp" alt="">`:e;
 const E=(e,s=1)=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="emo eimg" src="img/${EMO_SPR[e]}.webp" alt="" style="width:${s*62}px;height:${s*62}px">`:`<span class="emo" style="font-size:${s*52}px">${e}</span>`;
 const ROW=(e,n,s=.95)=>`<div class="erow">${Array.from({length:n},()=>E(e,s)).join('')}</div>`;
 const opts=(good,bad)=>shuffle([good,...bad]);
@@ -2400,7 +2408,7 @@ function glv(k,g,d){const x=kidOf(k.id)||k;x.gl=x.gl&&typeof x.gl==='object'?x.g
 function glset(k,g,v){const x=kidOf(k.id)||k;x.gl=x.gl&&typeof x.gl==='object'?x.gl:{};x.gl[g]=v}
 /* sprites dessinés (planche Gemini 19) */
 const SPRI={};const spr=n=>SPRI[n]||(SPRI[n]=Object.assign(new Image(),{src:`img/${n}.webp`}));
-const EMO_SPR={'🐝':'lt-abeille','🏝️':'lt-ile','🏭':'lt-usine','🐍':'lt-serpent','🍯':'lt-miel','🌙':'lt-lune','🦊':'lt-renard','🔥':'lt-feu','🐱':'lt-chat','🐮':'lt-vache','☁️':'lt-nuage','🐢':'lt-tortue','🎈':'lt-ballon','🐬':'lt-dauphin','🧃':'lt-jus','🐶':'lg-chien','🐰':'lg-lapin','🐻':'lg-ours','🐸':'lg-grenouille','🐷':'lg-cochon','🐥':'lg-poussin','🚗':'lg-voiture','🚲':'lg-velo','✈️':'lg-avion','🚂':'lg-train','⛵':'lg-voilier','🚀':'lg-fusee','🚌':'lg-bus','🚜':'lg-tracteur','🦋':'lg-papillon','🐦':'lg-oiseau','🦉':'lg-hibou','🐞':'lg-coccinelle','🍉':'sp-pasteque','🍊':'sp-orange','🍎':'sp-pomme','🍌':'sp-banane','🥝':'sp-kiwi','🍑':'sp-peche','🍈':'sp-melon','🍒':'sp-cerise','🍇':'sp-raisin','🍓':'sp-fraise','💣':'sp-bombe','⭐':'sp-etoile'};
+const EMO_SPR={'🍉':'sp-pasteque','🍊':'sp-orange','🍎':'sp-pomme','🍌':'sp-banane','🥝':'sp-kiwi','🍑':'sp-peche','🍈':'sp-melon','🍒':'sp-cerise','🍇':'sp-raisin','🍓':'sp-fraise','💣':'sp-bombe','⭐':'sp-etoile','🐱':'im-chat','🐀':'im-rat','🦁':'im-lion','🐟':'im-poisson','🐰':'im-lapin','🐭':'im-souris','🐑':'im-mouton','🐍':'im-serpent','🦋':'im-papillon','🐘':'im-elephant','🐞':'im-coccinelle','🐝':'im-abeille','🦊':'im-renard','🐮':'im-vache','🐢':'im-tortue','🐬':'im-dauphin','🦆':'im-canard','🐶':'im-chien','🐻':'im-ours','🐼':'im-panda','🐸':'im-grenouille','🦄':'im-licorne','🐯':'im-tigre','🐨':'im-koala','🐷':'im-cochon','🐙':'im-pieuvre','🦉':'im-hibou','🐦':'im-oiseau','🐴':'im-cheval','🐥':'im-poussin','🦒':'im-girafe','🐧':'im-pingouin','🌙':'im-lune','🛏️':'im-lit','🚂':'im-train','🍞':'im-pain','🎈':'im-ballon','🏠':'im-maison','☀️':'im-soleil','🎂':'im-gateau','🚲':'im-velo','✈️':'im-avion','🎄':'im-sapin','🌲':'im-sapin','🏍️':'im-moto','🛵':'im-moto','🤖':'im-robot','⛵':'im-voilier','🚚':'im-camion','🚁':'im-helico','🍅':'im-tomate','🏝️':'im-ile','🏭':'im-usine','🍯':'im-miel','🔥':'im-feu','🚀':'im-fusee','🏴‍☠️':'im-pirate','🚗':'im-voiture','🚌':'im-bus','☁️':'im-nuage','🧃':'im-jus','🥛':'im-lait','🍦':'im-glace','🧀':'im-fromage','🥚':'im-oeuf','⚽':'im-foot','🚜':'lg-tracteur','🍙':'bq-onigiri','🍡':'bq-dango','🍜':'bq-ramen','🎴':'bq-cartes','🪁':'bq-cerfvolant','🧸':'bq-peluche','📒':'bq-carnet','🍫':'bq-chocolat','🎮':'bq-console','👟':'bq-baskets','🎧':'bq-casque','🧩':'bq-puzzle','🖍️':'bq-crayons','🥤':'bq-bubbletea','📚':'bq-manga','🔦':'bq-lampe','🎒':'bq-cartable','🪀':'bq-yoyo','🪙':'bq-piece','🎁':'bq-cadeau'};
 function drawE(ctx,e,sz){const n=EMO_SPR[e],im=n&&spr(n);if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,-sz*.6,-sz*.6,sz*1.2,sz*1.2)}else{ctx.font=`${sz}px sans-serif`;ctx.fillText(e,0,0)}}
 function monSrc(k,expr){const st=stageOf(Math.max(level(xpOf(k)),2)),L=PR(k)?'p':'b',list=accList(k),on=Object.values(k.equip||{}).filter(id=>list.some(a=>a.id===id)),OF=outfitOf(on);return `img/evo-${L}${st}${OF?'-'+OF:expr?'-'+expr:''}.webp`}
 const GAME_BG={course:'bambou',slash:'table',blaster:'espace',boutique:'boutique',portugues:'lisbonne',bulles:'mer',pluie:'prairie',memory:'couette',nourris:'pique',danse:'scene',dance:'scene',combat:'bambou'};
@@ -2435,7 +2443,7 @@ function nourris(k){
 function memoryGame(k){
   const L=glv(k,'memory',1),pairs=[6,8,10][L-1],E2=shuffle(['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🦄','🐯','🐨','🐷','🐙','🦋','🐢']).slice(0,pairs),cards=shuffle([...E2,...E2].map((e,i)=>({e,i})));let open=[],found=0,moves=0,lock=false;
   game={stop(){}};
-  openSheet(`<div class="game"><h3>Memory · ${pairs} paires</h3><p class="note">Retrouve les paires !</p><div class="mem c${pairs}">${cards.map((c,j)=>`<button class="mc" data-j="${j}"><span>${c.e}</span></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  openSheet(`<div class="game"><h3>Memory · ${pairs} paires</h3><p class="note">Retrouve les paires !</p><div class="mem c${pairs}">${cards.map((c,j)=>`<button class="mc" data-j="${j}"><span>${EI(c.e)}</span></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`);
   say('Retrouve les paires !');
   $('.mem').onclick=e=>{const b=e.target.closest('.mc');if(!b||lock||b.classList.contains('up'))return;b.classList.add('up');tone(700,900,.06,'sine',.08);open.push(b);
     if(open.length===2){moves++;const[a,c]=open;if(cards[a.dataset.j].e===cards[c.dataset.j].e){found++;open=[];SFX.ding();a.classList.add('ok');c.classList.add('ok');
@@ -2453,7 +2461,7 @@ function boutique(k){
   game={stop(){}};
   const priceOf=a=>{let p=ri(a[2],a[3]);if(L>=2)p+=L>=3?ri(0,9)/10:pick([0,.5]);return Math.round(p*10)/10};
   const basket=()=>{const nb=L<=1?2:L<=3?ri(2,3):ri(3,4),pool=ART.filter(a=>L>=4||a[3]<=(L<=1?9:L<=2?16:30));const it=[];while(it.length<nb){const a=bag('art'+L,pool);if(!it.includes(a))it.push(a)}const rows=it.map(a=>[a,priceOf(a)]);let tot=Math.round(rows.reduce((s,r)=>s+r[1],0)*100)/100;return{rows,tot}};
-  const ticket=(b,extra='')=>`<div class="ticket">${b.rows.map(([a,p])=>`<div><span>${a[0]} ${a[1]}</span><b>${eur(p)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${eur(b.tot)}</b></div>${extra}</div>`;
+  const ticket=(b,extra='')=>`<div class="ticket">${b.rows.map(([a,p])=>`<div><span>${EI(a[0])} ${a[1]}</span><b>${eur(p)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${eur(b.tot)}</b></div>${extra}</div>`;
   const header=role=>`<h3>Boutique · ${role==='vendeur'?'tu es le vendeur':'tu es le client'} · ${round+1}/${N}</h3><p class="note">Niveau ${L}</p>`;
   const next=ok=>{if(ok)good++;round++;setTimeout(()=>{round<N?draw():end()},ok?1100:3800)};
   const coinBtn=(v,attr)=>`<button class="money ${v<5?'coin':'bill'}" ${attr}>${eur(v)}</button>`;
@@ -2619,8 +2627,8 @@ function ptQ(k,L,w){
   const others=shuffle(pool.filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&x[1]!==w[1])).slice(0,lit?(L>=2?3:2):3);
   if(lit)return{w,q:'Écoute… c’est quoi ?',html:`<p class="f" style="font-size:30px;margin:4px 0;color:#2bb39a">🔊 ${esc(w[0])}</p>`,say:w[0],sayLang:'pt-PT',ch:shuffle([w,...others]).map(x=>({v:x[0],html:E(x[2],1.1)})),a:w[0],exp:`${esc(w[0])} = ${esc(w[1])}`};
   const rev=Math.random()<(L>=2?.5:.3);
-  if(rev)return{w,q:`Comment dit-on en portugais : <b>${esc(w[1])}</b> ${w[2]}`,say:'Comment dit-on en portugais : '+w[1],ch:shuffle([w,...others]).map(x=>({v:x[0],t:x[0]})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:w[0].length>14?1:2,rev:1};
-  return{w,q:'Que veut dire :',html:`<p class="f" style="font-size:28px;margin:4px 0;color:#2bb39a">🔊 ${esc(w[0])}</p>`,say:w[0],sayLang:'pt-PT',ch:shuffle([w,...others]).map(x=>({v:x[0],t:x[2]+' '+x[1]})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:1};
+  if(rev)return{w,q:`Comment dit-on en portugais : <b>${esc(w[1])}</b> ${EI(w[2])}`,say:'Comment dit-on en portugais : '+w[1],ch:shuffle([w,...others]).map(x=>({v:x[0],t:x[0]})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:w[0].length>14?1:2,rev:1};
+  return{w,q:'Que veut dire :',html:`<p class="f" style="font-size:28px;margin:4px 0;color:#2bb39a">🔊 ${esc(w[0])}</p>`,say:w[0],sayLang:'pt-PT',ch:shuffle([w,...others]).map(x=>({v:x[0],html:EI(x[2])+' '+esc(x[1])})),a:w[0],exp:`<b>${esc(w[0])}</b> = ${esc(w[1])}`,cols:1};
 }
 function portugues(k){
   const kk=kidOf(k.id)||k,L=glv(kk,'pt',1),lit=little(kk),N=lit?8:10;let i=0,good=0,first=true,again=[];
@@ -2826,7 +2834,7 @@ function seasonSvg(t){
 }
 function seasonLayer(){
   const t=seasonOf(),prop={noel:'sapin',halloween:'citrouille'}[t],
-    room=`<img class="roomimg" src="img/bg-chambre.webp" alt="">${prop?`<img class="sprop" src="img/dc-${prop}.webp" alt="">`:''}`,P={noel:['snow',18],hiver:['snow',16],sakura:['petal2',12],automne:['leaf',12],halloween:['bat',4]}[t];
+    room=`<img class="roomimg" src="img/bg-chambre.webp" alt=""><img class="roomimg rn" src="img/bg-chambre-n.webp" alt="">${prop?`<img class="sprop" src="img/dc-${prop}.webp" alt="">`:''}`,P={noel:['snow',18],hiver:['snow',16],sakura:['petal2',12],automne:['leaf',12],halloween:['bat',4]}[t];
   return room+(P?Array.from({length:P[1]},(_,i)=>`<span class="pt ${P[0]}" style="left:${(i*53)%100}%;animation-delay:${(i*0.7)%8}s;animation-duration:${6+(i%5)}s"></span>`).join(''):'');
 }
 
