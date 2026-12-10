@@ -538,6 +538,11 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 @keyframes wcs{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
 .runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
+.erow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;margin:6px 0}
+img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block}
+.shad{display:inline-block;filter:brightness(0) opacity(.7)}
+.cmp{display:flex;flex-direction:column;gap:6px}
+.mq small{display:block;color:var(--mute);font-weight:700}
 </style>
 </head>
 <body>
@@ -2135,12 +2140,12 @@ const SKP={sons:'Les sons',lettres:'Les lettres',nombres:'Les nombres',logique:'
 const skillsOf=k=>little(k)?SKP:SKG;
 const lvName=(k,sk)=>SKP[sk]?LVP[sch(k).lv[sk]]:LVN(sch(k).lv[sk]);
 /* Émilie (2e maternelle) : on reste sur les bases. PCAP = niveau maximum des petits (1 = 2e maternelle, 2 = 3e maternelle) : pas encore de calcul ni de lecture */
-const PCAP=2,pcap=k=>Math.max(PCAP,num((k.sch||{}).capP));
-function sch2(k){const s=sch(k);const a=ageOf(k),d=a<=5?1:a===6?2:3;if(little(k)&&!s.basV){s.basV=1;for(const x in SKP)s.lv[x]=1}for(const x in SKP){if(!s.lv[x])s.lv[x]=Math.min(d,PCAP);if(little(k))s.lv[x]=Math.min(s.lv[x],pcap(k))}for(const x in SKG)if(!s.lv[x])s.lv[x]=4;return s}
+const PCAP=2,PCAPS={lettres:3,logique:3,sons:3,nombres:2},pcap=(k,sk)=>Math.max(PCAPS[sk]||PCAP,num((k.sch||{}).capP));
+function sch2(k){const s=sch(k);const a=ageOf(k),d=a<=5?1:a===6?2:3;if(little(k)&&!s.basV){s.basV=1;for(const x in SKP)s.lv[x]=1}for(const x in SKP){if(!s.lv[x])s.lv[x]=Math.min(d,PCAP);if(little(k))s.lv[x]=Math.min(s.lv[x],pcap(k,x))}for(const x in SKG)if(!s.lv[x])s.lv[x]=4;return s}
 function record2(k,skill,score,errs){
-  k=kidOf(k.id)||k;const s=sch2(k),lo=SKP[skill]?1:3,hi=SKP[skill]?pcap(k):6;
+  k=kidOf(k.id)||k;const s=sch2(k),lo=SKP[skill]?1:3,hi=SKP[skill]?pcap(k,skill):6;
   s.hist.unshift({t:Date.now(),sk:skill,lv:s.lv[skill],sc:score});s.hist=s.hist.slice(0,80);for(const e of errs)s.err[e]=num(s.err[e])+1;let msg='';
-  if(score>=9){s.up[skill]=num(s.up[skill])+1;if(s.up[skill]>=2&&s.lv[skill]<hi){s.lv[skill]++;s.up[skill]=0;msg='Bravo ! Niveau suivant : '+lvName(k,skill)+' !'}}else s.up[skill]=0;
+  if(score>=9){s.up[skill]=num(s.up[skill])+1;if(s.up[skill]>=(SKP[skill]?1:2)&&s.lv[skill]<hi){s.lv[skill]++;s.up[skill]=0;msg='Bravo ! Niveau suivant : '+lvName(k,skill)+' !'}}else s.up[skill]=0;
   if(score<=5&&s.lv[skill]>lo){s.lv[skill]--;s.up[skill]=0;msg='On consolide un peu : '+lvName(k,skill)+'.'}
   return msg;
 }
@@ -2163,7 +2168,8 @@ function quiz(k,o){
   const end=()=>{const sc=Math.round(good/n*10),msg=record2(kk,o.skill,sc,errs),got=schoolReward(kk,sc>=7?3:1,`École : ${o.title} ${sc}/10`);finishScreen(kk,sc>=7?'Bravo !':'Bien essayé !',sc,msg,got,o.skill)};
   if($('#dlg').hidden)openSheet('');draw();
 }
-const E=(e,s=1)=>`<span class="emo" style="font-size:${s*52}px">${e}</span>`;
+const E=(e,s=1)=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="emo eimg" src="img/${EMO_SPR[e]}.webp" alt="" style="width:${s*62}px;height:${s*62}px">`:`<span class="emo" style="font-size:${s*52}px">${e}</span>`;
+const ROW=(e,n,s=.95)=>`<div class="erow">${Array.from({length:n},()=>E(e,s)).join('')}</div>`;
 const opts=(good,bad)=>shuffle([good,...bad]);
 
 /* ================= ÉCOLE D'EMILIE ================= */
@@ -2179,28 +2185,49 @@ function genSons(lv){
   const s=pick(['s','m','b','p','l','r','t']),g=pick(W.filter(x=>x[3]===s)),b=shuffle(W.filter(x=>x[3]!==s&&x[0][0]!==s)).slice(0,2);
   return{q:`Qu’est-ce qui commence par « ${s}${s}${s} » ?`,say:`Qu’est-ce qui commence par le son ${s==='s'?'sss':s==='m'?'mmm':s==='l'?'lll':s==='r'?'rrr':s}… ? ${[g,...b].map(x=>x[0]).join(', ')}`,ch:opts(g,b).map(x=>({v:x[0],html:E(x[1])+`<small>${x[0]}</small>`})),a:g[0],cols:3};
 }
+/* Les lettres-copains : chaque lettre a son bruit et son image (méthode phonique, création originale).
+   [lettre, bruit écrit, ce qu'on dit, image, mot] ; les 10 premières d'abord (voyelles et sons qu'on peut tenir longtemps) */
+const LSON=[['A','aaa','aaaa','🐝','abeille'],['O','ooo','oooo','🍊','orange'],['I','iii','iiii','🏝️','île'],['U','uuu','uuuu','🏭','usine'],['S','sss','sssss','🐍','serpent'],['M','mmm','mmmm','🍯','miel'],['L','lll','llll','🌙','lune'],['R','rrr','rrrr','🦊','renard'],['F','fff','ffff','🔥','feu'],['CH','chch','chchch','🐱','chat'],
+  ['V','vvv','vvvv','🐮','vache'],['N','nnn','nnnn','☁️','nuage'],['P','p','p','🍎','pomme'],['T','t','t','🐢','tortue'],['B','b','b','🎈','ballon'],['D','d','d','🐬','dauphin'],['J','jjj','jjjj','🧃','jus'],['É','é','éé','⭐','étoile']];
+const SYLW=[['MO','moto','🏍️'],['LA','lapin','🐰'],['LU','lune','🌙'],['RO','robot','🤖'],['SA','sapin','🌲'],['TO','tomate','🍅'],['VÉ','vélo','🚲'],['PA','papillon','🦋'],['BA','banane','🍌'],['MA','maison','🏠'],['CA','canard','🦆'],['PI','pirate','🏴‍☠️'],['LI','lion','🦁'],['RA','raisin','🍇'],['FU','fusée','🚀'],['NU','nuage','☁️']];
 function genLettres(lv){
-  if(lv<=1){const l=pick(LET.slice(0,12)),b=shuffle(LET.filter(x=>x!==l)).slice(0,2);return{q:`Trouve la lettre ${l}`,say:`Trouve la lettre ${l}`,ch:opts(l,b).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:l,cols:3}}
-  if(lv===2){const l=pick(LET),b=shuffle(LET.filter(x=>x!==l)).slice(0,2);return{html:`<span class="bigl">${l}</span>`,q:`Où est le petit « ${l.toLowerCase()} » ?`,say:`Voici le grand ${l}. Où est le petit ${l} ?`,ch:opts(l,b).map(x=>({v:x,html:`<span class="bigl">${x.toLowerCase()}</span>`})),a:l,cols:3}}
-  if(lv===3){const s=pick(SY),b=shuffle(SY.filter(x=>x!==s&&(x[0]===s[0]||x[1]===s[1]))).slice(0,2);return{html:`<div class="sylmix"><span class="lt">${s[0]}</span><span class="pl">+</span><span class="lt v">${s[1]}</span><span class="pl">=</span><span class="lt q">?</span></div>`,q:'Écoute et choisis',say:`${s[0]}, plus, ${s[1]}. Ça fait ?`,ch:opts(s,b).map(x=>({v:x,html:`<span class="bigl" style="font-size:38px">${x}</span>`})),a:s,cols:3}}
-  const w=pick(WORDS),b=shuffle(WORDS.filter(x=>x!==w)).slice(0,2);return{html:`<span class="bigl" style="font-size:44px;letter-spacing:.1em">${w[0]}</span>`,q:'Lis le mot. C’est quoi ?',say:'Lis le mot. Qu’est-ce que c’est ?',ch:opts(w,b).map(x=>({v:x[0],html:E(x[1])})),a:w[0],cols:3};
+  const P=LSON.slice(0,lv<=1?10:LSON.length),x=pick(P),oth=n=>shuffle(P.filter(y=>y!==x)).slice(0,n),low=l=>l.toLowerCase(),big=(l,lc)=>`<span class="bigl">${lc?low(l):l}</span>`;
+  const t=lv<=1?pick(['son','son','image','trouve']):lv===2?pick(['son','image','image','mini','debut']):pick(['fusion','fusion','debut','syl','image']);
+  if(t==='son'){const lc=lv>=2&&Math.random()<.5;return{html:E(x[3],1.3),q:`Le ${x[4]} fait « ${x[1]} ». Quelle lettre fait « ${x[1]} » ?`,say:`${x[4]}. ${x[2]}. Quelle lettre fait ${x[2]} ?`,ch:opts(x,oth(lv<=1?2:3)).map(y=>({v:y[0],html:big(y[0],lc)})),a:x[0],cols:lv<=1?3:2}}
+  if(t==='image'){return{html:big(x[0],lv>=2&&Math.random()<.5),q:`Cette lettre fait « ${x[1]} ». Quelle image commence par « ${x[1]} » ?`,say:`Cette lettre fait ${x[2]}. Quelle image commence par ${x[2]} ? ${[x,...oth(2)].map(y=>y[4]).join(', ')}`,ch:opts(x,oth(lv<=1?2:3)).map(y=>({v:y[0],html:E(y[3])+`<small>${y[4]}</small>`})),a:x[0],cols:lv<=1?3:2}}
+  if(t==='trouve'){return{q:`Trouve la lettre qui fait « ${x[1]} »`,say:`Trouve la lettre qui fait ${x[2]}`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0])})),a:x[0],cols:3}}
+  if(t==='mini'){return{html:big(x[0]),q:`Voici le grand ${x[0]}. Où est le petit ?`,say:`Voici le grand ${x[0]}, qui fait ${x[2]}. Où est le petit ?`,ch:opts(x,oth(3)).map(y=>({v:y[0],html:big(y[0],1)})),a:x[0],cols:2}}
+  if(t==='debut'){return{html:E(x[3],1.4),q:`Quel bruit entends-tu au début de « ${x[4]} » ?`,say:`${x[4]}. Quel bruit entends-tu au début ? ${x[2]} ?`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0],lv>=3)})),a:x[0],cols:3}}
+  if(t==='syl'){const w=pick(SYLW),b=shuffle(SYLW.filter(y=>y[0]!==w[0])).slice(0,2);return{html:E(w[2],1.4),q:`« ${w[1]} » : quelle syllabe entends-tu au début ?`,say:`${w[1]}. Quelle syllabe entends-tu au début ?`,ch:opts(w,b).map(y=>({v:y[0],html:`<span class="bigl">${y[0]}</span>`})),a:w[0],cols:3}}
+  /* fusion : la lettre qui chante + la voyelle = une syllabe (on l'entend, puis on la choisit écrite) */
+  const s1=pick(SY),b=shuffle(SY.filter(y=>y!==s1&&(y[0]===s1[0]||y[1]===s1[1]))).slice(0,2);
+  return{html:`<div class="sylmix"><span class="lt">${s1[0]}</span><span class="pl">+</span><span class="lt v">${s1[1]}</span><span class="pl">=</span><span class="lt q">?</span></div>`,q:`${s1[0]} et ${s1[1]} chantent ensemble. Ça fait quoi ?`,say:`${s1[0]}, ${s1[1]}… ensemble, ça chante ${s1.toLowerCase()}. Trouve ${s1.toLowerCase()}.`,ch:opts(s1,b).map(y=>({v:y,html:`<span class="bigl">${y}</span>`})),a:s1,cols:3};
 }
 function genNombres(lv){
   const fr=pick(FRUITS);
-  if(lv<=1){const n=ri(1,5);return{html:`<div class="cnt">${fr.repeat(n)}</div>`,q:'Combien y en a-t-il ?',say:'Compte avec ton doigt. Combien y en a-t-il ?',ch:shuffle([n,...shuffle([1,2,3,4,5].filter(x=>x!==n)).slice(0,2)]).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:n,cols:3}}
+  if(lv<=1){const n=ri(1,5);return{html:ROW(fr,n),q:'Combien y en a-t-il ?',say:'Compte avec ton doigt. Combien y en a-t-il ?',ch:shuffle([n,...shuffle([1,2,3,4,5].filter(x=>x!==n)).slice(0,2)]).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:n,cols:3}}
   if(lv===2){if(Math.random()<.4){const n=ri(1,6);return{html:`<div class="dice">${['⚀','⚁','⚂','⚃','⚄','⚅'][n-1]}</div>`,q:'Combien de points sur le dé ?',say:'Combien de points sur le dé ?',ch:shuffle([n,...shuffle([1,2,3,4,5,6].filter(x=>x!==n)).slice(0,2)]).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:n,cols:3}}
-    const n=ri(4,10);return{html:`<div class="cnt">${fr.repeat(n)}</div>`,q:'Combien y en a-t-il ?',say:'Combien y en a-t-il ?',ch:shuffle([n,n-1,n+1].filter(x=>x>0)).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:n,cols:3}}
+    if(Math.random()<.3){const a=ri(2,8),b=ri(2,8);if(a!==b)return{html:`<div class="cmp">${ROW('🍓',a,.75)}${ROW('🍎',b,.75)}</div>`,q:'Où y en a-t-il le plus ?',say:'Où y a-t-il le plus de fruits ? Les fraises ou les pommes ?',ch:[{v:'f',html:E('🍓')},{v:'p',html:E('🍎')}],a:a>b?'f':'p',cols:2}}
+    const n=ri(4,10);return{html:ROW(fr,n,.75),q:'Combien y en a-t-il ?',say:'Combien y en a-t-il ?',ch:shuffle([n,n-1,n+1].filter(x=>x>0)).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:n,cols:3}}
   if(lv===3){if(Math.random()<.5){const a=ri(2,9),b=ri(2,9);if(a===b)return genNombres(lv);return{html:`<div class="cmp"><div>${'🔵'.repeat(a)}</div><div>${'🔴'.repeat(b)}</div></div>`,q:'Où y en a-t-il le plus ?',say:'Où y en a-t-il le plus ? Les bleus ou les rouges ?',ch:[{v:'b',html:E('🔵')},{v:'r',html:E('🔴')}],a:a>b?'b':'r',cols:2}}
     const a=ri(1,5),b=ri(1,5);return{html:`<div class="cnt">${fr.repeat(a)} <b>+</b> ${fr.repeat(b)}</div>`,q:`${a} + ${b} = ?`,say:`${a} plus ${b}, ça fait ?`,ch:shuffle([a+b,a+b+1,Math.max(1,a+b-1)].filter((x,i,s)=>s.indexOf(x)===i)).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:a+b,cols:3}}
   if(Math.random()<.5){const a=ri(5,12),b=ri(2,8);return{q:`${a} + ${b} = ?`,say:`${a} plus ${b}`,ch:shuffle([a+b,a+b+1,a+b-1,a+b+2]).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:a+b,cols:2}}
   const a=ri(8,20),b=ri(2,Math.min(9,a-1));return{q:`${a} − ${b} = ?`,say:`${a} moins ${b}`,ch:shuffle([a-b,a-b+1,a-b-1,a-b+2]).map(x=>({v:x,html:`<span class="bigl">${x}</span>`})),a:a-b,cols:2};
 }
 function genLogique(lv){
-  const C=['🔴','🔵','🟢','🟡','🟣'],A=['🐶','🐱','🐰','🐻','🦊'],F=['🍎','🍌','🍓','🍇','🍐'],V=['🚗','🚲','✈️','🚂','⛵'];
-  const t=pick(lv<=1?['suite','intrus']:['suite','intrus','intrus2']);
-  if(t==='suite'){const[a,b,c]=shuffle(C.slice());const pat=lv<=1?[a,b]:lv===2?pick([[a,b],[a,a,b]]):pick([[a,b,c],[a,a,b],[a,b,b]]);const seq=[];for(let i=0;i<6;i++)seq.push(pat[i%pat.length]);const ans=pat[6%pat.length];return{html:`<div class="cnt">${seq.join('')} ❓</div>`,q:'Qu’est-ce qui vient après ?',say:'Regarde bien la suite. Qu’est-ce qui vient après ?',ch:shuffle([ans,...shuffle([a,b,c,...C].filter((x,i,s)=>x!==ans&&s.indexOf(x)===i)).slice(0,2)]).map(x=>({v:x,html:E(x)})),a:ans,cols:3}}
-  const sets=[A,F,V],g=pick(sets),o=pick(sets.filter(s=>s!==g)),four=shuffle([...shuffle(g.slice()).slice(0,3),pick(o)]);
-  const odd=four.find(x=>o.includes(x));return{html:'',q:'Lequel n’est pas de la même famille ?',say:'Trois vont ensemble. Lequel est l’intrus ?',ch:four.map(x=>({v:x,html:E(x)})),a:odd,cols:2};
+  const C=['🔴','🔵','🟢','🟡','🟣'],A=['🐶','🐱','🐰','🐻','🦊','🐸','🐷'],F=['🍎','🍌','🍓','🍇','🍊','🍒','🥝'],V=['🚗','🚲','✈️','🚂','⛵','🚀','🚌'],FL=['🦋','🐝','🐦','🦉','🐞'];
+  const t=pick(lv<=1?['suite','suite','intrus','ombre','taille']:lv===2?['suite','intrus','ombre','manque','taille','milieu']:['suite','manque','milieu','ombre','intrus','ordre']);
+  const sh=(e,s=1)=>`<span class="shad">${E(e,s)}</span>`;
+  if(t==='suite'){const src=pick([C,F,A]);const[a,b,c]=shuffle(src.slice());const pat=lv<=1?pick([[a,b],[a,a,b]]):lv===2?pick([[a,a,b],[a,b,b],[a,b,c]]):pick([[a,b,c],[a,a,b,b],[a,b,c,c],[a,b,b,c]]);const L=lv>=3?8:6,seq=[];for(let i=0;i<L;i++)seq.push(pat[i%pat.length]);const ans=pat[L%pat.length];
+    return{html:`<div class="erow">${seq.map(e=>E(e,.8)).join('')}<span class="emo" style="font-size:34px">❓</span></div>`,q:'Qu’est-ce qui vient après ?',say:'Regarde bien la suite. Qu’est-ce qui vient après ?',ch:shuffle([ans,...shuffle([a,b,c].filter(x=>x!==ans))]).slice(0,3).map(x=>({v:x,html:E(x)})),a:ans,cols:3}}
+  if(t==='milieu'){const src=pick([C,F]);const[a,b,c]=shuffle(src.slice());const pat=lv>=3?pick([[a,b,c],[a,a,b]]):[a,b];const seq=[];for(let i=0;i<7;i++)seq.push(pat[i%pat.length]);const h=ri(2,5),ans=seq[h];
+    return{html:`<div class="erow">${seq.map((e,i)=>i===h?'<span class="emo" style="font-size:34px">❓</span>':E(e,.8)).join('')}</div>`,q:'Qu’est-ce qui manque dans la suite ?',say:'Il manque quelque chose dans la suite. Qu’est-ce que c’est ?',ch:shuffle([a,b,c]).map(x=>({v:x,html:E(x)})),a:ans,cols:3}}
+  if(t==='ombre'){const src=pick([A,V,FL]),g=pick(src),b=shuffle(src.filter(x=>x!==g)).slice(0,lv<=1?2:3);return{html:sh(g,1.5),q:'À qui est cette ombre ?',say:'Regarde l’ombre. À qui est-elle ?',ch:opts(g,b).map(x=>({v:x,html:E(x)})),a:g,cols:lv<=1?3:2}}
+  if(t==='taille'){const e=pick([...A,...F]),big=Math.random()<.5,sz=shuffle([.55,.9,1.3]);return{html:'',q:big?'Lequel est le plus GRAND ?':'Lequel est le plus PETIT ?',say:big?'Montre le plus grand.':'Montre le plus petit.',ch:sz.map(z=>({v:String(z),html:E(e,z)})),a:big?'1.3':'0.55',cols:3}}
+  if(t==='ordre'){const e=pick(A),sz=[.55,.8,1.05,1.35];return{html:`<div class="erow">${E(e,sz[0])}${E(e,sz[1])}<span class="emo" style="font-size:30px">❓</span>${E(e,sz[3])}</div>`,q:'Lequel va à la place du point d’interrogation ?',say:'Du plus petit au plus grand. Lequel manque ?',ch:shuffle([[1.05,'ok'],[.55,'a'],[1.6,'b']]).map(([z,v])=>({v,html:E(e,z)})),a:'ok',cols:3}}
+  if(t==='manque'){const src=pick([A,F,V]),four=shuffle(src.slice()).slice(0,lv>=3?5:4),gone=pick(four),rest=shuffle(four.filter(x=>x!==gone));return{html:`<div class="mq"><small>Avant</small><div class="erow">${four.map(e=>E(e,.6)).join('')}</div><small>Après</small><div class="erow">${rest.map(e=>E(e,.6)).join('')}</div></div>`,q:'Qui est parti ?',say:'Regarde bien. Qui est parti ?',ch:opts(gone,shuffle(src.filter(x=>x!==gone&&!rest.includes(x))).slice(0,1).concat(rest.slice(0,1))).map(x=>({v:x,html:E(x)})),a:gone,cols:3}}
+  const sets=[A,F,V],g=pick(sets),o=pick(sets.filter(s=>s!==g)),n=lv>=2?4:3,four=shuffle([...shuffle(g.slice()).slice(0,n),pick(o)]);
+  const odd=four.find(x=>o.includes(x));return{html:'',q:'Lequel n’est pas de la même famille ?',say:'Ils vont ensemble, sauf un. Lequel est l’intrus ?',ch:four.map(x=>({v:x,html:E(x)})),a:odd,cols:lv>=2?3:2};
 }
 
 /* ================= NOUVELLES ÎLES DE RODRIGO ================= */
@@ -2672,7 +2699,7 @@ const ISL_P=[['nb','Île des Nombres','🏝️','nombres','#4a9fe0'],['son','Riv
 const QGEN={num:genNum,tab:genTab,frac:genFrac,mes:genMes,heure:(l)=>genHeures(l),fr:(l)=>genFr(l),nl:genNL,geo:(l)=>genGeo(l),data:genData,nb:(l)=>genNombres(l),son:(l)=>genSons(l),let:(l)=>genLettres(l),log:(l)=>genLogique(l)};
 const RANKS=[[0,'Apprenti'],[8,'Guerrier'],[25,'Champion'],[50,'Maître'],[90,'Légende']];
 function qst(k){const x=kidOf(k.id)||k;x.quest=x.quest&&typeof x.quest==='object'?x.quest:{};const q=x.quest;q.st=q.st||{};q.rd=q.rd||{};q.ls=q.ls||{};q.force=num(q.force);return q}
-function islTier(k,isl){const pr=little(k),q=qst(k),s=sch2(kidOf(k.id)||k),base=isl[3]==='pt'?glv(k,'pt',1):(s.lv[isl[3]]||(pr?2:4));const mx=pr?pcap(kidOf(k.id)||k):6,mn=pr?1:3;return Math.max(mn,Math.min(mx,base+num(q.rd[isl[0]])-(num(q.ls[isl[0]])>=2?1:0)))}
+function islTier(k,isl){const pr=little(k),q=qst(k),s=sch2(kidOf(k.id)||k),base=isl[3]==='pt'?glv(k,'pt',1):(s.lv[isl[3]]||(pr?2:4));const mx=pr?pcap(kidOf(k.id)||k,isl[3]):6,mn=pr?1:3;return Math.max(mn,Math.min(mx,base+num(q.rd[isl[0]])-(num(q.ls[isl[0]])>=2?1:0)))}
 function questMap(k){
   const kk=kidOf(k.id)||k,pr=little(kk),q=qst(kk),I=pr?ISL_P:ISL_G,rk=[...RANKS].reverse().find(r=>q.force>=r[0])[1];game=null;
   openSheet(`<div class="game qmap"><h3>${pr?'Le voyage du mochi':'La quête du mochi'}</h3><div class="qmapimg" style="background-image:url(img/map.webp)"></div>
