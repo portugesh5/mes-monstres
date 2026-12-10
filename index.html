@@ -523,6 +523,14 @@ body.thc .room{border:4px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec inset}
 .acc small.tn{color:#c9734f;font-weight:800}
 .icimg{width:30px;height:30px;object-fit:contain;flex:none}.food .icimg{width:44px;height:44px;display:block;margin:0 auto 2px}
 body.thc .qbtn{background:linear-gradient(90deg,rgba(60,40,20,.78),rgba(60,40,20,.35) 70%,rgba(60,40,20,.1)),url(img/map.webp) center 40%/cover;border:3px solid #fff8ec;box-shadow:0 3px 0 #e2c497,0 10px 20px rgba(110,80,40,.2);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.face{width:100%;height:100%;object-fit:contain;display:block}
+.mood .face{width:64px;height:64px;margin:0 auto}
+.emo .emoimg{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto 4px}
+.lcard .lci{width:52px;height:52px;object-fit:contain;float:left;margin:0 10px 4px 0}
+.cpow .lci{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto 4px}
+.qdi{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto}
+h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-right:6px}
+.item .rwi{width:40px;height:40px;object-fit:contain;flex:none;margin-right:8px}
 </style>
 </head>
 <body>
@@ -686,7 +694,7 @@ const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:
 function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;if(OF)on=[];
-  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared'}[expr]||'';
+  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
   const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
@@ -994,11 +1002,11 @@ const PAGES={
   ecole(){
     if(!S.kids.length)return '';
     const k=kidOf(petKid)||S.kids[0],s=sch2(k),pr=little(k);
-    const card=(id,t,d,lvk,icon)=>`<button class="lcard glass needw" data-les="${id}"><b>${icon?icon+' ':''}${t}</b><small>${d}</small>${lvk?`<em class="tag">${lvName(k,lvk)}</em>`:s.done[id]?'<em class="tag">✓ vu</em>':''}</button>`;
+    const card=(id,t,d,lvk,icon)=>`<button class="lcard glass needw" data-les="${id}">${LES_IC.includes(id)?`<img class="lci" src="img/ic-${id}.webp" alt="">`:''}<b>${icon&&!LES_IC.includes(id)?icon+' ':''}${t}</b><small>${d}</small>${lvk?`<em class="tag">${lvName(k,lvk)}</em>`:s.done[id]?'<em class="tag">✓ vu</em>':''}</button>`;
     const sess=`<div class="glass sec sess">${sessOn()?`<div class="row"><b>Séance en cours</b><span class="f" id="sesst" style="font-size:28px"></span></div><div class="bar"><i id="sessbar" style="width:0%;background:#2bb39a"></i></div><p class="note">Les jeux attendent la fin. Une pause mouvement arrive après 10 minutes.</p>`:`<div class="row"><span><b>Séance de ${pr?'5':'10'} minutes</b><small class="note" style="display:block;margin:0">Puis une pause pour bouger.</small></span><button class="btn pink" data-act="sess">Commencer</button></div>`}</div>`;
     const qq=qst(k),head=`${kidChips()}<h1 class="hello" style="margin:6px 0 14px">L’école ${pr?'d’':'de '}${esc(k.name)}</h1><button class="qbtn needw" data-quest="1"><span class="qbi">${monster(k,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(k)),2)})}</span><span><b>${pr?'🗺️ Le voyage du mochi':'⚔️ La quête du mochi'}</b><small>${pr?`Rends les monstres grognons heureux · 💖 ${qq.force}`:`Combats en répondant juste · Force ${qq.force}`}</small></span></button>${sess}`;
     if(pr)return head+`<div class="glass sec"><h2>J’apprends en jouant</h2><div class="lgrid">${card('sons','Les sons','Syllabes, rimes, premier son.','sons','👂')}${card('lettres','Les lettres','Lettres, syllabes, premiers mots.','lettres','🔤')}${card('nombres','Les nombres','Compter, comparer, calculer.','nombres','🔢')}${card('logique','La logique','Suites et intrus.','logique','🧩')}</div></div><p class="note" style="text-align:center">Tout est lu à voix haute. Chaque activité rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
-    return head+`<div class="qdcr big"><span style="--k:#4a9fe0">Q<small>Question</small></span><span style="--k:#2bb39a">D<small>Données</small></span><span style="--k:#f2994a">C<small>Calcul</small></span><span style="--k:#8b6cf0">R<small>Réponse</small></span></div>
+    return head+`<div class="qdcr big"><span style="--k:#4a9fe0"><img class="qdi" src="img/ic-q.webp" alt="Q"><small>Question</small></span><span style="--k:#2bb39a"><img class="qdi" src="img/ic-d.webp" alt="D"><small>Données</small></span><span style="--k:#f2994a"><img class="qdi" src="img/ic-c.webp" alt="C"><small>Calcul</small></span><span style="--k:#8b6cf0"><img class="qdi" src="img/ic-r.webp" alt="R"><small>Réponse</small></span></div>
       <div class="glass sec"><h2>Apprendre à apprendre</h2><div class="lgrid">${card('prob','Détective des problèmes','Question et bonnes données.','prob','🔎')}${card('consigne','Lire une consigne','Verbe, condition, action.','consigne','📝')}${card('lecture','Lire et comprendre','Écrit ou deviné ? Idée principale.','lecture','📖')}${card('cards','Mes cartes mémoire','Retenir ses leçons sans s’épuiser.','','🧠')}${card('exam','Préparer une interro','Un plan sur 3 jours.','','📅')}${card('sos','Ma carte SOS','Savoir demander de l’aide.','','🆘')}</div></div>
       <div class="glass sec"><h2>Maths</h2><div class="lgrid">${card('mcomp','Comprendre ×','Les rectangles de points.','','✖️')}${card('mast','Les astuces du ninja','Doubles, ×10, ×9…','','🥷')}${card('mult','Entraînement ×','Le niveau s’adapte.','mult','💪')}${card('heures','Heures et fractions','Horloge, durées, pizzas.','heures','🕒')}</div></div>
       <div class="glass sec"><h2>Langues et monde</h2><div class="lgrid">${card('fr','Français','Conjugaison et a/à, et/est…','fr','🇫🇷')}${card('nl','Néerlandais','Mots et phrases avec la voix.','nl','🇧🇪')}${card('geo','Géographie','La Belgique, ses régions, ses fleuves.','geo','🗺️')}</div></div>
@@ -1011,7 +1019,7 @@ const PAGES={
     const k=kidOf(petKid);
     const list=[...S.rewards].sort((a,b)=>num(a.cost)-num(b.cost));
     return `${kidChips()}<div class="glass wallet" style="--c:${col(k.color)}">${STARICON.replace('<svg','<svg style="width:42px;height:42px"')}<b>${num(k.pts)}</b><span class="f">points de ${esc(k.name)}</span></div>
-      <div class="glass sec"><h2>Cadeaux</h2>${list.length?`<div class="list">${list.map(r=>{const ok=num(k.pts)>=num(r.cost),c=confirmReward===r.id;return `<div class="item"><span class="lbl">${esc(r.label)}<small>${num(r.cost)} pts${ok?'':' · encore '+(num(r.cost)-num(k.pts))}</small></span><button class="btn ${c?'pink':''} needw" data-reward="${esc(r.id)}" ${ok?'':'disabled'}>${c?'Confirmer':'Échanger'}</button></div>`}).join('')}</div>`:'<p class="note">Aucun cadeau. Ajoute-en dans le Coin parent.</p>'}
+      <div class="glass sec"><h2>Cadeaux</h2>${list.length?`<div class="list">${list.map(r=>{const ok=num(k.pts)>=num(r.cost),c=confirmReward===r.id;return `<div class="item"><img class="rwi" src="img/${rwIc(r.label)}.webp" alt=""><span class="lbl">${esc(r.label)}<small>${num(r.cost)} pts${ok?'':' · encore '+(num(r.cost)-num(k.pts))}</small></span><button class="btn ${c?'pink':''} needw" data-reward="${esc(r.id)}" ${ok?'':'disabled'}>${c?'Confirmer':'Échanger'}</button></div>`}).join('')}</div>`:'<p class="note">Aucun cadeau. Ajoute-en dans le Coin parent.</p>'}
       <p class="note">Échanger des points ne fait jamais baisser le niveau du mochi.</p></div>`;
   },
   parents(){
@@ -1705,6 +1713,8 @@ function sos(k){
       $('.qch').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c===ch[0]){if(first)good++;first=true;b.classList.add('ok');SFX.ding();say('Oui ! '+ch[0]);i++;setTimeout(()=>{if(i<4)draw();else{const sc=Math.round(good/4*10);const got=schoolReward(k,2,'École : carte SOS');sch(kidOf(k.id)||k).done.sos=1;finishScreen(k,'Tu sais demander de l’aide !',sc,'',got,'sos')}},1400)}else{first=false;b.classList.add('no');SFX.no();$('#fb').textContent='Hmm, est-ce que ça t’aide vraiment à réussir ? Essaie encore.'}}};
     draw()});
 }
+const LES_IC=['sons','lettres','nombres','logique','prob','consigne','lecture','cards','exam','sos','mcomp','mast','mult','heures','fr','nl','geo'];
+const rwIc=l=>{l=(l||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const[re,f]of[[/cinema/,'rw-cinema'],[/film|dessin anime/,'rw-film'],[/ecran|tablette|tele|video/,'rw-ecran'],[/dessert|glace|gateau|bonbon|chocolat|crepe/,'rw-dessert'],[/parc|balade|plage|piscine|sortie/,'rw-parc'],[/jouet|lego|figurine|peluche/,'rw-jouet'],[/jeu|console|switch/,'rw-jeu'],[/histoire|livre|lecture|bd/,'rw-histoire']])if(re.test(l))return f;return 'ic-cadeau'};
 function openLesson(k,id){if($('#dlg').hidden)openSheet('');({prob:detective,consigne,sos,mcomp:multComp,mast:multAst,mult:multDrill})[id](k)}
 
 
@@ -1713,7 +1723,8 @@ const MOODS_G=[{id:'calme',l:1,label:'Calme',c:'#7be0ad'},{id:'content',l:2,labe
 const MOODS_P=[{id:'content',l:1,label:'Contente',c:'#7be0ad'},{id:'triste',l:3,label:'Triste',c:'#8fb8ff'},{id:'fache',l:5,label:'Fâchée',c:'#e5484d'}];
 const moodsOf=k=>little(k)?MOODS_P:MOODS_G;
 const WHY=['Fatigue','Faim','Dispute','Devoirs','Écran','Injustice','On s’est moqué','Je ne sais pas'];
-function inner(m,cls=''){
+let FL='b';const FACE_OK={calme:1,content:1,agite:1,enerve:1,tempete:1,peur:1,triste:1,fier:1,fache:'enerve',colere:'enerve',joie:'content'};
+function inner(m,cls=''){const fk=FACE_OK[m.id];if(fk)return `<img class="face ${cls}" src="img/face-${FL}-${fk===1?m.id:fk}.webp" alt="${m.label||''}">`;
   const c=m.c,ln=mix(c,D,.45),f=m.id;let face,extra='';
   const eyesO=`<ellipse cx="46" cy="58" rx="6" ry="7" fill="${D}"/><ellipse cx="74" cy="58" rx="6" ry="7" fill="${D}"/><circle cx="48" cy="55" r="2" fill="#fff"/><circle cx="76" cy="55" r="2" fill="#fff"/>`;
   if(f==='calme')face=`<path d="M38 58 Q46 50 54 58 M66 58 Q74 50 82 58" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 74 Q60 82 70 74" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
@@ -1730,7 +1741,7 @@ function calmPts(k,n,label){k=kidOf(k.id)||k;const d=today();if(!k.cs||k.cs.d!==
 function logMood(k,m,why,ctx){k=kidOf(k.id)||k;if(!Array.isArray(k.mood))k.mood=[];k.mood.unshift({t:Date.now(),l:m.l,id:m.id,w:why||'',x:ctx||''});k.mood=k.mood.slice(0,120)}
 
 /* ---------- météo du monstre ---------- */
-function meteo(k,then){
+function meteo(k,then){FL=PR(kidOf(k.id)||k)?'p':'b';
   const M=moodsOf(k),pr=little(k);let pickM=null,why='';
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const draw=()=>{$('#sheet').innerHTML=`<div class="game"><h3>${pr?'Comment va ton cœur ?':'La météo de ton monstre'}</h3><p class="note">${pr?'Touche le petit monstre qui te ressemble.':'Comment va ton monstre intérieur maintenant ?'}</p><div class="moods ${pr?'p':''}">${M.map(m=>`<button class="mood${pickM===m?' on':''}" data-m="${m.id}" style="--k:${m.c}">${inner(m)}<b>${m.label}</b></button>`).join('')}</div>${pickM&&!pr&&pickM.l>=3?`<p class="note" style="font-weight:800;margin-top:10px">Qu’est-ce qui l’a réveillé ? (facultatif)</p><div class="chips" style="justify-content:center">${WHY.map(w=>`<button class="chip${why===w?' on':''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}${pickM?`<button class="btn pink big" id="mok" style="margin-top:12px">C’est noté</button>`:''}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer</button></div></div>`;
@@ -1746,16 +1757,16 @@ function meteo(k,then){
 /* ---------- boîte à calme ---------- */
 const TOOLS_G=[['dragon','Respiration du dragon','Inspire, bloque, souffle le feu.'],['compte','Compter jusqu’à 10','Lentement, comme un ninja.'],['poings','Serre et relâche','Le monstre sort par les poings.'],['sens','5-4-3-2-1','Je reviens dans mon corps.'],['tortue','La tortue','Je rentre dans ma carapace.'],['appuie','Respire avec ton mochi','Doigt appuyé : j’inspire. Je lâche : je souffle.']];
 const TOOLS_P=[['ballon','Gonfle le ballon','Inspire et souffle doucement.'],['compte','Compter jusqu’à 5','Avec la voix.'],['calin','Le câlin papillon','Je me fais un câlin.'],['appuie','Respire avec ton mochi','Appuie, puis lâche.'],['bougies','Souffle les bougies','Souffle doucement sur le téléphone.']];
-function calmBox(k){
+function calmBox(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k);
   meteo(k,before=>{
     const T=pr?TOOLS_P:TOOLS_G;
-    $('#sheet').innerHTML=`<div class="game"><h3>Ma boîte à calme</h3><div class="res" style="height:110px">${inner(before)}</div><p class="note">${pr?'Choisis :':'Choisis un outil pour calmer ton monstre :'}</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-tool="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer</button></div></div>`;
+    $('#sheet').innerHTML=`<div class="game"><h3>Ma boîte à calme</h3><div class="res" style="height:110px">${inner(before)}</div><p class="note">${pr?'Choisis :':'Choisis un outil pour calmer ton monstre :'}</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-tool="${t[0]}"><img class="lci" src="img/tl2-${t[0]}.webp" alt=""><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer</button></div></div>`;
     say(pr?'Choisis comment te calmer.':'Choisis un outil pour calmer ton monstre.');
     $('#sheet').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>runTool(k,b.dataset.tool,()=>after(k,before,b.dataset.tool)));
   });
 }
-function after(k,before,tool){
+function after(k,before,tool){FL=PR(kidOf(k.id)||k)?'p':'b';
   const M=moodsOf(k),pr=little(k);
   $('#sheet').innerHTML=`<div class="game"><h3>Et maintenant ?</h3><p class="note">Comment va ${pr?'ton cœur':'ton monstre'} après ?</p><div class="moods ${pr?'p':''}">${M.map(m=>`<button class="mood" data-m="${m.id}" style="--k:${m.c}">${inner(m)}<b>${m.label}</b></button>`).join('')}</div></div>`;
   say('Et maintenant, comment ça va ?');
@@ -1765,7 +1776,7 @@ function after(k,before,tool){
     $('#sheet').innerHTML=`<div class="game"><h3>${better?'Monstre apprivoisé !':'Bien essayé'}</h3><div class="calmcmp"><div>${inner(before)}<small>Avant</small></div><span class="f">→</span><div>${inner(m)}<small>Après</small></div></div><p style="font-weight:800">${msg}</p><p class="note">${got?'+'+got+' bon point'+(got>1?'s':''):''}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${m.l>=3?'<button class="btn pink" data-calm="sos">Un autre outil</button>':''}</div></div>`;
     better?SFX.win():SFX.ding();say(msg)});
 }
-function runTool(k,id,done){
+function runTool(k,id,done){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k),sh=$('#sheet');sh.style.background=`linear-gradient(light-dark(rgba(255,250,240,.72),rgba(30,24,60,.7)),light-dark(rgba(255,250,240,.9),rgba(30,24,60,.88))),url(img/jeu-${id==='bougies'?'gateau':'lac'}.webp) center/cover`;let stop=false,tm=[];game={stop(){stop=true;tm.forEach(clearTimeout);try{speechSynthesis.cancel()}catch(e){}}};
   const wait=(ms)=>new Promise(r=>tm.push(setTimeout(r,ms)));
   const frame=(title,inner2,btn='')=>{sh.innerHTML=`<div class="game"><h3>${title}</h3>${inner2}<div class="acts" style="justify-content:center">${btn}<button class="link" data-close="1">Arrêter</button></div></div>`};
@@ -1844,19 +1855,19 @@ const crisesOf=k=>little(k)?CRISES_P:CRISES_G;
 const toolsOf=k=>little(k)?TOOLS_P:TOOLS_G;
 const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
 const crisisPending=k=>{const c=k.crisis||{};return c.d!==today()};
-const CRI_IMG=false; /* passe à true quand les images colère et peur (planche 22) sont dans img/ */
-function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'angry':CRI_IMG&&emo==='peur'?'scared':'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,noOutfit:lvl>1,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
+const CRI_IMG=true; /* passe à true quand les images colère et peur (planche 22) sont dans img/ */
+function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'angry':CRI_IMG&&emo==='peur'?'scared':CRI_IMG&&emo==='triste'?'cry':'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,noOutfit:lvl>1,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
 function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
 function crisisHero(k){
   const pr=little(k),c=k.crisis||{},name=esc(k.mname||'ton mochi'),pend=crisisPending(k),pw=k.myPower,T=k.taught||{},n=Object.values(T).reduce((a,b)=>a+num(b),0);
-  const pow=toolsOf(k).map(t=>`<div class="cpow ${T[t[0]]?'cpon':''} ${pw===t[0]?'cpme':''}"><b>${esc(t[1])}</b><small>${T[t[0]]?`Montré ${T[t[0]]} fois`:'À découvrir'}</small>${pw===t[0]?'<em>⭐ mon super-pouvoir</em>':''}</div>`).join('');
+  const pow=toolsOf(k).map(t=>`<div class="cpow ${T[t[0]]?'cpon':''} ${pw===t[0]?'cpme':''}"><img class="lci" src="img/tl2-${t[0]}.webp" alt=""><b>${esc(t[1])}</b><small>${T[t[0]]?`Montré ${T[t[0]]} fois`:'À découvrir'}</small>${pw===t[0]?'<em>⭐ mon super-pouvoir</em>':''}</div>`).join('');
   return `<div class="glass crhero ${pend?'alert':''}" style="--c:${col(k.color)}">
     ${pend?`<div class="crtop">⚠️ ${pr?'Oh non !':'Alerte !'} ${name} fait une crise !</div>${crisisMon(k,'colere',5)}<p class="f" style="font-size:20px;margin:4px 0">${pr?'Viens vite l’aider à se calmer !':'Toi seul peux l’aider à se calmer.'}</p><button class="btn pink big needw" data-crise="go">${pr?'J’arrive !':'J’y vais !'}</button>`
       :`${crisisMon(k,'joie',1)}<p class="f" style="font-size:19px;margin:4px 0">${c.tool?`Merci ! Aujourd’hui, tu m’as appris : <b>${esc(toolName(c.tool))}</b>.`:'Je suis tout calme, merci !'}</p>${pw?`<p class="note" style="margin:0 0 8px">Et toi, quand ton monstre se réveille : <b>${esc(toolName(pw))}</b> !</p>`:''}<button class="btn light needw" data-crise="go">Une autre situation</button>`}
   </div>
   <div class="glass sec"><h2>${pr?'Mes super-pouvoirs calme':'Mes super-pouvoirs calme'}</h2><p class="note" style="margin:0 0 8px">${n?`Tu as aidé ${name} ${num(k.crisN||0)} fois.`:'Aide ton mochi pour découvrir tes super-pouvoirs.'}</p><div class="cpows">${pow}</div></div>`;
 }
-function crisis(k,id){
+function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
   k=kidOf(k.id)||k;const pr=little(k),P=crisesOf(k),name=k.mname||'ton mochi';
   const done=(k.crisis&&k.crisis.d===today()&&k.crisis.ids)||[];
   const sc=id?P.find(x=>x[0]===id):(shuffle(P.filter(x=>!done.includes(x[0])))[0]||pick(P));
@@ -1870,7 +1881,7 @@ function crisis(k,id){
   const s1=()=>{frame('Oh non !',`${bubble(cri)}<p class="ltext">${esc(sit)}</p><div class="acts" style="justify-content:center"><button class="btn pink" id="cn">${pr?'Je l’aide !':'Je vais l’aider'}</button></div>`);SFX.oups&&SFX.oups();say(sit+' '+cri);$('#cn').onclick=s2};
   /* 2. je remarque : l'émotion */
   const s2=()=>{const E=pr?['colere','triste','peur']:['colere','triste','peur','joie'];
-    frame('Qu’est-ce qu’il ressent ?',`<p class="note">Regarde bien ${esc(name)}.</p><div class="emos">${shuffle(E).map(e=>`<button class="emo" data-e="${e}" style="--k:${EMOS[e][2]}"><span>${EMOS[e][1]}</span>${EMOS[e][0]}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    frame('Qu’est-ce qu’il ressent ?',`<p class="note">Regarde bien ${esc(name)}.</p><div class="emos">${shuffle(E).map(e=>`<button class="emo" data-e="${e}" style="--k:${EMOS[e][2]}"><img class="emoimg" src="img/face-${FL}-${{colere:'enerve',triste:'triste',peur:'peur',joie:'content'}[e]}.webp" alt="">${EMOS[e][0]}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
     say('Qu’est-ce qu’il ressent ?');
     $('.emos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;if(b.dataset.e===emo){b.classList.add('ok');SFX.ding();const t=`Oui ! Il est ${EMOS[emo][0].toLowerCase()}. C’est normal de ressentir ça.`;$('#fb').textContent=t;say(t);setTimeout(pr?s3:s2b,1700)}else{b.disabled=true;b.style.opacity='.35';SFX.no();$('#fb').textContent='Regarde son visage… essaie encore.';say('Regarde son visage. Essaie encore.')}}};
   /* 2b. ses signaux (grands) */
@@ -1886,7 +1897,7 @@ function crisis(k,id){
     $('.qch').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='1'){b.classList.add('ok');SFX.ding();lvl=Math.max(1,lvl-1);const t='Oui. Il t’entend. Il est prêt à se calmer avec toi.';$('#fb').textContent=t;say(t);setTimeout(s4,1900)}else{b.disabled=true;b.classList.add('no');lvl=Math.min(5,lvl+1);SFX.no();shake();const th=$('.therm');if(th)th.outerHTML=thermo(lvl);$('#fb').textContent=b.dataset.w;say(b.dataset.w+' Essaie autrement.')}}};
   /* 4. on se calme ensemble */
   const s4=()=>{const T=toolsOf(k);
-    frame(lvl<=2?'Encore un peu ?':'On se calme ensemble',`${bubble(lvl<=2?'Ça va mieux… encore un ?':last&&!used.length?`La dernière fois, « ${toolName(last)} » m’a aidé…`:'Aide-moi… montre-moi comment faire !')}<p class="note"><b>Fais-le VRAIMENT avec lui</b>, avec ton corps. C’est comme ça que ça marche.</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-tool="${t[0]}" ${used.includes(t[0])?'disabled':''}><b>${esc(t[1])}${t[0]===last?' ⭐':''}</b><small>${used.includes(t[0])?'✓ fait':esc(t[2])}</small></button>`).join('')}</div>`);
+    frame(lvl<=2?'Encore un peu ?':'On se calme ensemble',`${bubble(lvl<=2?'Ça va mieux… encore un ?':last&&!used.length?`La dernière fois, « ${toolName(last)} » m’a aidé…`:'Aide-moi… montre-moi comment faire !')}<p class="note"><b>Fais-le VRAIMENT avec lui</b>, avec ton corps. C’est comme ça que ça marche.</p><div class="lgrid">${T.map(t=>`<button class="lcard glass" data-tool="${t[0]}" ${used.includes(t[0])?'disabled':''}><img class="lci" src="img/tl2-${t[0]}.webp" alt=""><b>${esc(t[1])}${t[0]===last?' ⭐':''}</b><small>${used.includes(t[0])?'✓ fait':esc(t[2])}</small></button>`).join('')}</div>`);
     say(lvl<=2?'Ça va mieux. On en fait encore un ?':'Choisis comment l’aider. Fais-le vraiment avec lui.');
     sh().querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const tid=b.dataset.tool;used.push(tid);runTool(k,tid,()=>{lvl=Math.max(1,lvl-(pr?3:2));game={stop(){try{speechSynthesis.cancel()}catch(e){}}};SFX.level();if(lvl<=1)s5();else s4()})})};
   /* 5. on en parle */
@@ -1908,7 +1919,7 @@ function crisis(k,id){
 }
 
 /* ---------- le feu tricolore ---------- */
-function feu(k){
+function feu(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k);
   lesson(k,pr?'Le feu du calme':'Le feu tricolore du ninja',pr?[
     {v:feuSvg(0),t:'<b>Rouge : STOP !</b> Quand je suis fâchée, je m’arrête. Mes mains restent tranquilles.'},
@@ -1950,7 +1961,7 @@ const STO_P=[
   ['Tu es très fâchée.',[['🎈','Je souffle comme un ballon.'],['💥','Je casse un jouet.'],['😤','Je crie.']]],
   ['Papa dit non.',[['🤗','Je dis d’accord.'],['😡','Je tape.'],['😭','Je pleure très longtemps.']]]
 ];
-function histoires(k){
+function histoires(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k),pool=shuffle((pr?STO_P:STO_G).slice()).slice(0,pr?3:5);let i=0,good=0,first=true;
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const FB={0:pr?'Bravo ! Ton cœur est content et tout le monde aussi.':'Bravo ! Tu as gardé le contrôle de ton monstre. Tout le monde y gagne.',1:pr?'Oh non… ça fait mal et tout le monde est triste. Essaie encore !':'Le monstre a pris le contrôle : dispute, punition, et tu te sens mal après. Essaie encore !',2:pr?'Hmm, ça ne règle pas le problème. Cherche mieux !':'Le monstre n’a pas explosé, mais le problème n’est pas réglé. Il y a mieux !'};
@@ -1974,15 +1985,15 @@ function validateMission(kid,pid,ok){const k=kidOf(kid);if(!k||!Array.isArray(k.
 /* ---------- page ---------- */
 function calmePage(){
   if(!S.kids.length)return '';
-  const k=kidOf(petKid)||S.kids[0],pr=little(k),M=moodsOf(k),last=(k.mood||[])[0],cur=last&&Date.now()-last.t<6*36e5?M.find(m=>m.id===last.id)||M[0]:M[0];
+  const k=kidOf(petKid)||S.kids[0],pr=little(k),M=moodsOf(k),_fl=(FL=PR(k)?'p':'b'),last=(k.mood||[])[0],cur=last&&Date.now()-last.t<6*36e5?M.find(m=>m.id===last.id)||M[0]:M[0];
   const td=today(),mp=(k.mp||[]).filter(x=>x.d===td);
   return `${kidChips()}
     <h1 class="hello" style="margin:6px 0 12px;font-size:clamp(24px,6.5vw,32px)">${pr?'Mon petit monstre du cœur':'Apprendre à contrôler son monstre'}</h1>
     <div class="glass sec innerbox"><div class="ib">${inner(cur)}</div><div><b class="f" style="font-size:20px">${last?(pr?'Ton cœur est ':'Ton monstre est ')+cur.label.toLowerCase():'Comment va '+(pr?'ton cœur':'ton monstre')+' ?'}</b><small class="note" style="display:block;margin:2px 0 8px">${last?'Dit à '+new Date(last.t).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}):'Dis-le 3 fois par jour.'}</small><button class="btn light needw" data-calm="meteo">${pr?'Comment je me sens':'Météo du monstre'}</button></div></div>
     <button class="sosbtn needw" data-calm="sos">${pr?'Je suis fâchée !':'Mon monstre s’énerve !'}<small>${pr?'Viens, on se calme ensemble':'Ouvre ma boîte à calme'}</small></button>
     <div class="glass sec"><h2>${pr?'J’apprends':'M’entraîner'}</h2><div class="lgrid">
-      <button class="lcard glass needw" data-calm="feu"><b>${pr?'Le feu du calme':'Le feu tricolore'}</b><small>${pr?'Rouge, orange, vert.':'STOP, je respire, j’agis.'}</small>${k.feu?'<em class="tag">✓ vu</em>':'<em class="tag new">à voir en premier</em>'}</button>
-      <button class="lcard glass needw" data-calm="histoires"><b>${pr?'Que fais-tu ?':'Les histoires du monstre'}</b><small>${pr?'Des petites histoires avec la voix.':'Que ferais-tu à sa place ?'}</small>${k.sto?`<em class="tag">${num(k.sto)} fois</em>`:''}</button>
+      <button class="lcard glass needw" data-calm="feu"><img class="lci" src="img/ic-feu.webp" alt=""><b>${pr?'Le feu du calme':'Le feu tricolore'}</b><small>${pr?'Rouge, orange, vert.':'STOP, je respire, j’agis.'}</small>${k.feu?'<em class="tag">✓ vu</em>':'<em class="tag new">à voir en premier</em>'}</button>
+      <button class="lcard glass needw" data-calm="histoires"><img class="lci" src="img/ic-lecture.webp" alt=""><b>${pr?'Que fais-tu ?':'Les histoires du monstre'}</b><small>${pr?'Des petites histoires avec la voix.':'Que ferais-tu à sa place ?'}</small>${k.sto?`<em class="tag">${num(k.sto)} fois</em>`:''}</button>
     </div></div>
     <div class="glass sec"><h2>${pr?'Mes missions':'Missions savoir-vivre'}</h2><p class="note" style="margin:0 0 8px">${pr?'Touche quand tu l’as fait : Papa ou Maman valide.':'Quand tu l’as fait, envoie-la : un parent valide et tu gagnes les points.'}</p><div class="list">${misOf(k).map(([id,t,p])=>{const st=mp.find(x=>x.mid===id);return `<div class="item"><span class="lbl">${esc(t)}<small>+${p} point${p>1?'s':''}</small></span>${st?(st.ok?'<span class="tag">✓ validée</span>':st.no?'<span class="tag new">pas cette fois</span>':'<span class="tag new">en attente</span>'):`<button class="btn pink needw" data-mis="${id}">Je l’ai fait</button>`}</div>`}).join('')}</div></div>`;
 }
@@ -2005,7 +2016,7 @@ const DO=['Je mets pause et je dis « OK »','Je fais la respiration du dragon',
 const SIGNALS=[['tete','Visage chaud',60,22],['machoire','Mâchoire serrée',60,40],['voix','Voix qui monte',84,36],['coeur','Cœur qui bat vite',52,72],['ventre','Ventre noué',60,96],['poings','Poings serrés',22,104],['jambes','Jambes qui bougent',60,150]];
 const BRAVO=['S’est calmé tout seul','A accepté un « non »','A appliqué son plan','A attendu son tour','A arrêté l’écran sans râler','A demandé de l’aide'];
 const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
-function plansEdit(k){
+function plansEdit(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   k=kidOf(k.id)||k;const P=(k.plans||[]).slice();let si='',al='';
   game={stop(){}};
   const draw=()=>{$('#sheet').innerHTML=`<div class="game"><h3>Mes plans « Si… alors… »</h3><p class="note">Choisis tes 3 situations où ton monstre s’énerve le plus, et ce que TU feras.</p>
@@ -2019,14 +2030,14 @@ function plansEdit(k){
     $('#psave').onclick=()=>{(kidOf(k.id)||k).plans=P;game=null;closeSheet();commit();toast('Plans enregistrés !')}};
   openSheet('');draw();
 }
-function plansReview(k){
+function plansReview(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const P=(kidOf(k.id)||k).plans||[];if(!P.length)return plansEdit(k);let i=0;game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const draw=()=>{const p=P[i];$('#sheet').innerHTML=`<div class="game"><h3>Mon plan ${i+1}/${P.length}</h3><div class="plancard"><p><b>SI</b> ${esc(p.si)}</p><p class="arrow">↓</p><p><b>ALORS</b> ${esc(p.alors)}</p></div><p class="note">Ferme les yeux 3 secondes et imagine-toi en train de le faire.</p><div class="acts" style="justify-content:center"><button class="btn pink big" id="pn">${i<P.length-1?'Suivant':'Je suis prêt !'}</button></div><div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer</button></div></div>`;
     say(`Si ${p.si}, alors ${p.alors}`);
     $('#pn').onclick=()=>{if(i<P.length-1){i++;draw()}else{const kk=kidOf(k.id)||k;const first=kk.plr!==today();kk.plr=today();game=null;pendingRender=true;const got=first?calmPts(kk,1,'Plans relus'):0;$('#sheet').innerHTML=`<div class="game"><h3>Prêt pour la journée !</h3><div class="res">${inner(MOODS_G[0],'jumpi')}</div><p style="font-weight:800">Ton cerveau a préparé le chemin. Quand la situation arrive, tu sauras quoi faire.</p><p class="note">${got?'+1 bon point':''}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button></div></div>`;SFX.win()}}};
   openSheet('');draw();
 }
-function signalsEdit(k){
+function signalsEdit(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const sel=new Set((kidOf(k.id)||k).signals||[]);game={stop(){}};
   const draw=()=>{$('#sheet').innerHTML=`<div class="game"><h3>Mes signaux d’alerte</h3><p class="note">Où sens-tu ton monstre se réveiller ? Touche les endroits.</p>
     <div class="body"><svg viewBox="0 0 120 180"><circle cx="60" cy="30" r="20" fill="#f6d2b0"/><rect x="38" y="52" width="44" height="66" rx="16" fill="#8fd3ff"/><rect x="16" y="56" width="16" height="50" rx="8" fill="#8fd3ff"/><rect x="88" y="56" width="16" height="50" rx="8" fill="#8fd3ff"/><rect x="42" y="114" width="14" height="52" rx="7" fill="#3b4a6b"/><rect x="64" y="114" width="14" height="52" rx="7" fill="#3b4a6b"/>${SIGNALS.map(([id,,x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${sel.has(id)?'#e5484d':'#fff'}" stroke="#e5484d" stroke-width="3" opacity=".9"/>`).join('')}</svg></div>
@@ -2036,7 +2047,7 @@ function signalsEdit(k){
     $('#sgs').onclick=()=>{const kk=kidOf(k.id)||k;const first=!kk.signals||!kk.signals.length;kk.signals=[...sel];game=null;closeSheet();if(first&&sel.size)calmPts(kk,1,'Mes signaux d’alerte');else commit()}};
   openSheet('');draw();
 }
-function debrief(k){
+function debrief(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const st={quoi:'',lvl:null,fait:[],next:'',rep:''};let step=0;game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const kk=()=>kidOf(k.id)||k;
   const QUOI=[...HOT,'Autre chose'],FAIT=['J’ai crié','J’ai tapé','J’ai jeté un objet','J’ai dit des mots blessants','J’ai boudé','Je suis parti en claquant la porte'],REP=['Je m’excuse','J’aide à réparer ou ranger','Je fais un dessin','Je propose un câlin','Je rends ce que j’ai pris'];
@@ -2061,7 +2072,7 @@ function missionWeekEdit(k){
   openSheet(`<h3>Ma mission de la semaine</h3><p class="note">Choisis UN seul défi. 5 jours réussis sur 7 = monstre apprivoisé !</p><div class="list" style="margin-top:10px">${P.map(p=>`<button class="item qa" style="text-align:left" data-mw="${esc(p)}">${esc(p)}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
 }
 function weekState(k){const w=k.mw;if(!w||w.wk!==monday())return null;return w}
-function behPage(k){
+function behPage(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const last=(k.mood||[])[0],cur=last&&Date.now()-last.t<6*36e5?MOODS_G.find(m=>m.id===last.id)||MOODS_G[0]:MOODS_G[0];
   const P=k.plans||[],w=weekState(k),td=today(),days=['L','M','M','J','V','S','D'];
   const dayIdx=(new Date().getDay()+6)%7,wins=w?(w.days||[]).filter(Boolean).length:0;
@@ -2072,11 +2083,11 @@ function behPage(k){
     <h1 class="hello" style="margin:6px 0 12px;font-size:clamp(24px,6.5vw,32px)">Contrôler son monstre</h1>
     <div class="glass sec innerbox"><div class="ib">${inner(cur)}</div><div><b class="f" style="font-size:20px">${last?'Ton monstre est '+cur.label.toLowerCase():'Comment va ton monstre ?'}</b><small class="note" style="display:block;margin:2px 0 8px">${(k.signals||[]).length?'Mes signaux : '+(k.signals||[]).map(s=>(SIGNALS.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ').toLowerCase():'Dis-le 3 fois par jour.'}</small><button class="btn light needw" data-calm="meteo">Météo du monstre</button></div></div>
     <button class="sosbtn needw" data-calm="sos">Mon monstre s’énerve !<small>Ouvre ma boîte à calme</small></button>
-    <div class="glass sec"><h2>Mes plans « Si… alors… »</h2>${P.length?`<div class="list">${P.map(p=>`<div class="item plan"><span class="lbl"><b>Si</b> ${esc(p.si)}<br><b>alors</b> ${esc(p.alors)}</span></div>`).join('')}</div>`:'<p class="note">Prépare à l’avance ce que tu feras quand ça chauffe. C’est le secret des ninjas.</p>'}
+    <div class="glass sec"><h2><img class="h2i" src="img/ic-plans.webp" alt="">Mes plans « Si… alors… »</h2>${P.length?`<div class="list">${P.map(p=>`<div class="item plan"><span class="lbl"><b>Si</b> ${esc(p.si)}<br><b>alors</b> ${esc(p.alors)}</span></div>`).join('')}</div>`:'<p class="note">Prépare à l’avance ce que tu feras quand ça chauffe. C’est le secret des ninjas.</p>'}
       <div class="acts">${P.length?`<button class="btn pink needw" data-calm="review">${k.plr===td?'✓ Relus aujourd’hui':'Relire mes plans (30 s)'}</button>`:''}<button class="btn light needw" data-calm="plans">${P.length?'Modifier':'Créer mes plans'}</button></div></div>
-    <div class="glass sec"><h2>Mission de la semaine</h2>${w?`<p style="font-weight:800;margin:0 0 8px">${esc(w.t)}</p><div class="wdays">${days.map((d,i)=>`<span class="${(w.days||[])[i]?'ok':i<dayIdx?'miss':i===dayIdx?'now':''}">${d}</span>`).join('')}</div><p class="note">${wins}/5 jours réussis${wins>=5?' : monstre apprivoisé cette semaine ! 🏆':''}</p><div class="acts">${done?'<span class="tag">✓ Réussi aujourd’hui</span>':pend?'<span class="tag new">En attente du parent</span>':'<button class="btn pink needw" data-calm="wday">J’ai réussi aujourd’hui</button>'}<button class="link needw" data-calm="mission">Changer</button></div>`:`<p class="note">Un seul défi pour toute la semaine.</p><div class="acts"><button class="btn pink needw" data-calm="mission">Choisir ma mission</button></div>`}</div>
-    <div class="glass sec"><h2>Après une crise</h2><p class="note" style="margin-top:0">Quand tout le monde est calme, rejoue la scène avec Papa ou Maman.</p><div class="lgrid"><button class="lcard glass needw" data-calm="debrief"><b>Rejouer la scène</b><small>5 questions, 2 minutes.</small></button><button class="lcard glass needw" data-calm="signals"><b>Mes signaux d’alerte</b><small>Où je sens mon monstre se réveiller.</small></button></div></div>
-    <div class="glass sec"><h2>Mes progrès</h2><div class="week">${weeks.map(x=>`<div><i style="height:${Math.round(x.v/mx*70)+4}px;background:${x.n===0?'#8b6cf0':'#c9b6f0'}"></i><small>${x.n===0?'cette sem.':x.n===1?'sem. -1':'sem. -'+x.n}</small></div>`).join('')}</div><p class="note">Nombre de tempêtes par semaine. ${weeks[3].v<weeks[2].v?'Moins que la semaine passée : tu progresses ! 💪':weeks[3].v===0?'Aucune tempête cette semaine !':'Chaque semaine est une nouvelle chance.'}</p></div>`;
+    <div class="glass sec"><h2><img class="h2i" src="img/ic-mission.webp" alt="">Mission de la semaine</h2>${w?`<p style="font-weight:800;margin:0 0 8px">${esc(w.t)}</p><div class="wdays">${days.map((d,i)=>`<span class="${(w.days||[])[i]?'ok':i<dayIdx?'miss':i===dayIdx?'now':''}">${d}</span>`).join('')}</div><p class="note">${wins}/5 jours réussis${wins>=5?' : monstre apprivoisé cette semaine ! 🏆':''}</p><div class="acts">${done?'<span class="tag">✓ Réussi aujourd’hui</span>':pend?'<span class="tag new">En attente du parent</span>':'<button class="btn pink needw" data-calm="wday">J’ai réussi aujourd’hui</button>'}<button class="link needw" data-calm="mission">Changer</button></div>`:`<p class="note">Un seul défi pour toute la semaine.</p><div class="acts"><button class="btn pink needw" data-calm="mission">Choisir ma mission</button></div>`}</div>
+    <div class="glass sec"><h2><img class="h2i" src="img/ic-rejouer.webp" alt="">Après une crise</h2><p class="note" style="margin-top:0">Quand tout le monde est calme, rejoue la scène avec Papa ou Maman.</p><div class="lgrid"><button class="lcard glass needw" data-calm="debrief"><b>Rejouer la scène</b><small>5 questions, 2 minutes.</small></button><button class="lcard glass needw" data-calm="signals"><b>Mes signaux d’alerte</b><small>Où je sens mon monstre se réveiller.</small></button></div></div>
+    <div class="glass sec"><h2><img class="h2i" src="img/ic-progres.webp" alt="">Mes progrès</h2><div class="week">${weeks.map(x=>`<div><i style="height:${Math.round(x.v/mx*70)+4}px;background:${x.n===0?'#8b6cf0':'#c9b6f0'}"></i><small>${x.n===0?'cette sem.':x.n===1?'sem. -1':'sem. -'+x.n}</small></div>`).join('')}</div><p class="note">Nombre de tempêtes par semaine. ${weeks[3].v<weeks[2].v?'Moins que la semaine passée : tu progresses ! 💪':weeks[3].v===0?'Aucune tempête cette semaine !':'Chaque semaine est une nouvelle chance.'}</p></div>`;
 }
 function celebrateBravo(k){
   const q=(k.bravoQ||[]);if(!q.length||!$('#dlg').hidden)return;const b=q[0];k.bravoQ=q.slice(1);commit(false);
