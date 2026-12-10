@@ -637,7 +637,7 @@ const ACC={
   princesse:[['queue','Queue de cheval',2,'cheveux'],['noeud','Grand nœud',2,'noeud'],['micro','Micro de pop star',3,'oreilles'],['baton','Bâton lumineux',3,'main'],['veste','Veste à paillettes',4,'corps'],['tutu','Tutu',4,'bas'],['masque','Masque d’héroïne',5,'yeux'],['couettes','Couettes',6,'cheveux'],['diademe','Diadème',7,'tete'],['lcoeur','Lunettes cœur',8,'yeux'],['capep','Cape étoilée',9,'dos'],['etoiles','Pluie d’étoiles',10,'aura'],['fee','Ailes de fée',12,'ailes']]
 };
 /* tenues complètes illustrées (planches Gemini) : un seul habit, emplacement « tenue » */
-const SUITS={guerrier:[['foot','Footballeur',2],['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['astro','Astronaute',8]],princesse:[['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['pois','Super-héroïne à pois',6],['idole','Idole de la scène',7],['astro','Astronaute',8]]};
+const SUITS={guerrier:[['foot','Footballeur',2],['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['marin','Explorateur des mers',6],['bambou','Maître du bambou',7],['astro','Astronaute',8],['nuit','Héros de la nuit',9],['moine','Moine du vent',10]],princesse:[['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['pois','Super-héroïne à pois',6],['idole','Idole de la scène',7],['astro','Astronaute',8]]};
 for(const s in SUITS)for(const [o,name,lv] of SUITS[s]){const id='t-'+o;ACC[s].push([id,name,lv,'tenue']);A[id]={}}
 for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost:8+Math.max(0,lv-2)*4}));
 const accList=k=>ACC[PR(k)?'princesse':'guerrier'];
@@ -694,10 +694,10 @@ const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
 const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
 const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
-const OUTFIT_N={foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
+const OUTFIT_N={marin:'Explorateur des mers',bambou:'Maître du bambou',nuit:'Héros de la nuit',moine:'Moine du vent',foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
 function outfitOf(on){const su=on.find(i=>typeof i==='string'&&i.startsWith('t-'));if(su)return su.slice(2);let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 /* pyjama de nuit : quand il dort, il met son pyjama (celui qu'il porte, sinon un pyjama acheté, sinon le toutou). Activé dès que les images « -sleep » sont dans img/ */
-const PYJ=['chien','alien','eclair'],PYJ_SLEEP=new Set([]);
+const PYJ=['chien','alien','eclair'],PYJ_SLEEP=new Set(['bchien','pchien','balien','palien','beclair','peclair']);
 function pyjOf(k,eq,L){const w=Object.values(eq||{}).map(i=>String(i).slice(2)).find(o=>PYJ.includes(o))||PYJ.find(o=>owned(k,'t-'+o))||'chien';return PYJ_SLEEP.has(L+w)?w:null}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
