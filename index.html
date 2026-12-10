@@ -692,7 +692,17 @@ const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
 const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
 const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
-function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
+/* Tenues complètes (2026-12-10, demandé par João) : un achat = un changement visible. Les anciens objets comptent comme la tenue achetée.
+   Images : img/evo-{b|p}{1..6}-{id}.webp. soon:1 = planche pas encore reçue (affichée « Bientôt »). */
+const TENUES={
+  guerrier:[{id:'ninja',n:'Ninja',lv:2,e:'🥷'},{id:'aventure',n:'Aventurier',lv:3,e:'🧭'},{id:'pirate',n:'Pirate des mers',lv:4,e:'🏴‍☠️',soon:1},{id:'foot',n:'Footballeur',lv:5,e:'⚽',soon:1},{id:'samurai',n:'Samouraï',lv:6,e:'⛩️'},{id:'martial',n:'Maître des arts martiaux',lv:7,e:'🥋',soon:1},{id:'ronin',n:'Épéiste aux trois sabres',lv:8,e:'⚔️',soon:1},{id:'astro',n:'Astronaute',lv:9,e:'🚀',soon:1},{id:'heros',n:'Apprenti super-héros',lv:10,e:'💥',soon:1},{id:'legende',n:'Légende de feu',lv:12,e:'🔥'}],
+  princesse:[{id:'popstar',n:'Pop star',lv:2,e:'🎤'},{id:'heroine',n:'Héroïne',lv:3,e:'🦸‍♀️'},{id:'kpop',n:'Idole K-pop à longue tresse',lv:4,e:'💜',soon:1},{id:'pois',n:'Super-héroïne à pois',lv:5,e:'🐞',soon:1},{id:'princesse',n:'Princesse',lv:6,e:'👑'},{id:'astro',n:'Astronaute',lv:8,e:'🚀',soon:1},{id:'fee',n:'Fée',lv:10,e:'🧚'}],
+  pyjama:[{id:'pchien',n:'Pyjama chien bleu',lv:3,e:'🐶',soon:1},{id:'palien',n:'Pyjama petit alien',lv:5,e:'👽',soon:1},{id:'peclair',n:'Pyjama éclair jaune',lv:7,e:'⚡',soon:1}]
+};
+const tenueList=k=>TENUES[PR(k)?'princesse':'guerrier'].concat(TENUES.pyjama).map(t=>Object.assign({cost:10+t.lv*4},t));
+for(const t of Object.values(TENUES).flat()){OUTFIT[t.id]=(OUTFIT[t.id]||[]).concat('t-'+t.id);OUTFIT_N[t.id]=t.n}
+const tenueOwned=(k,t)=>owned(k,'t-'+t.id)||(OUTFIT[t.id]||[]).some(i=>!i.startsWith('t-')&&owned(k,i));
+function outfitOf(on){const t=on.find(i=>typeof i==='string'&&i.startsWith('t-'));if(t)return t.slice(2);let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
   const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
@@ -719,7 +729,7 @@ function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
   const eq=o.equip??(k.equip||{}),list=accList(k);
-  const on=Object.values(eq).filter(id=>list.some(a=>a.id===id)&&A[id]);
+  const on=Object.values(eq).filter(id=>(list.some(a=>a.id===id)&&A[id])||String(id).startsWith('t-'));
   const expr=o.expr||'happy',dirt=o.dirt||0,vb=o.view||'0 0 240 240';
   if(!o.svg)return monsterPic(k,o,st,pr,eq,on,expr,dirt,o.view==='30 72 180 180'?'20 12 200 200':vb);
   const shadow=`<ellipse cx="120" cy="215" rx="${st?66:52}" ry="8" fill="rgba(60,30,80,.16)"/>`;
@@ -1142,11 +1152,16 @@ function shopCard(k,it,kind){
   const tn=kind==='acc'&&outfitOf([it.id]);
   return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-${kind}="${it.id}" ${lock?'disabled':''}>${prev}${esc(it.name)}${tn?`<small class="tn">Tenue ${OUTFIT_N[tn]}</small>`:''}<small>${st}</small></button>`;
 }
+function tenueCard(k,t){
+  const lv=level(xpOf(k)),lock=t.soon||t.lv>lv,has=tenueOwned(k,t),on=Object.values(k.equip||{}).includes('t-'+t.id)||(!Object.values(k.equip||{}).some(i=>String(i).startsWith('t-'))&&outfitOf(Object.values(k.equip||{}))===t.id);
+  const prev=t.soon?`<span class="dp" style="font-size:46px">${t.e}</span>`:monster(k,{lv:Math.max(lv,t.lv,9),equip:{tenue:'t-'+t.id},expr:'happy'});
+  const st=t.soon?'Bientôt':t.lv>lv?`Niveau ${t.lv}`:!has?(buyArm==='t-'+t.id?`Sûr ? ${t.cost} pts`:`${t.cost} points`):(on?'Portée':'Mettre');
+  return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-ten="${t.id}" ${lock?'disabled':''}>${prev}${esc(t.n)}<small>${st}</small></button>`}
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
   openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
-    <h4>Habits</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).map(a=>shopCard(k,a,'acc')).join('')}</div>
-    <p class="note">Un seul habit par endroit (tête, main, dos…).</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
+    <h4>Tenues</h4><div class="wardrobe" style="--c:${col(k.color)}">${tenueList(k).map(t=>tenueCard(k,t)).join('')}</div>
+    <p class="note">Touche une tenue pour l'acheter, puis pour la mettre ou l'enlever. Les tenues « Bientôt » arrivent très vite !</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
 }
 function decoSheet(){
   const k=kidOf(petKid);if(!k)return;
@@ -2314,7 +2329,7 @@ function glset(k,g,v){const x=kidOf(k.id)||k;x.gl=x.gl&&typeof x.gl==='object'?x
 const SPRI={};const spr=n=>SPRI[n]||(SPRI[n]=Object.assign(new Image(),{src:`img/${n}.webp`}));
 const EMO_SPR={'🍉':'sp-pasteque','🍊':'sp-orange','🍎':'sp-pomme','🍌':'sp-banane','🥝':'sp-kiwi','🍑':'sp-peche','🍈':'sp-melon','🍒':'sp-cerise','🍇':'sp-raisin','🍓':'sp-fraise','💣':'sp-bombe','⭐':'sp-etoile'};
 function drawE(ctx,e,sz){const n=EMO_SPR[e],im=n&&spr(n);if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,-sz*.6,-sz*.6,sz*1.2,sz*1.2)}else{ctx.font=`${sz}px sans-serif`;ctx.fillText(e,0,0)}}
-function monSrc(k,expr){const st=stageOf(Math.max(level(xpOf(k)),2)),L=PR(k)?'p':'b',list=accList(k),on=Object.values(k.equip||{}).filter(id=>list.some(a=>a.id===id)),OF=outfitOf(on);return `img/evo-${L}${st}${OF?'-'+OF:expr?'-'+expr:''}.webp`}
+function monSrc(k,expr){const st=stageOf(Math.max(level(xpOf(k)),2)),L=PR(k)?'p':'b',list=accList(k),on=Object.values(k.equip||{}).filter(id=>list.some(a=>a.id===id)||String(id).startsWith('t-')),OF=outfitOf(on);return `img/evo-${L}${st}${OF?'-'+OF:expr?'-'+expr:''}.webp`}
 const GAME_BG={course:'bambou',slash:'table',blaster:'espace',boutique:'boutique',portugues:'lisbonne',bulles:'mer',pluie:'prairie',memory:'couette',nourris:'pique',danse:'scene',dance:'scene',combat:'bambou'};
 function gameBg(g){const n=GAME_BG[g];if(!n)return;const u=`url(img/jeu-${n}.webp)`,cv=$('#sheet canvas.cv'),stg=$('#sheet #stg'),ar=$('#sheet .arena');
   if(cv&&g!=='course'){cv.style.background=`${u} center/cover`;return}
@@ -2794,6 +2809,10 @@ document.addEventListener('click',e=>{
   if(d.act==='decodone'){decoEdit=false;commit();return}
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);if(!p.poops.length)setTimeout(()=>mochiTalk('clean',1),400);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
+  if(d.ten&&k){const t=tenueList(k).find(x=>x.id===d.ten);if(!t||t.soon||t.lv>level(xpOf(k)))return;
+    if(!tenueOwned(k,t)){if(!buy(k,{id:'t-'+t.id,name:t.n,cost:t.cost})){wardrobe();return}kidOf(k.id).equip={tenue:'t-'+t.id}}
+    else{const kk=kidOf(k.id),wearing=Object.values(kk.equip||{}).includes('t-'+t.id)||outfitOf(Object.values(kk.equip||{}))===t.id;kk.equip=wearing?{}:{tenue:'t-'+t.id};SFX.pop()}
+    commit(false);pendingRender=true;wardrobe();return}
   if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]){k.equip=k.equip||{};k.equip[a.slot]=a.id}
     commit(false);pendingRender=true;wardrobe();return}
