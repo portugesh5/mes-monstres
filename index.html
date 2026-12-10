@@ -2134,9 +2134,11 @@ const SKG={prob:'Détective des problèmes',consigne:'Lire une consigne',lecture
 const SKP={sons:'Les sons',lettres:'Les lettres',nombres:'Les nombres',logique:'La logique'};
 const skillsOf=k=>little(k)?SKP:SKG;
 const lvName=(k,sk)=>SKP[sk]?LVP[sch(k).lv[sk]]:LVN(sch(k).lv[sk]);
-function sch2(k){const s=sch(k);const a=ageOf(k),d=a<=4?1:a===5?2:a===6?3:4;for(const x in SKP)if(!s.lv[x])s.lv[x]=d;for(const x in SKG)if(!s.lv[x])s.lv[x]=4;return s}
+/* Émilie (2e maternelle) : on reste sur les bases. PCAP = niveau maximum des petits (1 = 2e maternelle, 2 = 3e maternelle) : pas encore de calcul ni de lecture */
+const PCAP=2,pcap=k=>Math.max(PCAP,num((k.sch||{}).capP));
+function sch2(k){const s=sch(k);const a=ageOf(k),d=a<=5?1:a===6?2:3;if(little(k)&&!s.basV){s.basV=1;for(const x in SKP)s.lv[x]=1}for(const x in SKP){if(!s.lv[x])s.lv[x]=Math.min(d,PCAP);if(little(k))s.lv[x]=Math.min(s.lv[x],pcap(k))}for(const x in SKG)if(!s.lv[x])s.lv[x]=4;return s}
 function record2(k,skill,score,errs){
-  k=kidOf(k.id)||k;const s=sch2(k),lo=SKP[skill]?1:3,hi=SKP[skill]?4:6;
+  k=kidOf(k.id)||k;const s=sch2(k),lo=SKP[skill]?1:3,hi=SKP[skill]?pcap(k):6;
   s.hist.unshift({t:Date.now(),sk:skill,lv:s.lv[skill],sc:score});s.hist=s.hist.slice(0,80);for(const e of errs)s.err[e]=num(s.err[e])+1;let msg='';
   if(score>=9){s.up[skill]=num(s.up[skill])+1;if(s.up[skill]>=2&&s.lv[skill]<hi){s.lv[skill]++;s.up[skill]=0;msg='Bravo ! Niveau suivant : '+lvName(k,skill)+' !'}}else s.up[skill]=0;
   if(score<=5&&s.lv[skill]>lo){s.lv[skill]--;s.up[skill]=0;msg='On consolide un peu : '+lvName(k,skill)+'.'}
@@ -2670,7 +2672,7 @@ const ISL_P=[['nb','Île des Nombres','🏝️','nombres','#4a9fe0'],['son','Riv
 const QGEN={num:genNum,tab:genTab,frac:genFrac,mes:genMes,heure:(l)=>genHeures(l),fr:(l)=>genFr(l),nl:genNL,geo:(l)=>genGeo(l),data:genData,nb:(l)=>genNombres(l),son:(l)=>genSons(l),let:(l)=>genLettres(l),log:(l)=>genLogique(l)};
 const RANKS=[[0,'Apprenti'],[8,'Guerrier'],[25,'Champion'],[50,'Maître'],[90,'Légende']];
 function qst(k){const x=kidOf(k.id)||k;x.quest=x.quest&&typeof x.quest==='object'?x.quest:{};const q=x.quest;q.st=q.st||{};q.rd=q.rd||{};q.ls=q.ls||{};q.force=num(q.force);return q}
-function islTier(k,isl){const pr=little(k),q=qst(k),s=sch2(kidOf(k.id)||k),base=isl[3]==='pt'?glv(k,'pt',1):(s.lv[isl[3]]||(pr?2:4));const mx=pr?4:6,mn=pr?(['nombres','logique'].includes(isl[3])?2:1):3;return Math.max(mn,Math.min(mx,base+num(q.rd[isl[0]])-(num(q.ls[isl[0]])>=2?1:0)))}
+function islTier(k,isl){const pr=little(k),q=qst(k),s=sch2(kidOf(k.id)||k),base=isl[3]==='pt'?glv(k,'pt',1):(s.lv[isl[3]]||(pr?2:4));const mx=pr?pcap(kidOf(k.id)||k):6,mn=pr?1:3;return Math.max(mn,Math.min(mx,base+num(q.rd[isl[0]])-(num(q.ls[isl[0]])>=2?1:0)))}
 function questMap(k){
   const kk=kidOf(k.id)||k,pr=little(kk),q=qst(kk),I=pr?ISL_P:ISL_G,rk=[...RANKS].reverse().find(r=>q.force>=r[0])[1];game=null;
   openSheet(`<div class="game qmap"><h3>${pr?'Le voyage du mochi':'La quête du mochi'}</h3><div class="qmapimg" style="background-image:url(img/map.webp)"></div>
@@ -2818,7 +2820,7 @@ document.addEventListener('click',e=>{
   if(d.quest){const kk=k||S.kids[0];if(kk)questMap(kk);return}
   if(d.les){const kk=k||S.kids[0];if(kk)openSkill(kk,d.les);return}
   if(d.act==='sess'){closeSheet();startSession();return}
-  if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;const P=!!SKP[x];openForm('Niveau : '+(SKP[x]||SKG[x]),[{k:'lv',label:P?'1 = 2e mat., 2 = 3e mat., 3 = 1re prim., 4 = 2e prim.':'Année primaire (3 à 6)',type:'number',value:sch2(kk).lv[x]}],v=>{sch2(kk).lv[x]=clamp(num(v.lv),P?1:3,P?4:6)});return}
+  if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;const P=!!SKP[x];openForm('Niveau : '+(SKP[x]||SKG[x]),[{k:'lv',label:P?'1 = 2e mat., 2 = 3e mat., 3 = 1re prim., 4 = 2e prim.':'Année primaire (3 à 6)',type:'number',value:sch2(kk).lv[x]}],v=>{const s2=sch2(kk),n=clamp(num(v.lv),P?1:3,P?4:6);if(P&&n>pcap(kk))s2.capP=n;s2.lv[x]=n});return}
   if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
   if(d.crise){const kk=kidOf(petKid)||S.kids[0];if(kk)crisis(kk);return}
   if(d.evo){const kk=kidOf(petKid);if(!kk)return;const l=+d.evo,lv=level(xpOf(kk)),n=STAGES.find(x=>x[1]===l);if(l>lv){toast(`Mystère… Cette forme arrive au niveau ${l}. Encore ${l-lv} niveau${l-lv>1?'x':''} !`);say('Encore '+(l-lv)+' niveaux pour la découvrir !')}else{toast(`${n[0]} : débloqué au niveau ${l} ✓`)}SFX.tap&&SFX.tap();return}
