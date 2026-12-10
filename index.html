@@ -539,6 +539,8 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 .wcshake{animation:wcs .5s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wcs{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
+.bfly{width:150px;height:150px;margin:6px auto;cursor:pointer;animation:bfl 1.6s ease-in-out infinite}.bfly img{width:100%;height:100%;object-fit:contain;pointer-events:none}.bfly.flap{animation:bflap .35s ease-out}@keyframes bfl{50%{transform:translateY(-8px) scaleX(.92)}}@keyframes bflap{0%{transform:scaleX(1)}40%{transform:scaleX(.6) scale(1.1)}100%{transform:scaleX(1)}}
+.wccab{animation:wcshk 1.2s ease-in-out .3s 2}@keyframes wcshk{0%,100%{transform:none}20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}.wccab{transform-origin:50% 92%}.wcz{animation:wczz 1s ease-in-out infinite}@keyframes wczz{50%{opacity:.3}}
 .runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
 .erow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;margin:6px 0}
 img.ei{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.32em;display:inline-block}.mc img.ei{width:1em;height:1em}
@@ -740,7 +742,7 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
 }
 /* toilettes : pressé → cabine 2 s → soulagé. WC_IMG passe à true quand les images (planches 26) sont dans img/ */
 const WC_IMG=true;
-function wcCabin(k){return `<svg viewBox="0 0 240 240" class="mon pic"></svg>`} /* il est sorti de la pièce : la chambre reste vide 2 s */
+function wcCabin(k){return `<svg viewBox="0 0 240 240" class="mon pic wccab"><ellipse cx="120" cy="222" rx="70" ry="8" fill="rgba(60,30,80,.16)"/><image href="img/wc-${PR(k)?'p':'b'}.webp" x="20" y="18" width="200" height="206"/><text x="190" y="40" font-size="26" class="wcz">💦</text></svg>`} /* il est dans sa cabane-toilettes 2,5 s */
 function monster(k,o={}){if(o.expr==='wc')return wcCabin(k);
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
@@ -1258,9 +1260,9 @@ function endGesture(){
   busy=false;commit();
 }
 document.addEventListener('pointerup',endGesture);document.addEventListener('pointercancel',endGesture);
-function toiletSeq(k){if(petExpr==='wc')return;mat(k);const p=petOf(k);const m=$('#petsvg svg');if(m)m.classList.add('runoff');const w=$('.wcbtn');if(w)w.remove();SFX.pop();setTimeout(()=>{petExpr='wc';renderPet()},450);
+function toiletSeq(k){if(petExpr==='wc')return;mat(k);const p=petOf(k);const m=$('#petsvg svg');if(m)m.classList.add('runoff');const w=$('.wcbtn');if(w)w.remove();SFX.pop();setTimeout(()=>{petExpr='wc';renderPet();setTimeout(()=>{SFX.pop();buzz(30)},1300)},450);
   setTimeout(()=>{p.poops=[];p.j=Math.min(100,p.j+3);petExpr='relief';SFX.ding();renderPet();const b=$('#petbox');if(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++)fx('spark',r.width*(.3+Math.random()*.4),r.height*(.25+Math.random()*.4),SPARK)}setTimeout(()=>mochiTalk('relief',1),200);
-    setTimeout(()=>{if(petExpr==='relief')petExpr=null;commit()},2400)},2450)}
+    setTimeout(()=>{if(petExpr==='relief')petExpr=null;commit()},2400)},2900)}
 function renderPetLight(){const k=kidOf(petKid);if(!k||!$('#petbox'))return;const s=stats(k),expr=petExpr||moodOf(k);$('#petsvg').innerHTML=monster(k,{expr,dirt:level(xpOf(k))<2?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance',relief:'runin'}[expr]||''});
   const st=$('#stats');if(st){const v=[s.h,s.c,s.j,s.e];st.querySelectorAll('.stat').forEach((e,i)=>{e.querySelector('i').style.width=Math.max(2,v[i])+'%';e.querySelector('b').textContent=Math.round(v[i])+'%'})}
   const bb=$('.bathbar span');if(bb)bb.textContent=`Bain en cours… ${Math.round(s.c)}% propre`}
@@ -1456,15 +1458,15 @@ function syllabes(k){
   const done=num(k.sylDone),pool=done<3?SYL.filter(s=>/^[lmp][aio]$/.test(s)):done<8?SYL.filter(s=>/^[lmptrbn][aiou]$|^(le|la|les)$/.test(s)):SYL;
   const qs=shuffle(pool.slice()).slice(0,10);let i=0,errs=0;void 0;
   const spell=s=>s.split('').map(c=>c==='é'?'é':c).join(' et ');
-  const show=()=>{
+  const show=()=>{if(!$('#sylq'))return;
     const s=qs[i];const ch=shuffle([s,...shuffle(pool.filter(x=>x!==s&&(x[0]===s[0]||x.slice(1)===s.slice(1)))).slice(0,2)]);while(ch.length<3)ch.push(pick(pool.filter(x=>!ch.includes(x))));
     $('#sylq').innerHTML=`<div class="sylmix"><span class="lt">${s[0].toUpperCase()}</span><span class="pl">+</span><span class="lt v">${s.slice(1).toUpperCase()}</span><span class="pl">=</span><span class="lt q">?</span></div><p class="f" style="font-size:20px;margin:8px 0">Écoute et choisis la bonne réponse</p><div class="sylch">${shuffle(ch).map(c=>`<div class="syl" data-s="${c}" role="button" tabindex="0"><span>${c.toUpperCase()}</span><button class="ear" data-ear="${c}" aria-label="Écouter ${c}">🔊</button></div>`).join('')}</div>`;
     $('#sylp').style.width=(i*10)+'%';
-    setTimeout(()=>say(`${s[0].toUpperCase()}, plus, ${s.slice(1).toUpperCase()}. Ça fait ?`),250);
+    setTimeout(()=>say(`Les deux lettres chantent ensemble : ${s}… ${s}. Trouve ${s}.`),250);
   };
   openSheet(`<div class="game"><h3>Les syllabes</h3><div class="bar" style="margin:6px 0 10px"><i id="sylp" style="width:0%;background:#ff8fc0"></i></div><div class="res" style="height:120px">${monster(k,{expr:'love',lv:Math.max(level(xpOf(k)),2)})}</div><div id="sylq"></div><div class="acts" style="justify-content:center"><button class="btn light" id="again">🔊 Réécouter</button><button class="link" data-close="1">Arrêter</button></div></div>`);
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
-  $('#again').onclick=()=>say(`${qs[i][0].toUpperCase()}, plus, ${qs[i].slice(1).toUpperCase()}. Ça fait ?`);
+  $('#again').onclick=()=>say(`${qs[i]}… ${qs[i]}. Trouve ${qs[i]}.`);
   $('#sylq').addEventListener('click',e=>{const ear=e.target.closest('.ear');if(ear){e.stopPropagation();say(ear.dataset.ear);return}const b=e.target.closest('.syl');if(!b)return;const c=b.dataset.s;
     if(c===qs[i]){b.classList.add('ok');SFX.ding();$('.lt.q').textContent=c.toUpperCase();say(c+' ! Bravo !');i++;setTimeout(()=>{if(i>=qs.length){(kidOf(k.id)||k).sylDone=done+1;game=null;const got=eduAward(k,5,'Syllabes : '+(errs?'10 trouvées':'parfait !'));$('#sheet').innerHTML=`<div class="game"><h3>Bravo ${esc(k.name)} !</h3><div class="res">${monster(k,{expr:'love',cls:'jump'})}</div><p class="f" style="font-size:24px">${got?`+${got} bons points`:'Plus de points pour aujourd’hui'}</p><p class="note">Tu as lu 10 syllabes.</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="syllabes">Encore</button></div></div>`;SFX.win();say('Bravo '+k.name+' ! Tu as gagné des points !');pendingRender=true}else show()},900)}
     else{errs++;b.classList.add('no');SFX.no();say(c+'. Essaie encore !');setTimeout(()=>b.classList.remove('no'),500)}});
@@ -1520,7 +1522,7 @@ function ecole(k){
   $('#qc').addEventListener('click',e=>{const b=e.target.closest('.qa');if(!b||$('#qc').dataset.lock)return;$('#qc').dataset.lock=1;const q=qs[i],good=b.dataset.a===q.a;
     b.classList.add(good?'ok':'no');if(good){ok++;SFX.ding()}else{SFX.no();[...$('#qc').children].forEach(x=>{if(x.dataset.a===q.a)x.classList.add('ok')})}
     if(q.nl)say(q.nl,'nl-NL',.8);
-    setTimeout(()=>{delete $('#qc').dataset.lock;i++;if(i<10)show();else finish()},good?800:1700)});
+    setTimeout(()=>{if(!$('#qc'))return;delete $('#qc').dataset.lock;i++;if(i<10)show();else finish()},good?800:1700)});
   const finish=()=>{game=null;const pts=ok===10?5:ok>=8?3:0;const got=pts?eduAward(k,pts,`Défi ${label} : ${ok}/10`):0;
     $('#sheet').innerHTML=`<div class="game"><h3>${ok}/10 ${ok===10?'Parfait !':ok>=8?'Très bien !':'Encore un effort !'}</h3><div class="res">${monster(k,{expr:ok>=8?'love':'sad',cls:ok>=8?'jump':''})}</div><p class="f" style="font-size:24px">${pts?(got?`+${got} bons points`:'Limite de points du jour atteinte'):'Il faut 8/10 pour gagner des points'}</p><p class="note">${pts?'Tu peux les garder ou les dépenser dans Cadeaux.':'Réessaie, tu vas y arriver !'}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button><button class="btn pink" data-replay="ecole">Recommencer</button></div></div>`;
     ok>=8?SFX.win():SFX.oups();pendingRender=true};
@@ -1551,6 +1553,7 @@ function runner(k){
     for(const c of coins){c.x-=speed*dt*1.6;if(!c.got){if(ok(STI))ctx.drawImage(STI,c.x-s,c.y-s,s*9,s*9);else pix(ctx,STARP,c.x,c.y,s);if(Math.abs(c.x-(s*14+pw/2))<pw*.7&&Math.abs(c.y-(y+ph/2))<ph*.7){c.got=1;stars++;SFX.coin()}}}
     obs=obs.filter(o=>o.x>-80);coins=coins.filter(c=>c.x>-40&&!c.got);
     if(ok(MEI)){const z=ph*1.45,bob=y<gy-ph-1?0:Math.sin(frame/4)*s*.6;ctx.save();ctx.translate(s*14+pw/2,y+ph-z/2+s*1.5+bob);if(y<gy-ph-1)ctx.rotate(-.12);ctx.drawImage(MEI,-z/2,-z/2,z,z);ctx.restore()}else pix(ctx,NINJA[y<gy-ph-1?1:(Math.floor(frame/6)%2)],s*14,y,s);
+    if(!$('#rd'))return; /* la fenêtre a été fermée : on arrête la boucle */
     $('#rd').textContent=Math.floor(dist)+' m';$('#rs').textContent=stars+' étoile'+(stars>1?'s':'');
     if(over){SFX.ouch();buzz(150);const st=Math.min(5,1+stars+Math.floor(dist/150));const rb=glv(k,'runBest',0),rec=Math.floor(dist)>rb;if(rec)glset(k,'runBest',Math.floor(dist));setTimeout(()=>gameEnd(k,'course',dist>60,st,`${Math.floor(dist)} mètres et ${stars} étoiles ramassées.${rec?' Nouveau record !':' Record : '+rb+' m'}`),500);cancelAnimationFrame(raf);return}
     raf=requestAnimationFrame(loop)};
@@ -1886,7 +1889,15 @@ function runTool(k,id,done){FL=PR(kidOf(k.id)||k)?'p':'b';
             if(lit>0&&!stop)raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
         catch(e){txt('Le micro n’est pas autorisé : souffle et appuie sur le bouton')}
       });
-    }else if(id==='calin'){frame('Le câlin papillon',`<p class="f bignum">🦋</p><p class="ltext">Croise tes bras sur ton cœur et tapote doucement, comme les ailes d’un papillon.</p>`);say('Croise tes bras sur ton cœur et tapote doucement, comme les ailes d’un papillon.');await wait(12000)}
+    }else if(id==='calin'){const N=8;let n=0;
+      frame('Le câlin papillon',`<div class="bfly" id="bf"><img src="img/tl2-calin.webp" alt=""></div><p class="ltext" id="bt">Croise tes bras sur ton cœur. À chaque tapotement, touche le papillon !</p><p class="f bignum" id="bc" style="font-size:34px">0 / ${N}</p>`,`<button class="btn light" id="bdone">C’est fait</button>`);
+      say('Croise tes bras sur ton cœur. Tapote doucement, droite, gauche, comme les ailes d’un papillon. Touche le papillon à chaque fois.');
+      await new Promise(res=>{let fin=false;const end=()=>{if(fin)return;fin=true;const e=$('#bt');if(e)e.textContent='Bravo, ton cœur est tout doux';say('Bravo. Ton cœur est tout doux.');tm.push(setTimeout(res,1500))};
+        const bf=$('#bf'),tap=()=>{if(stop||fin)return;n++;const c=$('#bc');if(c)c.textContent=n+' / '+N;bf.classList.remove('flap');void bf.offsetWidth;bf.classList.add('flap');SFX.pop();buzz(20);say(String(n));if(n>=N)end()};
+        bf.onclick=tap;$('#bdone').onclick=end;
+        /* filet de sécurité : si personne ne touche, le papillon bat des ailes tout seul puis on continue */
+        let auto=0;const tick=()=>{if(stop||fin)return;if(n===0&&++auto>=10){end();return}tm.push(setTimeout(tick,2000))};tm.push(setTimeout(tick,2000))});
+    }
     if(!stop){SFX.clean();done()}
   })();
 }
@@ -2203,8 +2214,14 @@ function quiz(k,o){
   const end=()=>{const sc=Math.round(good/n*10),msg=record2(kk,o.skill,sc,errs),got=schoolReward(kk,sc>=7?3:1,`École : ${o.title} ${sc}/10`);finishScreen(kk,sc>=7?'Bravo !':'Bien essayé !',sc,msg,got,o.skill)};
   if($('#dlg').hidden)openSheet('');draw();
 }
-const EI=e=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="ei" src="img/${EMO_SPR[e]}.webp" alt="">`:e;
-const E=(e,s=1)=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="emo eimg" src="img/${EMO_SPR[e]}.webp" alt="" style="width:${s*62}px;height:${s*62}px">`:`<span class="emo" style="font-size:${s*52}px">${e}</span>`;
+const EI=e=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="ei" src="img/${EMO_SPR[e]}.webp" alt="" data-emo="${e}">`:e;
+const E=(e,s=1)=>typeof EMO_SPR!=='undefined'&&EMO_SPR[e]?`<img class="emo eimg" src="img/${EMO_SPR[e]}.webp" alt="" data-emo="${e}" style="width:${s*62}px;height:${s*62}px">`:`<span class="emo" style="font-size:${s*52}px">${e}</span>`;
+/* une image qui ne charge pas (réseau lent) : on réessaie une fois, puis on remet l'emoji pour que la case ne soit jamais vide */
+window.addEventListener('error',ev=>{const t=ev.target;if(!t||t.tagName!=='IMG')return;
+  if(!t.dataset.rt){t.dataset.rt=1;const u=t.getAttribute('src');setTimeout(()=>{t.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},700);return}
+  if(t.dataset.emo){const sp=document.createElement('span');sp.className='emo';sp.textContent=t.dataset.emo;sp.style.fontSize=Math.max(20,(t.clientWidth||40)*.8)+'px';sp.style.lineHeight='1';t.replaceWith(sp)}},true);
+/* on met les petites images des jeux en cache pendant que le téléphone ne fait rien, pour qu'elles s'affichent tout de suite */
+setTimeout(()=>{try{const L=[...new Set(Object.values(EMO_SPR))];let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,30);im.src=`img/${L[i++]}.webp`};for(let j=0;j<4;j++)nx()}catch(e){}},6000);
 const ROW=(e,n,s=.95)=>`<div class="erow">${Array.from({length:n},()=>E(e,s)).join('')}</div>`;
 const opts=(good,bad)=>shuffle([good,...bad]);
 
@@ -2217,27 +2234,29 @@ const FRUITS=['🍓','🍎','🍌','🍐','🍇','🍊','🥕','🍒'];
 function genSons(lv){
   const t=lv<=1?pick(['syl','syl','rime']):lv===2?pick(['syl','rime','init']):pick(['rime','init','init','syl']);
   if(t==='syl'){const w=pick(W.filter(x=>lv<=1?x[2]<=3:true));return{html:E(w[1],1.6),q:`Frappe dans tes mains : « ${w[0]} ». Combien de syllabes ?`,say:`${w[0]}. Frappe dans tes mains. ${w[0].length>0?w[0]:''}. Combien de fois ?`,ch:[1,2,3,4].map(n=>({v:n,html:`<span class="claps">${'👏'.repeat(n)}</span>`})),a:w[2],cols:2}}
-  if(t==='rime'){const w=pick(W.filter(x=>W.some(y=>y!==x&&y[4]===x[4])));const g=pick(W.filter(y=>y!==w&&y[4]===w[4])),b=shuffle(W.filter(y=>y[4]!==w[4])).slice(0,2);return{html:E(w[1],1.3),q:`Qu’est-ce qui rime avec « ${w[0]} » ?`,say:`Qu’est-ce qui rime avec ${w[0]} ? ${[g,...b].map(x=>x[0]).join(', ')}`,ch:opts(g,b).map(x=>({v:x[0],html:E(x[1])+`<small>${x[0]}</small>`})),a:g[0],cols:3}}
-  const s=pick(['s','m','b','p','l','r','t']),g=pick(W.filter(x=>x[3]===s)),b=shuffle(W.filter(x=>x[3]!==s&&x[0][0]!==s)).slice(0,2);
-  return{q:`Qu’est-ce qui commence par « ${s}${s}${s} » ?`,say:`Qu’est-ce qui commence par le son ${s==='s'?'sss':s==='m'?'mmm':s==='l'?'lll':s==='r'?'rrr':s}… ? ${[g,...b].map(x=>x[0]).join(', ')}`,ch:opts(g,b).map(x=>({v:x[0],html:E(x[1])+`<small>${x[0]}</small>`})),a:g[0],cols:3};
+  if(t==='rime'){const w=pick(W.filter(x=>W.some(y=>y!==x&&y[4]===x[4])));const g=pick(W.filter(y=>y!==w&&y[4]===w[4])),b=shuffle(W.filter(y=>y[4]!==w[4])).slice(0,2),cc=opts(g,b);return{html:E(w[1],1.3),q:`Qu’est-ce qui rime avec « ${w[0]} » ?`,say:`Qu’est-ce qui rime avec ${w[0]} ? ${cc.map(x=>x[0]).join(', ')}`,ch:cc.map(x=>({v:x[0],html:E(x[1])+`<small>${x[0]}</small>`})),a:g[0],cols:3}}
+  const s=pick(['s','m','b','p','l','r','t']),g=pick(W.filter(x=>x[3]===s)),b=shuffle(W.filter(x=>x[3]!==s&&x[0][0]!==s)).slice(0,2),cc=opts(g,b);
+  return{q:`Qu’est-ce qui commence par « ${s.toUpperCase()} » (${s}${s}${s}) ?`,say:`Qu’est-ce qui commence comme ${({s:'sa',m:'ma',b:'ba',p:'pa',l:'la',r:'ra',t:'ta'})[s]}… ${({s:'sa',m:'ma',b:'ba',p:'pa',l:'la',r:'ra',t:'ta'})[s]}… ? ${cc.map(x=>x[0]).join(', ')}`,ch:cc.map(x=>({v:x[0],html:E(x[1])+`<small>${x[0]}</small>`})),a:g[0],cols:3};
 }
 /* Les lettres-copains : chaque lettre a son bruit et son image (méthode phonique, création originale).
    [lettre, bruit écrit, ce qu'on dit, image, mot] ; les 10 premières d'abord (voyelles et sons qu'on peut tenir longtemps) */
-const LSON=[['A','aaa','aaaa','🐝','abeille'],['O','ooo','oooo','🍊','orange'],['I','iii','iiii','🏝️','île'],['U','uuu','uuuu','🏭','usine'],['S','sss','sssss','🐍','serpent'],['M','mmm','mmmm','🍯','miel'],['L','lll','llll','🌙','lune'],['R','rrr','rrrr','🦊','renard'],['F','fff','ffff','🔥','feu'],['CH','chch','chchch','🐱','chat'],
-  ['V','vvv','vvvv','🐮','vache'],['N','nnn','nnnn','☁️','nuage'],['P','p','p','🍎','pomme'],['T','t','t','🐢','tortue'],['B','b','b','🎈','ballon'],['D','d','d','🐬','dauphin'],['J','jjj','jjjj','🧃','jus'],['É','é','éé','⭐','étoile']];
+const LSON=[['A','aaa','a','🐝','abeille'],['O','ooo','o','🍊','orange'],['I','iii','i','🏝️','île'],['U','uuu','u','🏭','usine'],['S','sss','sa','🐍','serpent'],['M','mmm','mi','🍯','miel'],['L','lll','lu','🌙','lune'],['R','rrr','ra','🦊','renard'],['F','fff','feu','🔥','feu'],['CH','chch','cha','🐱','chat'],
+  ['V','vvv','va','🐮','vache'],['N','nnn','nu','☁️','nuage'],['P','p','po','🍎','pomme'],['T','t','to','🐢','tortue'],['B','b','ba','🎈','ballon'],['D','d','do','🐬','dauphin'],['J','jjj','ju','🧃','jus'],['É','é','é','⭐','étoile']];
+/* la voix lit mal « sss » ou « p » (elle épelle) : on lui fait dire une syllabe, deux fois, lentement */
+const SND=x=>`${x[2]}… ${x[2]}…`,SAYS=x=>'AOIUÉ'.includes(x[0])?`fait ${SND(x)}`:`chante au début de ${SND(x)}`;
 const SYLW=[['MO','moto','🏍️'],['LA','lapin','🐰'],['LU','lune','🌙'],['RO','robot','🤖'],['SA','sapin','🌲'],['TO','tomate','🍅'],['VÉ','vélo','🚲'],['PA','papillon','🦋'],['BA','banane','🍌'],['MA','maison','🏠'],['CA','canard','🦆'],['PI','pirate','🏴‍☠️'],['LI','lion','🦁'],['RA','raisin','🍇'],['FU','fusée','🚀'],['NU','nuage','☁️']];
 function genLettres(lv){
   const P=LSON.slice(0,lv<=1?10:LSON.length),x=pick(P),oth=n=>shuffle(P.filter(y=>y!==x)).slice(0,n),low=l=>l.toLowerCase(),big=(l,lc)=>`<span class="bigl">${lc?low(l):l}</span>`;
   const t=lv<=1?pick(['son','son','image','trouve']):lv===2?pick(['son','image','image','mini','debut']):pick(['fusion','fusion','debut','syl','image']);
-  if(t==='son'){const lc=lv>=2&&Math.random()<.5;return{html:E(x[3],1.3),q:`Le ${x[4]} fait « ${x[1]} ». Quelle lettre fait « ${x[1]} » ?`,say:`${x[4]}. ${x[2]}. Quelle lettre fait ${x[2]} ?`,ch:opts(x,oth(lv<=1?2:3)).map(y=>({v:y[0],html:big(y[0],lc)})),a:x[0],cols:lv<=1?3:2}}
-  if(t==='image'){return{html:big(x[0],lv>=2&&Math.random()<.5),q:`Cette lettre fait « ${x[1]} ». Quelle image commence par « ${x[1]} » ?`,say:`Cette lettre fait ${x[2]}. Quelle image commence par ${x[2]} ? ${[x,...oth(2)].map(y=>y[4]).join(', ')}`,ch:opts(x,oth(lv<=1?2:3)).map(y=>({v:y[0],html:E(y[3])+`<small>${y[4]}</small>`})),a:x[0],cols:lv<=1?3:2}}
-  if(t==='trouve'){return{q:`Trouve la lettre qui fait « ${x[1]} »`,say:`Trouve la lettre qui fait ${x[2]}`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0])})),a:x[0],cols:3}}
-  if(t==='mini'){return{html:big(x[0]),q:`Voici le grand ${x[0]}. Où est le petit ?`,say:`Voici le grand ${x[0]}, qui fait ${x[2]}. Où est le petit ?`,ch:opts(x,oth(3)).map(y=>({v:y[0],html:big(y[0],1)})),a:x[0],cols:2}}
-  if(t==='debut'){return{html:E(x[3],1.4),q:`Quel bruit entends-tu au début de « ${x[4]} » ?`,say:`${x[4]}. Quel bruit entends-tu au début ? ${x[2]} ?`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0],lv>=3)})),a:x[0],cols:3}}
+  if(t==='son'){const lc=lv>=2&&Math.random()<.5;return{html:E(x[3],1.3),q:`« ${x[4]} » commence par « ${x[1]} ». Quelle lettre fait « ${x[1]} » ?`,say:`${x[4]}. ${SND(x)} Quelle lettre on entend au début de ${x[4]} ?`,ch:opts(x,oth(lv<=1?2:3)).map(y=>({v:y[0],html:big(y[0],lc)})),a:x[0],cols:lv<=1?3:2}}
+  if(t==='image'){const cc=opts(x,oth(lv<=1?2:3));return{html:big(x[0],lv>=2&&Math.random()<.5),q:`Cette lettre fait « ${x[1]} ». Quelle image commence par « ${x[1]} » ?`,say:`Cette lettre ${SAYS(x)} Quelle image commence pareil ? ${cc.map(y=>y[4]).join(', ')}`,ch:cc.map(y=>({v:y[0],html:E(y[3])+`<small>${y[4]}</small>`})),a:x[0],cols:lv<=1?3:2}}
+  if(t==='trouve'){return{q:`Trouve la lettre qui fait « ${x[1]} »`,say:`Trouve la lettre qui ${SAYS(x)}`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0])})),a:x[0],cols:3}}
+  if(t==='mini'){return{html:big(x[0]),q:`Voici le grand ${x[0]}. Où est le petit ?`,say:`Voici la lettre en grand, celle de ${x[4]}. Où est la même, en petit ?`,ch:opts(x,oth(3)).map(y=>({v:y[0],html:big(y[0],1)})),a:x[0],cols:2}}
+  if(t==='debut'){return{html:E(x[3],1.4),q:`Quel bruit entends-tu au début de « ${x[4]} » ?`,say:`${x[4]}. Quelle lettre entends-tu au début de ${x[4]} ?`,ch:opts(x,oth(2)).map(y=>({v:y[0],html:big(y[0],lv>=3)})),a:x[0],cols:3}}
   if(t==='syl'){const w=pick(SYLW),b=shuffle(SYLW.filter(y=>y[0]!==w[0])).slice(0,2);return{html:E(w[2],1.4),q:`« ${w[1]} » : quelle syllabe entends-tu au début ?`,say:`${w[1]}. Quelle syllabe entends-tu au début ?`,ch:opts(w,b).map(y=>({v:y[0],html:`<span class="bigl">${y[0]}</span>`})),a:w[0],cols:3}}
   /* fusion : la lettre qui chante + la voyelle = une syllabe (on l'entend, puis on la choisit écrite) */
   const s1=pick(SY),b=shuffle(SY.filter(y=>y!==s1&&(y[0]===s1[0]||y[1]===s1[1]))).slice(0,2);
-  return{html:`<div class="sylmix"><span class="lt">${s1[0]}</span><span class="pl">+</span><span class="lt v">${s1[1]}</span><span class="pl">=</span><span class="lt q">?</span></div>`,q:`${s1[0]} et ${s1[1]} chantent ensemble. Ça fait quoi ?`,say:`${s1[0]}, ${s1[1]}… ensemble, ça chante ${s1.toLowerCase()}. Trouve ${s1.toLowerCase()}.`,ch:opts(s1,b).map(y=>({v:y,html:`<span class="bigl">${y}</span>`})),a:s1,cols:3};
+  return{html:`<div class="sylmix"><span class="lt">${s1[0]}</span><span class="pl">+</span><span class="lt v">${s1[1]}</span><span class="pl">=</span><span class="lt q">?</span></div>`,q:`${s1[0]} et ${s1[1]} chantent ensemble. Ça fait quoi ?`,say:`Ces deux lettres chantent ensemble. Écoute : ${s1.toLowerCase()}… ${s1.toLowerCase()}. Trouve ${s1.toLowerCase()}.`,ch:opts(s1,b).map(y=>({v:y,html:`<span class="bigl">${y}</span>`})),a:s1,cols:3};
 }
 function genNombres(lv){
   const fr=pick(FRUITS);
@@ -2304,7 +2323,7 @@ const HOMO=[
 const HOMOHINT={a:'Indice : remplace par « avait ». Si ça marche, c’est « a » sans accent.','à':'Indice : remplace par « avait ». Si ça marche, c’est « a » sans accent.',et:'Indice : remplace par « et puis ». Si ça marche, c’est « et ».','est':'Indice : remplace par « et puis ». Si ça marche, c’est « et ».',on:'Indice : remplace par « il ». Si ça marche, c’est « on ».',ont:'Indice : remplace par « avaient ». Si ça marche, c’est « ont ».',son:'Indice : remplace par « mon ». Si ça marche, c’est « son ».',sont:'Indice : remplace par « étaient ». Si ça marche, c’est « sont ».',ou:'Indice : remplace par « ou bien ». Si ça marche, c’est « ou » sans accent.','où':'Indice : remplace par « ou bien ». Si ça marche, c’est « ou » sans accent.',ces:'Indice : « ces » montre (ces chats-là), « ses » appartient (les siens).',ses:'Indice : « ces » montre (ces chats-là), « ses » appartient (les siens).'};
 function genFr(lv){
   if(Math.random()<.5){const g=genQ('francais');return{q:esc(g.q),ch:g.ch.map(c=>({v:c})),a:g.a,exp:`La bonne réponse : <b>${esc(g.a)}</b>.`,err:'conjugaison',cols:1}}
-  const it=pick(HOMO.filter(h=>h[0]<=lv));return{q:esc(it[2].replace('___','…')),say:it[2].replace('___','blanc'),ch:shuffle([it[3],it[4]]).map(c=>({v:c})),a:it[3],exp:it[5],hint:HOMOHINT[it[3]]||HOMOHINT[it[4]],err:'homophones',cols:2};
+  const hl=HOMO.filter(h=>h[0]<=lv),it=pick(hl.length?hl:HOMO);return{q:esc(it[2].replace('___','…')),say:it[2].replace('___','blanc'),ch:shuffle([it[3],it[4]]).map(c=>({v:c})),a:it[3],exp:it[5],hint:HOMOHINT[it[3]]||HOMOHINT[it[4]],err:'homophones',cols:2};
 }
 /* Géographie de la Belgique */
 const PROV=[['Anvers','Anvers','Flandre'],['Limbourg','Hasselt','Flandre'],['Flandre orientale','Gand','Flandre'],['Flandre occidentale','Bruges','Flandre'],['Brabant flamand','Louvain','Flandre'],['Brabant wallon','Wavre','Wallonie'],['Hainaut','Mons','Wallonie'],['Liège','Liège','Wallonie'],['Namur','Namur','Wallonie'],['Luxembourg','Arlon','Wallonie']];
