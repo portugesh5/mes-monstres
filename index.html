@@ -536,6 +536,8 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 @keyframes wcp{50%{transform:translateX(-50%) scale(1.07)}}
 .wcshake{animation:wcs .5s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wcs{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
+.runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -730,9 +732,7 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
 }
 /* toilettes : pressé → cabine 2 s → soulagé. WC_IMG passe à true quand les images (planches 26) sont dans img/ */
 const WC_IMG=false;
-function wcCabin(k){const L=PR(k)?'p':'b';if(WC_IMG)return `<svg viewBox="0 0 240 240" class="mon pic wcshake"><image href="img/wc-${L}.webp" x="40" y="30" width="160" height="190"/></svg>`;
-  const c=PR(k)?'#ff9cc5':'#7fb8ef',d=PR(k)?'#e2709f':'#4f8fd0';
-  return `<svg viewBox="0 0 240 240" class="mon pic wcshake"><ellipse cx="120" cy="214" rx="64" ry="7" fill="rgba(60,30,80,.16)"/><path d="M58 92 L120 44 L182 92Z" fill="${d}" stroke="#5b3a22" stroke-width="4" stroke-linejoin="round"/><rect x="68" y="88" width="104" height="124" rx="10" fill="#e8c597" stroke="#5b3a22" stroke-width="4"/><rect x="84" y="102" width="72" height="104" rx="8" fill="${c}" stroke="#5b3a22" stroke-width="4"/><path d="M120 128 c-6 -10 -20 -4 -14 6 l14 12 l14 -12 c6 -10 -8 -16 -14 -6z" fill="#fff6e8"/><circle cx="146" cy="160" r="5" fill="#ffc93c" stroke="#5b3a22" stroke-width="2"/><path d="M64 176 q-14 4 -12 18" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`}
+function wcCabin(k){return `<svg viewBox="0 0 240 240" class="mon pic"></svg>`} /* il est sorti de la pièce : la chambre reste vide 2 s */
 function monster(k,o={}){if(o.expr==='wc')return wcCabin(k);
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
   const fc=mix(kc,'#ffffff',.6),ln=mix(kc,D,.38),dk=mix(kc,'#ffffff',.35);
@@ -1088,7 +1088,7 @@ function renderPet(){
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
   box.classList.toggle('sleep',s.sl);const se=$('#season');if(se&&se.dataset.t!==seasonOf()){se.innerHTML=seasonLayer();se.dataset.t=seasonOf()}
   const expr=petExpr||moodOf(k);
-  $('#petsvg').innerHTML=monster(k,{expr,dirt:egg?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance'}[expr]||''});
+  $('#petsvg').innerHTML=monster(k,{expr,dirt:egg?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance',relief:'runin'}[expr]||''});
   renderDeco(k);
   $('#poops').innerHTML=(p.poops.length&&!s.sl&&petExpr!=='wc'&&petExpr!=='relief'?`<button class="wcbtn" data-wc="1" aria-label="Aller aux toilettes">🚽 ${little(k)?'Vite, toilettes !':'Vite, aux toilettes !'}</button>`:'')
     +(!p.poops.length&&s.c<30?[0,1,2].map(i=>`<span class="fly" style="left:${50+(i-1)*6}%;bottom:${60+i*6}%;animation-delay:${i*.4}s"></span>`).join(''):'')
@@ -1096,7 +1096,7 @@ function renderPet(){
   let th='';
   if(egg||s.sl)th='';
   else if(s.h<30)th=`<svg viewBox="0 0 48 48">${FOODS[0].svg}</svg>J’ai faim !`;
-  else if(p.poops.length)th='Vite, aux toilettes !';
+  else if(p.poops.length)th=petExpr==='wc'?'…':'Vite, aux toilettes !';
   else if(s.e<25)th='Je suis fatigué…';
   else if(s.c<30)th='Je sens pas bon…';
   else if(s.j<30)th='On joue ?';
@@ -1231,10 +1231,10 @@ function endGesture(){
   busy=false;commit();
 }
 document.addEventListener('pointerup',endGesture);document.addEventListener('pointercancel',endGesture);
-function toiletSeq(k){if(petExpr==='wc')return;mat(k);const p=petOf(k);petExpr='wc';SFX.pop();renderPet();
+function toiletSeq(k){if(petExpr==='wc')return;mat(k);const p=petOf(k);const m=$('#petsvg svg');if(m)m.classList.add('runoff');const w=$('.wcbtn');if(w)w.remove();SFX.pop();setTimeout(()=>{petExpr='wc';renderPet()},450);
   setTimeout(()=>{p.poops=[];p.j=Math.min(100,p.j+3);petExpr='relief';SFX.ding();renderPet();const b=$('#petbox');if(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++)fx('spark',r.width*(.3+Math.random()*.4),r.height*(.25+Math.random()*.4),SPARK)}setTimeout(()=>mochiTalk('relief',1),200);
-    setTimeout(()=>{if(petExpr==='relief')petExpr=null;commit()},2400)},2000)}
-function renderPetLight(){const k=kidOf(petKid);if(!k||!$('#petbox'))return;const s=stats(k),expr=petExpr||moodOf(k);$('#petsvg').innerHTML=monster(k,{expr,dirt:level(xpOf(k))<2?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance'}[expr]||''});
+    setTimeout(()=>{if(petExpr==='relief')petExpr=null;commit()},2400)},2450)}
+function renderPetLight(){const k=kidOf(petKid);if(!k||!$('#petbox'))return;const s=stats(k),expr=petExpr||moodOf(k);$('#petsvg').innerHTML=monster(k,{expr,dirt:level(xpOf(k))<2?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance',relief:'runin'}[expr]||''});
   const st=$('#stats');if(st){const v=[s.h,s.c,s.j,s.e];st.querySelectorAll('.stat').forEach((e,i)=>{e.querySelector('i').style.width=Math.max(2,v[i])+'%';e.querySelector('b').textContent=Math.round(v[i])+'%'})}
   const bb=$('.bathbar span');if(bb)bb.textContent=`Bain en cours… ${Math.round(s.c)}% propre`}
 function feed(f,btn){
