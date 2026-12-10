@@ -445,11 +445,12 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 .mem{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin-top:10px}
 .mc{aspect-ratio:1;border-radius:18px;background:linear-gradient(#c9b6f0,#8b6cf0);border:3px solid #fff;font-size:40px;padding:0}
 .mc span{opacity:0;transition:opacity .2s}.mc.up{background:var(--glass)}.mc.up span{opacity:1}.mc.ok{background:#d9f7e8}
-.bubble{position:fixed;z-index:40;width:260px;padding:10px 14px 12px;border-radius:22px;background:#fff;border:3px solid #2b2350;box-shadow:0 6px 0 rgba(43,35,80,.15);display:none;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:Fredoka,Nunito,sans-serif;color:#2b2350}
-.bubble::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-10px;border:12px solid transparent;border-top:14px solid #2b2350;border-bottom:0}
+.bubble{position:fixed;z-index:40;max-width:190px;padding:7px 12px 8px;border-radius:18px 18px 18px 6px;background:rgba(255,250,238,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1.5px solid rgba(176,138,92,.45);box-shadow:0 4px 14px rgba(120,84,40,.18);display:none;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font-family:Fredoka,Nunito,sans-serif;color:#5b4632}
+.bubble::before{content:'';position:absolute;inset:3px;border-radius:15px 15px 15px 4px;border:1px dashed rgba(176,138,92,.25);pointer-events:none}
+.bubble::after{content:'';position:absolute;left:-7px;bottom:4px;width:12px;height:12px;border-radius:50%;background:rgba(255,250,238,.9);border:1.5px solid rgba(176,138,92,.45);box-shadow:-7px 7px 0 -3px rgba(255,250,238,.9)}
 .bubble.show{display:flex;animation:bpop .35s cubic-bezier(.3,1.6,.5,1)}
-.bubble .be{font-size:28px;line-height:1}.bubble .bpt{font-size:21px;font-weight:700;color:#2b9a6a}
-.bubble .bfr{font:700 14px Nunito,sans-serif;color:#7a6fa0;opacity:0;max-height:0;transition:opacity .4s,max-height .4s}
+.bubble .bpt{font-size:16px;font-weight:600;line-height:1.2;color:#3f7d5c}.bubble .be{font-size:16px;margin-right:4px}
+.bubble .bfr{font:600 12px Nunito,sans-serif;color:#9a8466;opacity:0;max-height:0;transition:opacity .4s,max-height .4s}
 .bubble.tr .bfr{opacity:1;max-height:40px}
 @keyframes bpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .flame{animation:flm .5s ease-in-out infinite alternate}.flick .flame{animation:flm .09s linear infinite alternate}@keyframes flm{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.08) rotate(3deg)}}
@@ -2572,8 +2573,8 @@ function mochiTalk(key,force){
   if(tab!=='monstre'||game||!$('#dlg').hidden&&!force)return;const k=kidOf(petKid),box=$('#petbox');if(!k||!box||level(xpOf(k))<2)return;
   if(!force&&Date.now()-talkLast<5000)return;talkLast=Date.now();
   const [pt,fr,em]=TALK[key](k),lit=little(k);let b=$('#bubble');if(!b){b=document.createElement('button');b.id='bubble';b.className='bubble';document.body.appendChild(b)}
-  const r=box.getBoundingClientRect();b.style.left=Math.max(8,r.left+r.width*.5-130)+'px';b.style.top=Math.max(8,r.top+8)+'px';
-  b.innerHTML=`<span class="be">${em}</span><span class="bpt">${esc(pt)}</span><span class="bfr">🇫🇷 ${esc(fr)}</span>`;b.classList.remove('show','tr');void b.offsetWidth;b.classList.add('show');
+  const r=box.getBoundingClientRect();b.style.left=Math.max(8,r.left+r.width*.56)+'px';b.style.top=Math.max(8,r.top+12)+'px';b.style.maxWidth=Math.min(190,r.width*.42)+'px';
+  b.innerHTML=`<span class="bpt"><span class="be">${em}</span>${esc(pt)}</span><span class="bfr">${esc(fr)}</span>`;b.classList.remove('show','tr');void b.offsetWidth;b.classList.add('show');
   b.onclick=()=>{b.classList.add('tr');sayPtFr(pt,fr,true)};
   clearTimeout(talkT);clearTimeout(talkHide);sayPtFr(pt,fr,lit);talkT=setTimeout(()=>b.classList.add('tr'),lit?300:2200);talkHide=setTimeout(()=>b.classList.remove('show'),lit?7000:8000);
 }
