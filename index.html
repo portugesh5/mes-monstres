@@ -483,6 +483,42 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
 #season .ghost{animation:float 3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pt{display:none}}
 @keyframes press{50%{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}}
+
+/* ===== Thème C « Conte et aquarelle » (choisi par João le 2026-12-10) : papier crème, rubans, washi, cadres ronds ===== */
+body.thc{--ink:light-dark(#4a3b33,#f4eefc);--mute:light-dark(#8a7462,#c9bfe6);--glass:light-dark(rgba(255,250,240,.9),rgba(34,28,70,.84));--gline:light-dark(#ecd8bc,rgba(255,255,255,.16));--pink:#e8766f;background:light-dark(#f8efe0,#16122e)}
+body.thc #scene{display:none}
+#bgpic{position:fixed;inset:0;z-index:-1;background:center top/cover no-repeat}
+#bgpic::after{content:"";position:absolute;inset:0;background:linear-gradient(light-dark(rgba(250,243,230,.18),rgba(14,11,34,.25)),light-dark(rgba(250,243,230,.78),rgba(14,11,34,.72)) 50%,light-dark(rgba(250,243,230,.92),rgba(14,11,34,.86)))}
+body.thc .glass{border-radius:26px 30px 24px 32px/30px 24px 32px 26px;box-shadow:0 3px 0 light-dark(#e8d2b2,rgba(0,0,0,.35)),0 14px 28px light-dark(rgba(130,95,60,.14),rgba(0,0,0,.3));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+body.thc .glass.sec{position:relative}
+body.thc .glass.sec::before{content:"";position:absolute;top:-8px;left:26px;width:62px;height:17px;border-radius:2px;transform:rotate(-5deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 9px),rgba(244,163,176,.7);pointer-events:none}
+body.thc .glass.sec:nth-of-type(3n+2)::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 9px),rgba(143,212,196,.7);left:auto;right:30px;transform:rotate(4deg)}
+body.thc .glass.sec:nth-of-type(3n)::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 9px),rgba(159,197,236,.7)}
+body.thc h2{color:light-dark(#6b4a2b,#ffe3c4)}
+body.thc .hello{display:table;margin-left:auto;margin-right:auto;position:relative;padding:8px 28px 10px;color:#6b4a2b;background:linear-gradient(#f8ead2,#ecd5b0);border-radius:6px;box-shadow:0 3px 0 #d6b689,0 8px 16px rgba(110,80,40,.18);text-shadow:0 1px 0 #fff8ec}
+body.thc .hello::before,body.thc .hello::after{content:"";position:absolute;top:10px;width:26px;height:100%;background:#e2c497;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+body.thc .hello::before{left:-18px}body.thc .hello::after{right:-18px;transform:scaleX(-1)}
+.sban{margin:4px 0 22px;height:clamp(120px,34vw,180px);border-radius:26px;background:center/cover no-repeat;display:flex;align-items:center;justify-content:flex-start;padding-left:6%;box-shadow:0 3px 0 #e8d2b2,0 12px 24px rgba(120,90,60,.18);border:3px solid #fff8ec}
+.sban .hello{margin:0!important;font-size:clamp(22px,6vw,32px)!important}
+body.thc .total{background:light-dark(#fff,#2b2458);border:3px solid #a9d0ee;position:relative;border-radius:999px}
+body.thc .total::before,body.thc .total::after{content:"";position:absolute;border-radius:50%;background:inherit;border:3px solid #a9d0ee;border-bottom-color:transparent;border-right-color:transparent;z-index:-1}
+body.thc .total::before{width:46px;height:46px;top:-18px;left:22%;transform:rotate(45deg)}
+body.thc .total::after{width:36px;height:36px;top:-13px;left:52%;transform:rotate(45deg)}
+body.thc .kcard .head{border:6px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec,0 8px 18px rgba(120,80,40,.22);background:radial-gradient(circle at 35% 30%,#fffaf0,color-mix(in srgb,var(--c) 35%,#fff3e0))}
+body.thc .btn.pink{background:linear-gradient(90deg,#ef8a84,#f4ad7e);box-shadow:0 3px 0 #d0705e;color:#fff}
+body.thc .btn{box-shadow:0 2px 0 rgba(0,0,0,.12)}
+nav .tic{width:30px;height:30px;object-fit:contain;transition:transform .2s}
+nav button.on .tic{transform:translateY(-3px) scale(1.12);filter:drop-shadow(0 3px 3px rgba(200,110,80,.35))}
+body.thc nav{background:light-dark(rgba(255,250,240,.95),rgba(34,28,70,.92));border:2px solid light-dark(#ecd8bc,rgba(255,255,255,.16))}
+body.thc nav button.on{background:light-dark(#fde3dc,rgba(232,118,111,.22));color:#d4614f}
+body.thc .room{border:4px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec inset}
+#season .roomimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 82%}
+#season .sprop{position:absolute;right:3%;bottom:5%;width:20%;height:auto}
+.dcimg{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(80,50,30,.18))}
+.foeimg{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;pointer-events:none;-webkit-user-drag:none}
+.grw{position:relative;width:100%;height:100%}.grw .foeimg{position:absolute;inset:0;transition:opacity .6s}
+.acc img.tile{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 6px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.qmapimg{height:130px;border-radius:22px;background:center 45%/cover no-repeat;margin:8px 0 10px;border:3px solid #fff8ec;box-shadow:0 3px 0 #e8d2b2}
 </style>
 </head>
 <body>
@@ -506,13 +542,14 @@ canvas.mini{width:48px;height:56px;image-rendering:pixelated}
   <g fill="#8f7fe0" opacity=".55"><path d="M30 600 q-6-40 10-70 q-2 30 6 40 q4-24 18-34 q-8 30-4 60z"/><path d="M360 590 q-6-40 10-70 q-2 30 6 40 q4-24 18-34 q-8 30-4 60z"/></g>
 </svg>
 <div class="wrap" id="page"></div>
+<div id="bgpic" aria-hidden="true"></div>
 <nav class="glass" id="nav">
-  <button data-tab="points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Points</button>
-  <button data-tab="monstre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c-1-5 2-11 8-11s9 6 8 11c0 1-2 1.5-8 1.5S4 20 4 19z"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/><path d="M11 16.5q1 .8 2 0"/></svg>Mochi</button>
-  <button data-tab="ecole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.5 2.5 3 5 3s5-1.5 5-3V8"/><path d="M21 6v6"/></svg>École</button>
-  <button data-tab="calme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 7.5 3 7.5 7.5S16 20 12 20 4.5 15 4.5 10.5 7.5 3 12 3z"/><path d="M9 3.5 8 1.5M15 3.5l1-2"/><path d="M9 10.5h.01M15 10.5h.01"/><path d="M9.5 14.5q2.5 2 5 0"/></svg>Calme</button>
-  <button data-tab="cadeaux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6-.5 6-1.5S14 4 12 8z"/></svg>Cadeaux</button>
-  <button data-tab="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Parents</button>
+  <button data-tab="points"><img class="tic" src="img/ic-star.webp" alt="">Points</button>
+  <button data-tab="monstre"><img class="tic" src="img/ic-mochi.webp" alt="">Mochi</button>
+  <button data-tab="ecole"><img class="tic" src="img/ic-ecole.webp" alt="">École</button>
+  <button data-tab="calme"><img class="tic" src="img/ic-calme.webp" alt="">Calme</button>
+  <button data-tab="cadeaux"><img class="tic" src="img/ic-cadeau.webp" alt="">Cadeaux</button>
+  <button data-tab="parents"><img class="tic" src="img/ic-coeur.webp" alt="">Parents</button>
 </nav>
 <div class="dlg" id="dlg" hidden><div class="sheet" id="sheet"></div></div>
 <div class="dlg" id="login" hidden><div class="sheet" style="text-align:center"><h3>Synchronisation</h3><p class="note" id="lmsg">Connecte-toi avec ton compte Google pour partager les points avec l’autre parent.</p><div class="acts" style="justify-content:center;flex-direction:column"><button class="btn pink" id="lgo" style="width:100%">Se connecter avec Google</button><button class="link" id="lskip">Continuer sans synchro</button></div></div></div>
@@ -630,7 +667,7 @@ function evo(st,pr,kc,ln,fc,hat,hair,expr,on=[]){
 }
 /* Illustrations Gemini (img/) : évolutions et fonds d'île */
 const EVO_IMG=(k,i)=>`img/evo-${PR(k)?'p':'b'}${i}.webp`;
-const ISL_IMG={num:'isl-nombres',nb:'isl-nombres',data:'isl-logique'};
+const ISL_IMG={num:'isl-nombres',nb:'isl-nombres',data:'isl-logique',tab:'isl-tab',frac:'isl-frac',mes:'isl-mes',heure:'isl-heure',fr:'isl-fr',nl:'isl-nl',geo:'isl-geo',son:'isl-son',let:'isl-let',log:'isl-log',pt:'isl-pt'};
 const islBg=id=>ISL_IMG[id]?`background:url(img/${ISL_IMG[id]}.webp) center 35%/cover`:'';
 /* Repères de chaque image (coordonnées sur 256) : centre des yeux x, y, largeur de tête */
 const PIC={b:[[130,140,130],[143,120,185],[141,85,130],[132,92,120],[143,85,105],[135,85,90],[124,75,85]],
@@ -640,7 +677,11 @@ const PICB={b:[[0,0],[170,185],[150,140],[165,100],[160,90],[155,80],[150,75]],p
 const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
 const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
+const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
+const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
+function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
+  const OF=st?outfitOf(on):null;if(OF)on=[];
   const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
@@ -658,7 +699,8 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   let fx='';
   if(expr==='sing')fx=em('🎵',ex+D*.3,ey-D*.12,22);
   else if(expr==='tired')fx=em('💦',ex+D*.28,ey-D*.1,20);
-  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
+  if(OF&&!fx){const z={sleep:'💤',love:'💖',sad:'💧',hungry:'🍙',eat:'😋'}[expr]||(expr==='no'?'💧':'');if(z)fx=em(z,ex+D*.3,ey-D*.14,22)}
+  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="bod">${layer('b')}<image href="img/evo-${L}${st}${OF?'-'+OF:XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g></svg>`;
 }
 function monster(k,o={}){
   const lv=o.lv??level(xpOf(k)),st=stageOf(lv),pr=PR(k),kc=col(k.color);
@@ -738,6 +780,9 @@ const DECO=[
   {id:'peluche',name:'Peluche lapin',lv:8,style:'princesse',l:'f',pos:'right:12%;bottom:3%;width:11%',act:'plush',svg:`<svg viewBox="0 0 40 60"><ellipse cx="13" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="27" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="13" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><ellipse cx="27" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><circle cx="20" cy="32" r="12" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="20" cy="50" rx="13" ry="10" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><circle cx="16" cy="31" r="1.6" fill="${D}"/><circle cx="24" cy="31" r="1.6" fill="${D}"/><path d="M18 36 Q20 38 22 36" stroke="${D}" stroke-width="1.5" fill="none"/><circle cx="20" cy="50" r="3" fill="#ff86b6"/></svg>`}
 ];
 for(const d of DECO)d.cost=6+Math.max(0,d.lv-2)*3;
+const DC_IMG={coussin:'coussin',lanterne:'lanterne',temari:'temari',musique:'boite',maneki:'chat',cerisier:'sakura',filantes:'guirlande',afficheg:'bd',mangas:'biblio',coffre:'tresor',drapeau:'pirate',carte:'carte',bateau:'bateau',mannequin:'mannequin',affichep:'groupe',batons:'batons',affichestar:'poster',micro:'micro',spots:'spots',disco:'disco',coiffeuse:'miroir',peluche:'lapin'};
+const DC_POS={coussin:'left:36%;bottom:0;width:28%',filantes:'left:22%;top:0;width:56%',spots:'left:32%;top:0;width:36%',cerisier:'left:2%;bottom:14%;width:20%',mangas:'left:3%;top:34%;width:20%',lanterne:'right:22%;top:0;width:13%',disco:'left:40%;top:0;width:13%'};
+for(const d of DECO)if(DC_IMG[d.id]){d.svg0=d.svg;d.svg=`<img class="dcimg" src="img/dc-${DC_IMG[d.id]}.webp" alt="" draggable="false">`;if(DC_POS[d.id])d.pos=DC_POS[d.id]}
 
 const decoList=k=>DECO.filter(d=>!d.style||d.style===(PR(k)?'princesse':'guerrier'));
 
@@ -891,6 +936,10 @@ function gate(cb){
 }
 
 /* ---------- rendu ---------- */
+const BG={points:'colline',monstre:'cabane',ecole:'ecole',calme:'jardin',cadeaux:'grotte',parents:'etude'};
+const SEA_IMG={noel:'noel',hiver:'hiver',sakura:'sakura',paques:'paques',printemps:'tulipes',ete:'ete',automne:'automne',halloween:'halloween'};
+function bgNight(){const h=new Date().getHours();return h>=20||h<7||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc')}
 function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
 const headView='30 72 180 180';
 function render(){
@@ -901,6 +950,7 @@ function render(){
   if(!kidOf(petKid))petKid=S.kids[0]?.id||null;
   for(const id of [...sel])if(!kidOf(id))sel.delete(id);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  setBg();
   $('#page').innerHTML=PAGES[tab]();
   if(tab==='monstre')renderPet();
   if(tab==='ecole'&&sessOn())tickSess();
@@ -911,7 +961,7 @@ const PAGES={
   points(){
     const total=S.kids.reduce((a,k)=>a+num(k.pts),0);
     if(!S.kids.length)return `<h1 class="hello">Bonjour ${esc(S.parent)} !</h1><div class="glass sec" style="text-align:center"><h2>Aucun enfant</h2><p class="note">Ajoute un enfant dans le Coin parent pour faire éclore son mochi.</p><div class="acts" style="justify-content:center"><button class="btn pink" data-tab="parents">Coin parent</button></div></div>`;
-    return `<h1 class="hello">Bonjour ${esc(S.parent)} !</h1>
+    return `<div class="sban" style="background-image:url(img/sa-${SEA_IMG[seasonOf()]}.webp)"><h1 class="hello">Bonjour ${esc(S.parent)} !</h1></div>
       <div class="total glass">${STARICON}<div><b>${total}</b><span>points en famille</span></div></div>
       <p class="hint">Sélectionne un ou plusieurs enfants pour leur ajouter des bons points.</p>
       <div class="kcards">${S.kids.map(k=>`<button class="kcard glass${sel.has(k.id)?' sel':''}" data-sel="${esc(k.id)}" style="--c:${col(k.color)}" aria-pressed="${sel.has(k.id)}"><span class="head">${monster(k,{view:headView,expr:moodOf(k)})}</span><span class="tick"></span><b>${esc(k.name)}</b><span class="kp">${STARICON}${num(k.pts)} pts</span><small>Niveau ${level(xpOf(k))}</small></button>`).join('')}</div>
@@ -1195,17 +1245,18 @@ function playSheet(){
     :[['course','Course du ninja','Saute au-dessus des obstacles !',0],['slash','Mochi Slash','Tranche les fruits, évite les bombes.',0],['blaster','Mochi Blaster','Pilote, tire, bats le Roi Oni !',0],['boutique','La boutique','Vendeur ou client : gère l’argent.',0],['portugues','Fala português!','Mots et phrases du Portugal.',0]];
 
   const pic={portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
+  for(const id of ['course','slash','blaster','boutique','portugues','bulles','pluie','memory','nourris'])pic[id]=`<img class="tile" src="img/tl-${id}.webp" alt="">`;
   const tired=s.sl||sessOn();
   openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
 }
 function combat(k){
-  const w=num(k.wins),foes=[['Petit Oni','#9a7ee0'],['Oni des bois','#2bb39a'],['Oni rouge','#e5484d'],['Oni de glace','#4a9fe0'],['Oni de nuit','#5b4a8a'],['Roi des Onis','#f2994a']];
+  const w=num(k.wins),foes=[['Petit Oni','#9a7ee0','data'],['Oni des bois','#2bb39a','frac'],['Oni rouge','#e5484d','fr'],['Oni de glace','#4a9fe0','nl'],['Oni de nuit','#5b4a8a','heure'],['Roi des Onis','#f2994a','boss']];
   const fo=foes[Math.min(foes.length-1,Math.floor(w/3))];
   let php=3,ehp=3+Math.min(5,Math.floor(w/2)),pos=0,dir=1,zc=.5,last=performance.now(),lock=false,raf=0;
   const emax=ehp,zw=Math.max(.14,.32-w*.012),sp=.7+Math.min(1.1,w*.06);
   openSheet(`<div class="game"><h3>Combat !</h3><p class="note">${esc(fo[0])} · tape quand le trait est dans la zone verte</p>
-    <div class="arena"><div class="me" id="gme">${monster(k,{expr:'fight',lv:Math.max(level(xpOf(k)),2)})}</div><div class="foe" id="gfoe">${oni(fo[1])}</div><div id="gfx"></div></div>
+    <div class="arena"><div class="me" id="gme">${monster(k,{expr:'fight',lv:Math.max(level(xpOf(k)),2)})}</div><div class="foe" id="gfoe">${oniPic(fo[2])}</div><div id="gfx"></div></div>
     <div class="hp"><span id="php"></span><span id="ehp"></span></div>
     <div class="tbar"><i class="zone" id="zone"></i><i class="cur" id="cur"></i></div>
     <button class="btn pink big" id="atk">Attaque !</button><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Abandonner</button></div></div>`);
@@ -2555,19 +2606,22 @@ function qst(k){const x=kidOf(k.id)||k;x.quest=x.quest&&typeof x.quest==='object
 function islTier(k,isl){const pr=little(k),q=qst(k),s=sch2(kidOf(k.id)||k),base=isl[3]==='pt'?glv(k,'pt',1):(s.lv[isl[3]]||(pr?2:4));const mx=pr?4:6,mn=pr?(['nombres','logique'].includes(isl[3])?2:1):3;return Math.max(mn,Math.min(mx,base+num(q.rd[isl[0]])-(num(q.ls[isl[0]])>=2?1:0)))}
 function questMap(k){
   const kk=kidOf(k.id)||k,pr=little(kk),q=qst(kk),I=pr?ISL_P:ISL_G,rk=[...RANKS].reverse().find(r=>q.force>=r[0])[1];game=null;
-  openSheet(`<div class="game qmap"><h3>${pr?'Le voyage du mochi':'La quête du mochi'}</h3>
+  openSheet(`<div class="game qmap"><h3>${pr?'Le voyage du mochi':'La quête du mochi'}</h3><div class="qmapimg" style="background-image:url(img/map.webp)"></div>
     <div class="qhero glass"><div style="width:90px;height:90px">${monster(kk,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(kk)),2)})}</div><div><b style="font-size:20px">${esc(kk.mname||'Mochi')}</b><div class="note" style="margin:2px 0">${pr?`💖 ${q.force} amis gagnés`:`⚔️ Force ${q.force} · ${rk}`}</div><small class="note">${pr?'Réponds bien pour rendre les monstres grognons heureux !':'Chaque bonne réponse est une attaque. Bats le boss de chaque île !'}</small></div></div>
     <div class="isls">${I.map((is,j)=>{const s=num(q.st[is[0]]),r=num(q.rd[is[0]]),here=q.last===is[0];return `<button class="isl glass${ISL_IMG[is[0]]?' pic':''}" data-isl="${is[0]}" style="--k:${is[4]};${ISL_IMG[is[0]]?`--bg:url(img/${ISL_IMG[is[0]]}.webp)`:''}"><span class="iic">${is[2]}</span><span class="itx"><b>${is[1]}</b><span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<s?'on':''}">${i===4?'👑':''}</i>`).join('')}</span><small>${r?`Tour ${r+1} · `:''}Niveau ${islTier(kk,is)}</small></span>${here?`<span class="ime">${monster(kk,{lv:Math.max(level(xpOf(kk)),2)})}</span>`:''}</button>`}).join('')}</div>
     <div class="acts" style="justify-content:center"><button class="link" data-close="1">Fermer</button></div></div>`);
   say(pr?'Choisis une île pour ton mochi !':'Choisis une île. Ton mochi est prêt pour le combat !');
   $('.isls').onclick=e=>{const b=e.target.closest('[data-isl]');if(b)battle(kk,I.find(x=>x[0]===b.dataset.isl))};
 }
+const oniPic=id=>`<img class="foeimg" src="img/oni-${id}.webp" alt="" draggable="false">`;
+const grumpyPic=(i,mood)=>`<div class="grw"><img class="foeimg" src="img/gr-${i}.webp" alt="" style="opacity:${mood>=1?0:1}"><img class="foeimg h" src="img/gr-${i}h.webp" alt="" style="opacity:${mood>=1?1:(mood*.45).toFixed(2)}"></div>`;
 function grumpy(c,mood){const happy=mood>=1;return `<svg viewBox="0 0 240 240" class="mon"><ellipse cx="120" cy="214" rx="60" ry="8" fill="rgba(60,30,80,.15)"/><g class="bod"><path d="M50 200 Q24 196 30 168 Q16 140 44 124 Q44 88 84 86 Q100 58 132 70 Q170 62 180 98 Q214 104 208 140 Q228 166 202 190 Q196 206 170 204 Z" fill="${c}" stroke="${mix(c,D,.4)}" stroke-width="3"/>${happy?`<path d="M88 140 Q98 130 108 140 M132 140 Q142 130 152 140" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M100 164 Q120 184 140 164" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="80" cy="160" rx="12" ry="7" fill="#ff8fab" opacity=".7"/><ellipse cx="160" cy="160" rx="12" ry="7" fill="#ff8fab" opacity=".7"/>${HEART(120,92,1.2,'#ff5fa2')}`:`<path d="M84 124 L108 132 M156 124 L132 132" stroke="${D}" stroke-width="5" stroke-linecap="round"/><circle cx="98" cy="144" r="7" fill="${D}"/><circle cx="142" cy="144" r="7" fill="${D}"/><path d="M104 176 Q120 ${166+mood*14} 136 176" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round"/>`}</g></svg>`}
 function battle(k,isl){
   const kk=kidOf(k.id)||k,pr=little(kk),q=qst(kk),stage=num(q.st[isl[0]]),boss=stage>=4,tier=islTier(kk,isl),HPm=boss?(pr?5:6):(pr?3:4);
   let hp=HPm,hearts=3,combo=0,first=true,over=false,cur=null,lost=0;q.last=isl[0];
   const oc=pick(['#9a7ee0','#2bb39a','#e5484d','#4a9fe0','#f2994a']),gc=pick(['#b9a2ff','#9fd8ff','#ffd27a','#c7c7d9']);
-  const foe=()=>pr?grumpy(gc,hp<=0?1:1-hp/HPm):oni(boss?'#5b4a8a':oc);
+  const gi=({son:1,let:2,log:3}[isl[0]]??ri(0,3)),oid=['num','tab','frac','mes','heure','fr','nl','geo','data'].includes(isl[0])?isl[0]:'num';
+  const foe=()=>pr?grumpyPic(gi,hp<=0?1:1-hp/HPm):oniPic(oid);
   game={stop(){over=true;try{speechSynthesis.cancel()}catch(e){}}};
   const gen=()=>{try{if(isl[0]==='pt')return ptQ(kk,tier);return QGEN[isl[0]](tier,stage)}catch(e){console.warn(e);return genCalc(4)}};
   const frame=()=>`<div class="game"><h3>${isl[2]} ${isl[1]} · ${boss?'👑 BOSS':'combat '+(stage+1)+'/4'}</h3>
@@ -2596,7 +2650,7 @@ function battle(k,isl){
   const win=()=>{over=true;const x=qst(kk);x.ls[isl[0]]=0;const gain=boss?3:1;x.force=num(x.force)+gain;let msg='';
     if(boss){x.st[isl[0]]=0;x.rd[isl[0]]=num(x.rd[isl[0]])+1;msg=pr?'Toute l’île est devenue ton amie ! Le prochain tour sera un peu plus difficile.':'Boss vaincu ! L’île est conquise. Au prochain tour, les questions seront plus difficiles.'}else{x.st[isl[0]]=stage+1;msg=stage+1>=4?(pr?'Le grand monstre grognon t’attend !':'Le BOSS de l’île t’attend !'):''}
     const got=schoolReward(kk,boss?3:1,`Quête : ${isl[1]}${boss?' (boss)':''}`);SFX.win();
-    $('#sheet').innerHTML=`<div class="game"><h3>${pr?'Il est devenu ton ami !':'Victoire !'}</h3><div class="res" style="display:flex;justify-content:center;gap:4px"><div style="width:130px">${monster(kk,{expr:'love',cls:'jump',lv:Math.max(level(xpOf(kk)),2)})}</div>${pr?`<div style="width:110px">${grumpy(gc,1)}</div>`:''}</div><p class="f" style="font-size:22px;margin:4px 0">${pr?`+${gain} 💖 ami${gain>1?'s':''}`:`+${gain} ⚔️ force`}${got?` · +${got} bon point${got>1?'s':''}`:''}</p><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" id="bmap">La carte</button><button class="btn pink" id="bnx">${boss?'Rejouer l’île':'Combat suivant'}</button></div></div>`;
+    $('#sheet').innerHTML=`<div class="game"><h3>${pr?'Il est devenu ton ami !':'Victoire !'}</h3><div class="res" style="display:flex;justify-content:center;gap:4px"><div style="width:130px">${monster(kk,{expr:'love',cls:'jump',lv:Math.max(level(xpOf(kk)),2)})}</div>${pr?`<div style="width:110px">${grumpyPic(gi,1)}</div>`:''}</div><p class="f" style="font-size:22px;margin:4px 0">${pr?`+${gain} 💖 ami${gain>1?'s':''}`:`+${gain} ⚔️ force`}${got?` · +${got} bon point${got>1?'s':''}`:''}</p><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" id="bmap">La carte</button><button class="btn pink" id="bnx">${boss?'Rejouer l’île':'Combat suivant'}</button></div></div>`;
     $('#bmap').onclick=()=>questMap(kk);$('#bnx').onclick=()=>battle(kk,isl);pendingRender=true};
   $('#sheet').innerHTML=frame();say(pr?'Un monstre grognon ! Réponds bien pour le rendre heureux.':boss?'Le boss de l’île ! Prépare-toi !':'Un monstre attaque ! Réponds juste pour frapper.');setTimeout(ask,700);
 }
@@ -2647,8 +2701,9 @@ function seasonSvg(t){
   return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
 }
 function seasonLayer(){
-  const t=seasonOf(),P={noel:['snow',18],hiver:['snow',16],sakura:['petal2',12],automne:['leaf',12],halloween:['bat',4]}[t];
-  return seasonSvg(t)+(P?Array.from({length:P[1]},(_,i)=>`<span class="pt ${P[0]}" style="left:${(i*53)%100}%;animation-delay:${(i*0.7)%8}s;animation-duration:${6+(i%5)}s"></span>`).join(''):'');
+  const t=seasonOf(),prop={noel:'sapin',halloween:'citrouille'}[t],
+    room=`<img class="roomimg" src="img/bg-chambre.webp" alt="">${prop?`<img class="sprop" src="img/dc-${prop}.webp" alt="">`:''}`,P={noel:['snow',18],hiver:['snow',16],sakura:['petal2',12],automne:['leaf',12],halloween:['bat',4]}[t];
+  return room+(P?Array.from({length:P[1]},(_,i)=>`<span class="pt ${P[0]}" style="left:${(i*53)%100}%;animation-delay:${(i*0.7)%8}s;animation-duration:${6+(i%5)}s"></span>`).join(''):'');
 }
 
 /* ---------- clics ---------- */
