@@ -636,6 +636,9 @@ const ACC={
   guerrier:[['bandeau','Bandeau de ninja',2,'tete'],['bokken','Épée en bois',2,'main'],['paille','Chapeau de paille',3,'tete'],['echarpe','Écharpe de héros',3,'cou'],['pilote','Lunettes de pilote',4,'front'],['petard','Coiffure en pétard',4,'tete'],['cape','Cape de héros',5,'dos'],['armure','Armure de samouraï',6,'corps'],['katana','Katana',7,'main'],['renard','Masque de renard',8,'front'],['kabuto','Casque de samouraï',9,'tete'],['feu','Aura de feu',10,'aura'],['dragon','Ailes de dragon',12,'ailes']],
   princesse:[['queue','Queue de cheval',2,'cheveux'],['noeud','Grand nœud',2,'noeud'],['micro','Micro de pop star',3,'oreilles'],['baton','Bâton lumineux',3,'main'],['veste','Veste à paillettes',4,'corps'],['tutu','Tutu',4,'bas'],['masque','Masque d’héroïne',5,'yeux'],['couettes','Couettes',6,'cheveux'],['diademe','Diadème',7,'tete'],['lcoeur','Lunettes cœur',8,'yeux'],['capep','Cape étoilée',9,'dos'],['etoiles','Pluie d’étoiles',10,'aura'],['fee','Ailes de fée',12,'ailes']]
 };
+/* tenues complètes illustrées (planches Gemini) : un seul habit, emplacement « tenue » */
+const SUITS={guerrier:[['foot','Footballeur',2],['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['astro','Astronaute',8]],princesse:[['eclair','Pyjama éclair',3],['chien','Pyjama toutou',4],['alien','Pyjama alien',5],['pois','Super-héroïne à pois',6],['idole','Idole de la scène',7],['astro','Astronaute',8]]};
+for(const s in SUITS)for(const [o,name,lv] of SUITS[s]){const id='t-'+o;ACC[s].push([id,name,lv,'tenue']);A[id]={}}
 for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost:8+Math.max(0,lv-2)*4}));
 const accList=k=>ACC[PR(k)?'princesse':'guerrier'];
 const HATS=new Set(['paille','petard','kabuto','diademe','micro']);
@@ -691,8 +694,8 @@ const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
 const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
 const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
-const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
-function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
+const OUTFIT_N={foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
+function outfitOf(on){const su=on.find(i=>typeof i==='string'&&i.startsWith('t-'));if(su)return su.slice(2);let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
   const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
@@ -1139,14 +1142,15 @@ function shopCard(k,it,kind){
   const on=kind==='acc'?(k.equip||{})[it.slot]===it.id:!(k.decoOff||{})[it.id];
   const prev=kind==='acc'?monster(k,{lv:Math.max(lv,it.lv,9),equip:{[it.slot]:it.id},expr:'happy'}):`<span class="dp">${it.svg}</span>`;
   const st=lock?`Niveau ${it.lv}`:!has?(buyArm===it.id?`Sûr ? ${it.cost} pts`:`${it.cost} points`):kind==='acc'?(on?'Porté':'Mettre'):(on?'Dans la chambre':'Rangé');
-  const tn=kind==='acc'&&outfitOf([it.id]);
+  const tn=kind==='acc'&&it.slot!=='tenue'&&outfitOf([it.id]);
   return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-${kind}="${it.id}" ${lock?'disabled':''}>${prev}${esc(it.name)}${tn?`<small class="tn">Tenue ${OUTFIT_N[tn]}</small>`:''}<small>${st}</small></button>`;
 }
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
   openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
-    <h4>Habits</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).map(a=>shopCard(k,a,'acc')).join('')}</div>
-    <p class="note">Un seul habit par endroit (tête, main, dos…).</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
+    <h4>Tenues complètes</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot==='tenue').map(a=>shopCard(k,a,'acc')).join('')}</div>
+    <h4>Habits</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot!=='tenue').map(a=>shopCard(k,a,'acc')).join('')}</div>
+    <p class="note">Une tenue complète passe devant les habits. Un seul habit par endroit (tête, main, dos…).</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
 }
 function decoSheet(){
   const k=kidOf(petKid);if(!k)return;
