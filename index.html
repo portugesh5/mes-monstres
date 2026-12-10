@@ -694,7 +694,7 @@ const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','k
 const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
 function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
-  const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;if(OF)on=[];
+  const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;on=[]; /* les anciens habits dessinés ne s’affichent plus : seules les tenues illustrées comptent */
   const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared',cry:'cry'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
