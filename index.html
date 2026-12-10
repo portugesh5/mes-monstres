@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mes Monstres</title>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbe0dc">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f2a">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f8efe0">
 <meta name="description" content="Bons points et petits monstres à faire grandir pour les enfants.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -520,6 +520,7 @@ body.thc .room{border:4px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec inset}
 .acc img.tile{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 6px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .qmapimg{height:130px;border-radius:22px;background:center 45%/cover no-repeat;margin:8px 0 10px;border:3px solid #fff8ec;box-shadow:0 3px 0 #e8d2b2}
 .mc:not(.up){background:url(img/sp-carte.webp) center/82% no-repeat,light-dark(#fff3f3,#3b2e66)!important}
+.acc small.tn{color:#c9734f;font-weight:800}
 </style>
 </head>
 <body>
@@ -682,8 +683,8 @@ const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','k
 const OUTFIT_N={ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
 function outfitOf(on){let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
-  const OF=st?outfitOf(on):null;if(OF)on=[];
-  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat'}[expr]||'';
+  const OF=st&&!o.noOutfit&&['happy','fight','sing'].includes(expr)?outfitOf(on):null;if(OF)on=[];
+  const XP={sleep:'sleep',sad:'sad',hungry:'sad',no:'sad',tired:'sad',love:'love',purr:'love',fight:'fight',eat:'eat',angry:'angry',scared:'scared'}[expr]||'';
   const L=pr?'p':'b',[cx,cy,hw]=PIC[L][st],D=PIC_D[st],x0=120-D/2,y0=218-D,f=D/256;
   const ex=x0+cx*f,ey=y0+cy*f,sc=hw*f/152,T=`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(3)}) translate(-120 -156)`;
   const h=hueOf(col(k.color)),base=pr?333:205;let rot=h==null?0:Math.round(((h-base+540)%360)-180);if(Math.abs(rot)<18)rot=0;
@@ -939,9 +940,9 @@ function gate(cb){
 /* ---------- rendu ---------- */
 const BG={points:'colline',monstre:'cabane',ecole:'ecole',calme:'jardin',cadeaux:'grotte',parents:'etude'};
 const SEA_IMG={noel:'noel',hiver:'hiver',sakura:'sakura',paques:'paques',printemps:'tulipes',ete:'ete',automne:'automne',halloween:'halloween'};
-function bgNight(){const h=new Date().getHours();return h>=20||h<7||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc')}
-function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
+function bgNight(){const h=new Date().getHours();return h>=21||h<6}
+function setBg(){const b=$('#bgpic');if(!b)return;const n=BG[tab]||'colline',night=bgNight()&&n!=='cabane';const u=`img/bg-${n}${night?'-n':''}.webp`;if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=`url(${u})`}document.body.classList.add('thc');if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme='light'}
+function moodOf(k){const s=stats(k);if(s.sl)return 'sleep';if(new Date().getHours()>=15&&typeof crisisPending==='function'&&crisisPending(k))return CRI_IMG?'angry':'sad';const last=S.log.find(e=>e.kid===k.id);if(last&&num(last.pts)<0&&last.kind!=='r'&&Date.now()-last.t<36e5)return 'sad';if(s.h<20)return 'hungry';if(s.e<20)return 'tired';if(s.j<20)return 'sad';return 'happy'}
 const headView='30 72 180 180';
 function render(){
   if(busy||game){pendingRender=true;return}
@@ -1121,7 +1122,8 @@ function shopCard(k,it,kind){
   const on=kind==='acc'?(k.equip||{})[it.slot]===it.id:!(k.decoOff||{})[it.id];
   const prev=kind==='acc'?monster(k,{lv:Math.max(lv,it.lv,9),equip:{[it.slot]:it.id},expr:'happy'}):`<span class="dp">${it.svg}</span>`;
   const st=lock?`Niveau ${it.lv}`:!has?(buyArm===it.id?`Sûr ? ${it.cost} pts`:`${it.cost} points`):kind==='acc'?(on?'Porté':'Mettre'):(on?'Dans la chambre':'Rangé');
-  return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-${kind}="${it.id}" ${lock?'disabled':''}>${prev}${esc(it.name)}<small>${st}</small></button>`;
+  const tn=kind==='acc'&&outfitOf([it.id]);
+  return `<button class="acc${lock?' lock':''}${has&&on&&!lock?' on':''} needw" data-${kind}="${it.id}" ${lock?'disabled':''}>${prev}${esc(it.name)}${tn?`<small class="tn">Tenue ${OUTFIT_N[tn]}</small>`:''}<small>${st}</small></button>`;
 }
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
@@ -1834,7 +1836,8 @@ const crisesOf=k=>little(k)?CRISES_P:CRISES_G;
 const toolsOf=k=>little(k)?TOOLS_P:TOOLS_G;
 const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
 const crisisPending=k=>{const c=k.crisis||{};return c.d!==today()};
-function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':emo==='colere'?(lvl>=3?'fight':'sad'):'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
+const CRI_IMG=false; /* passe à true quand les images colère et peur (planche 22) sont dans img/ */
+function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'angry':CRI_IMG&&emo==='peur'?'scared':'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,noOutfit:lvl>1,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
 function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
 function crisisHero(k){
   const pr=little(k),c=k.crisis||{},name=esc(k.mname||'ton mochi'),pend=crisisPending(k),pw=k.myPower,T=k.taught||{},n=Object.values(T).reduce((a,b)=>a+num(b),0);
