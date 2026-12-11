@@ -541,6 +541,7 @@ h2 .h2i{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-rig
 .runoff{animation:runoff .45s ease-in forwards}@keyframes runoff{20%{transform:translateY(-6%)}100%{transform:translateX(140%)}}
 .bfly{width:150px;height:150px;margin:6px auto;cursor:pointer;animation:bfl 1.6s ease-in-out infinite}.bfly img{width:100%;height:100%;object-fit:contain;pointer-events:none}.bfly.flap{animation:bflap .35s ease-out}@keyframes bfl{50%{transform:translateY(-8px) scaleX(.92)}}@keyframes bflap{0%{transform:scaleX(1)}40%{transform:scaleX(.6) scale(1.1)}100%{transform:scaleX(1)}}
 .wccab{animation:wcshk 1.2s ease-in-out .3s 2}@keyframes wcshk{0%,100%{transform:none}20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}.wccab{transform-origin:50% 92%}.wcz{animation:wczz 1s ease-in-out infinite}@keyframes wczz{50%{opacity:.3}}
+.lsteps{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;margin:0 0 10px}.lsteps i{width:10px;height:3px;background:rgba(232,137,47,.35)}.lst{min-width:34px;height:34px;border-radius:999px;border:2px solid rgba(232,137,47,.45);background:light-dark(#fff,rgba(255,255,255,.08));font:800 15px Fredoka,Nunito,sans-serif;color:inherit;padding:0 8px}.lst.seen{background:#ffe2c4;color:#7a3e0c}.lst.cur{background:#e8892f;color:#fff;border-color:#e8892f;transform:scale(1.12)}.lst:disabled{opacity:.35}.lst.test{background:#2bb39a;color:#fff;border-color:#2bb39a}.lst.test:disabled{background:none;color:inherit;border-color:rgba(0,0,0,.2)}.lres{margin:-4px 0 6px;color:#e8892f;font-weight:800}.mlgo{display:flex;flex-direction:column;width:100%;margin:6px 0 12px;white-space:normal;height:auto;line-height:1.25;padding-top:10px;padding-bottom:10px}.mlgo small{font-weight:600;opacity:.9}.mlbar{margin:2px 0 8px}
 .mlv{display:flex;align-items:center;justify-content:center;gap:10px}.mlm{width:120px;height:120px;flex:none}.mlm svg,.mlm img{width:100%;height:100%}.mlx{font:700 24px Fredoka,Nunito,sans-serif;background:light-dark(#fff,rgba(255,255,255,.1));border:2px solid rgba(232,137,47,.4);border-radius:18px;padding:10px 14px;max-width:62%;line-height:1.3;position:relative}.mlx:before{content:'';position:absolute;left:-10px;top:40%;border:8px solid transparent;border-right-color:rgba(232,137,47,.5)}.mlx svg{width:120px}.mlc .mli{font-size:34px;line-height:1}.mlc.lock{opacity:.5}
 .revbtn{background:linear-gradient(135deg,#e8892f,#f2b01e)}body.thc .revbtn{background:linear-gradient(135deg,#e8892f,#f2b01e);border:3px solid #fff8ec}.revbtn .revi{font-size:40px;display:grid;place-items:center}.medal{font-size:84px;line-height:1;margin:6px 0;animation:medin .7s cubic-bezier(.2,1.6,.4,1)}.medal.up{filter:drop-shadow(0 0 14px #ffd166)}@keyframes medin{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}.medrow{display:flex;justify-content:center;gap:8px;margin:8px 0}.medrow span{font-size:28px;opacity:.25;filter:grayscale(1);display:grid;text-align:center}.medrow span.on{opacity:1;filter:none}.medrow small{font-size:11px;font-weight:800}
 .runin{animation:runin .5s ease-out}@keyframes runin{0%{transform:translateX(140%)}100%{transform:none}}
@@ -889,7 +890,7 @@ const SEED=()=>({parent:'Papa',sound:true,pin:'',starCap:20,eduCap:15,kids:[
 const norm=d=>{d=d&&typeof d==='object'?d:{};const a=x=>Array.isArray(x)?x:[];return{parent:typeof d.parent==='string'?d.parent:'Papa',sound:d.sound!==false,pin:typeof d.pin==='string'?d.pin:'',starCap:Number.isFinite(+d.starCap)?Math.max(0,num(d.starCap)):20,season:typeof d.season==='string'?d.season:'auto',vol:[0,1,2].includes(d.vol)?d.vol:1,eduCap:Number.isFinite(+d.eduCap)?Math.max(0,num(d.eduCap)):15,calmCap:Number.isFinite(+d.calmCap)?Math.max(0,num(d.calmCap)):5,kids:a(d.kids).filter(k=>k&&k.id),tasks:a(d.tasks),rewards:a(d.rewards),log:a(d.log)}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let fbUser=null,fbOK=false,fbApi=null,decoEdit=false,DG=null;
-let S=null,tab='points',sel=new Set(),petKid=null,petMode=null,petExpr=null,mode='local',ref=null,canWrite=true,saving=false,dirty=false,timer=null,lastUndo=null,busy=false,pendingRender=false,unlockedUntil=0,lvQueue=[],confirmReward=null,lampOn=false,game=null;
+let pendSnap=null,cgen=0,S=null,tab='points',sel=new Set(),petKid=null,petMode=null,petExpr=null,mode='local',ref=null,canWrite=true,saving=false,dirty=false,timer=null,lastUndo=null,busy=false,pendingRender=false,unlockedUntil=0,lvQueue=[],confirmReward=null,lampOn=false,game=null;
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l)S=norm(l)}catch(e){}
 try{const t=localStorage.getItem(LS+'-tab');if(t&&t!=='parents')tab=t;petKid=localStorage.getItem(LS+'-kid')}catch(e){}
 const kidOf=id=>S.kids.find(k=>k.id===id);
@@ -956,7 +957,7 @@ async function flush(){
   catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){canWrite=false;document.body.classList.add('ro');toast('Lecture seule : tu ne peux pas modifier')}else if(e&&e.code==='quota_exceeded')toast('Stockage plein');else toast('Pas enregistré, réessaie')}
   saving=false;
 }
-function commit(re=true){
+function commit(re=true){cgen++;
   S.log=S.log.slice(0,300);saveLocal();
   if(re)render();
   if(mode==='db'&&ref){clearTimeout(timer);timer=setTimeout(flush,600)}
@@ -1147,7 +1148,9 @@ function renderPet(){
 
 /* ---------- feuilles ---------- */
 function openSheet(html){$('#sheet').innerHTML=html;$('#dlg').hidden=false}
-function closeSheet(){if(game){game.stop();game=null}if(pausePending){pausePending=false;setTimeout(movePause,250)}$('#dlg').hidden=true;$('#sheet').innerHTML='';$('#sheet').style.background='';if(pendingRender)render();if(lvQueue.length)setTimeout(nextLevel,200)}
+/* une mise à jour de la synchro arrive pendant un jeu ou une leçon : on attend la fermeture, sinon la progression en cours serait perdue */
+function applySnap(d){if(!$('#dlg').hidden){pendSnap={d:clone(d),g:cgen};return}S=norm(clone(d));saveLocal();render()}
+function closeSheet(){if(game){game.stop();game=null}if(pausePending){pausePending=false;setTimeout(movePause,250)}$('#dlg').hidden=true;$('#sheet').innerHTML='';$('#sheet').style.background='';if(pendSnap){const p=pendSnap;pendSnap=null;if(p.g===cgen&&!saving&&!timer){S=norm(p.d);saveLocal();pendingRender=true}}if(pendingRender)render();if(lvQueue.length)setTimeout(nextLevel,200)}
 $('#dlg').addEventListener('click',e=>{if((e.target.id==='dlg'&&!game)||e.target.closest('[data-close]'))closeSheet()});
 let fstate=null;
 function openForm(title,fields,onSave,onDel){
@@ -1611,13 +1614,22 @@ function bags(n,m){return `<svg viewBox="0 0 ${n*70} 70" style="max-width:${n*70
 
 /* ---------- leçons animées avec voix ---------- */
 const plain=t=>t.replace(/<[^>]+>/g,'').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/−/g,' moins ');
+const lkey=t=>plain(String(t)).slice(0,40);
+const lposOf=(k,t)=>{const x=kidOf(k.id)||k;return (x.lpos&&x.lpos[lkey(t)])||null};
+/* une leçon se souvient de l'écran où on s'est arrêté ; menu d'étapes en haut pour revenir ou sauter au test */
 function lesson(k,title,steps,after){
-  let i=0;game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
-  const draw=()=>{const s=steps[i];
-    $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="bar" style="margin:6px 0 12px"><i style="width:${((i+1)/steps.length*100).toFixed(0)}%;background:#4a9fe0"></i></div><div class="lsvg">${s.v||''}</div><p class="ltext">${s.t}</p><div class="acts" style="justify-content:center"><button class="btn light" id="lsay">🔊</button>${i?'<button class="btn light" id="lprev">Retour</button>':''}<button class="btn pink" id="lnext">${i<steps.length-1?'Suivant':'À moi !'}</button></div><div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`;
-    say(plain(s.t));$('#lsay').onclick=()=>say(plain(s.t));
+  const key=lkey(title),P=()=>{const x=kidOf(k.id)||k;if(!x.lpos||typeof x.lpos!=='object')x.lpos={};return x.lpos};
+  const st=P()[key]||{},last=steps.length-1;let i=st.done?0:Math.min(Math.max(0,num(st.i)),last),seen=st.done?last:Math.min(last,Math.max(i,num(st.s))),resumed=i>0;
+  const save=extra=>{P()[key]={i,s:seen,d:today(),...(st.done?{done:1}:{}),...(extra||{})};commit(false)};
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const go=()=>{save({done:1,i:0,s:last});st.done=1;after()};
+  const draw=()=>{const s=steps[i];seen=Math.max(seen,i);save();
+    const menu=`<div class="lsteps">${steps.map((_,j)=>`<button class="lst${j===i?' cur':''}${j<=seen?' seen':''}" data-st="${j}" ${j<=seen+1?'':'disabled'} aria-label="Écran ${j+1}">${j!==i&&(j<seen||st.done)?'✓':j+1}</button>`).join('<i></i>')}<i></i><button class="lst test" data-st="t" ${seen>=last?'':'disabled'}>${seen>=last?'🎯 Test':'🔒 Test'}</button></div>`;
+    $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3>${menu}${resumed?`<p class="note lres">On reprend où tu t’étais arrêté : écran ${i+1} sur ${steps.length}.</p>`:''}<div class="lsvg">${s.v||''}</div><p class="ltext">${s.t}</p><div class="acts" style="justify-content:center"><button class="btn light" id="lsay">🔊</button>${i?'<button class="btn light" id="lprev">Retour</button>':''}<button class="btn pink" id="lnext">${i<last?'Suivant':'À moi !'}</button></div><div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`;
+    resumed=false;say(plain(s.t));$('#lsay').onclick=()=>say(plain(s.t));
+    $('#sheet').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(b.dataset.st==='t')go();else{i=+b.dataset.st;draw()}});
     if($('#lprev'))$('#lprev').onclick=()=>{i--;draw()};
-    $('#lnext').onclick=()=>{if(i<steps.length-1){i++;draw()}else after()}};
+    $('#lnext').onclick=()=>{if(i<last){i++;draw()}else go()}};
   if($('#dlg').hidden)openSheet('');draw();
 }
 
@@ -2232,13 +2244,15 @@ function xpBonus(k,x,label){k=kidOf(k.id)||k;const x0=xpOf(k),b=level(x0);k.xp=x
 const mlState=kk=>{if(!kk.mles||typeof kk.mles!=='object')kk.mles={};return kk.mles};
 const mlOpen=(kk,i)=>i===0||num((mlState(kk)[MLES[i-1][0]]||{}).b)>=4;
 function mlSection(k){const kk=kidOf(k.id)||k,st=mlState(kk),nm=esc(kk.mname||'ton monstre'),done=MLES.filter(l=>num((st[l[0]]||{}).b)>=4).length;
-  return `<div class="glass sec"><h2>📜 Les leçons de ${nm}</h2><p class="note" style="margin:0 0 8px">Écoute ${nm}, puis réussis le test : médaille + <b>${MLX_FIRST} XP</b> (et ${MLX_PERF} de plus si tout est juste) pour évoluer plus vite. ${done}/${MLES.length} réussies.</p><div class="lgrid">${MLES.map((l,i)=>{const b=num((st[l[0]]||{}).b),op=mlOpen(kk,i);
-    return `<button class="lcard glass needw mlc${op?'':' lock'}" data-les="ml-${l[0]}" ${op?'':'disabled'}><span class="mli">${op?l[2]:'🔒'}</span><b>${i+1}. ${esc(l[1])}</b><small>${b>=5?'🥇 parfait':b>=4?'🥈 réussi · vise 5/5':op?'Nouvelle leçon !':'Réussis la leçon d’avant'}</small></button>`}).join('')}</div></div>`}
+  const ci=MLES.findIndex(l=>num((st[l[0]]||{}).b)<4),cl=MLES[ci],cp=cl&&lposOf(kk,`${cl[2]} ${cl[1]}`);
+  const cont=cl?`<button class="btn pink big mlgo" data-les="ml-${cl[0]}">▶ ${cp?'Continuer':'Commencer'} : ${ci+1}. ${esc(cl[1])}<small>${cp&&cp.done?'Il te reste le test !':cp?`écran ${num(cp.i)+1} sur ${cl[3].length}`:'Nouvelle leçon'}</small></button>`:'<p class="f" style="text-align:center">🏆 Toutes les leçons sont réussies !</p>';
+  return `<div class="glass sec"><h2>📜 Les leçons de ${nm}</h2><p class="note" style="margin:0 0 8px">Écoute ${nm}, puis réussis le test : médaille + <b>${MLX_FIRST} XP</b> (et ${MLX_PERF} de plus si tout est juste) pour évoluer plus vite. ${done}/${MLES.length} réussies.</p><div class="bar mlbar"><i style="width:${done/MLES.length*100}%;background:#e8892f"></i></div>${cont}<div class="lgrid">${MLES.map((l,i)=>{const b=num((st[l[0]]||{}).b),op=mlOpen(kk,i);
+    return `<button class="lcard glass needw mlc${op?'':' lock'}" data-les="ml-${l[0]}" ${op?'':'disabled'}><span class="mli">${op?l[2]:'🔒'}</span><b>${i+1}. ${esc(l[1])}</b><small>${b>=5?'🥇 parfait':b>=4?'🥈 réussi · vise 5/5':!op?'Réussis la leçon d’avant':(()=>{const q=lposOf(kk,`${l[2]} ${l[1]}`);return q&&q.done?'🎯 Test à passer':q?`En cours : écran ${num(q.i)+1}/${l[3].length}`:'Nouvelle leçon !'})()}</small></button>`}).join('')}</div></div>`}
 function mlVis(k,ex){const m=/^@(\d+):(\d+)$/.exec(ex);return `<div class="mlv"><span class="mlm">${monster(k,{expr:'happy',lv:Math.max(level(xpOf(k)),2)})}</span><div class="mlx">${m?clock(+m[1],+m[2]):ex}</div></div>`}
-function monLesson(k,id){const kk=kidOf(k.id)||k,L=MLES.find(l=>l[0]===id);if(!L)return;const nm=kk.mname||'ton monstre';
+function monLesson(k,id){let kk=kidOf(k.id)||k;const L=MLES.find(l=>l[0]===id);if(!L)return;const nm=kk.mname||'ton monstre';
   lesson(kk,`${L[2]} ${L[1]}`,L[3].map(([ex,t],i)=>({v:mlVis(kk,ex),t:(i===0?'':'')+esc(t)})),()=>{
     const Q=shuffle(L[4].slice()).slice(0,5).map(([q,a,b,e])=>({q:esc(q),a,ch:shuffle([a,...b]).map(c=>({v:c})),exp:esc(e),hint:'Repense à ce que '+esc(nm)+' t’a expliqué.',cols:b.length===1?2:1}));
-    quiz(kk,{skill:'ml',title:`Le test de ${esc(nm)}`,color:'#e8892f',n:5,list:Q,end:(good)=>{
+    quiz(kk,{skill:'ml',title:`Le test de ${esc(nm)}`,color:'#e8892f',n:5,list:Q,end:(good)=>{kk=kidOf(kk.id)||kk;
       const st=mlState(kk),o=st[id]||{},was=num(o.b),d=today();let xp=0,med=false;
       if(good>=4&&was<4){xp+=MLX_FIRST;kk.medals=num(kk.medals)+1;med=true}
       if(good>=5&&was<5)xp+=MLX_PERF;
@@ -3084,7 +3098,7 @@ async function fbStart(cfg){
     mode='db';ref={set:d=>F.setDoc(dref,d)};
     unsub=F.onSnapshot(dref,snap=>{
       if(saving||timer||snap.metadata.hasPendingWrites)return;
-      if(snap.exists()){S=norm(clone(snap.data()));saveLocal();render()}
+      if(snap.exists())applySnap(snap.data())
       else flush();
     },err=>{if(err&&err.code==='permission-denied'){U.signOut(auth);show('Le compte '+u.email+' n’a pas accès. Utilise un des deux comptes parents.')}else toast('Synchro interrompue')});
     render();toast('Synchro active · '+u.email);
@@ -3106,7 +3120,7 @@ if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
     ref.onSnapshot(s=>{
       if(!s.metadata.fromCache)clearTimeout(tm);
       if(saving||timer||s.metadata.hasPendingWrites)return;
-      if(s.exists){S=norm(clone(s.data()));saveLocal();render()}
+      if(s.exists)applySnap(s.data())
     },()=>clearTimeout(tm));
     try{const u=await window.claude.use('user');if(u&&u.can){const c=await u.can('data.write');if(c===false){canWrite=false;document.body.classList.add('ro')}}}catch(e){}
   })();
