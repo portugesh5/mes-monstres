@@ -215,6 +215,7 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 .choice button{padding:0 16px;border-radius:999px;font-weight:800;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
 .choice button.on{background:var(--ink);color:var(--sky1);border-color:var(--ink)}
 .danger{color:var(--minus);font-weight:800;padding:0 6px}
+.xpwin{font-size:20px;color:#e8892f;margin:2px 0}
 .xpup{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:700 22px Fredoka,sans-serif;color:#e8892f;text-shadow:0 2px 0 #fff;animation:xpup 1.8s ease-out forwards;pointer-events:none;z-index:5}@keyframes xpup{to{transform:translate(-50%,-60px);opacity:0}}
 .fxflk{animation:fxflk .4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}.fxflk.d2{animation-delay:.2s}
 @keyframes fxflk{to{transform:scale(.94,1.1)}}
@@ -1414,13 +1415,15 @@ function checkPoops(){
 setInterval(checkPoops,10000);
 
 /* ---------- mini-jeux ---------- */
+/* petits points d'XP des jeux : partie gagnée (+1 ou +2), bonne réponse après une défaite (+2 / +1). Max 10 XP de jeux par jour */
+function gameXp(k,n,label){k=kidOf(k.id)||k;const d=today();if(!k.gx||k.gx.d!==d)k.gx={d,n:0};const g=Math.min(n,10-num(k.gx.n));if(g<=0)return 0;k.gx.n=num(k.gx.n)+g;xpBonus(k,g,label);return g}
 function gameEnd(k,type,won,stars,msg){
   if(game){game.stop();game=null}
   k=kidOf(k.id)||k;
-  mat(k);const p=petOf(k),j0=Math.round(fl(p.j)),joy=4+Math.max(1,Math.min(5,stars))*4;p.j=Math.min(100,fl(p.j)+joy);p.e=Math.max(5,p.e-3);countGame(k);logPlay(k,type,stars,won);if(!won)k.gate=1;commit(false);
+  mat(k);const p=petOf(k),j0=Math.round(fl(p.j)),joy=4+Math.max(1,Math.min(5,stars))*4;p.j=Math.min(100,fl(p.j)+joy);p.e=Math.max(5,p.e-3);countGame(k);logPlay(k,type,stars,won);if(!won)k.gate=1;const gx=won?gameXp(k,little(k)||stars>=3?2:1,'Partie gagnée'):0;commit(false);
   const gain=Math.round(p.j)-j0,left=1;
   won?SFX.win():SFX.oups();
-  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:22px;margin:6px 0">${gain>0?`+${gain} ❤️ de bonheur`:'❤️ Bonheur au max ! Tu peux continuer à jouer.'}</p><div class="bar" style="margin:4px auto;max-width:240px"><i style="width:${Math.round(p.j)}%;background:#ff5fa2"></i></div><p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${left?`<button class="btn pink" data-replay="${type}">${won?'Rejouer':'Réponds pour rejouer'}</button>`:''}</div></div>`;
+  $('#sheet').innerHTML=`<div class="game"><h3>${won?'Victoire !':'Presque !'}</h3><div class="res">${monster(k,{expr:won?'love':'sad',cls:won?'jump':''})}</div><p class="f" style="font-size:22px;margin:6px 0">${gain>0?`+${gain} ❤️ de bonheur`:'❤️ Bonheur au max ! Tu peux continuer à jouer.'}</p><div class="bar" style="margin:4px auto;max-width:240px"><i style="width:${Math.round(p.j)}%;background:#ff5fa2"></i></div>${gx?`<p class="f xpwin">⭐ +${gx} XP pour ${esc(k.mname||'ton mochi')} !</p>`:!won&&(k.gx&&k.gx.d===today()?num(k.gx.n):0)<10?`<p class="note" style="font-weight:800">Réponds juste à une question et gagne de l’XP !</p>`:''}<p class="note">${msg}</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${left?`<button class="btn pink" data-replay="${type}">${won?'Rejouer':'Réponds pour rejouer ⭐'}</button>`:''}</div></div>`;
   pendingRender=true;
 }
 function playSheet(){
@@ -2695,12 +2698,12 @@ function gateQ(k){const kk=kidOf(k.id)||k,s=sch2(kk);
   const G=little(kk)?[['sons',genSons],['lettres',genLettres],['nombres',genNombres],['logique',genLogique],['pt',()=>ptQ(kk)]]:[['calc',genCalc],['calc',genCalc],['fr',genFr],['heures',genHeures],['geo',genGeo],['pt',()=>ptQ(kk)]];
   const [sk,g]=bag('gate'+kk.id,G);try{return g(s.lv[sk]||4,0)}catch(e){return genCalc(4)}}
 function gateSheet(k,then){
-  const kk=kidOf(k.id)||k,pr=little(kk);let q=gateQ(kk),lock=false;
+  const kk=kidOf(k.id)||k,pr=little(kk);let q=gateQ(kk),lock=false,tries=0;
   const draw=()=>{lock=false;$('#sheet').innerHTML=`<div class="game"><h3>Pour rejouer, réponds juste !</h3><div class="res" style="height:110px">${monster(kk,{expr:'happy',lv:Math.max(level(xpOf(kk)),2)})}</div>${q.html||''}<p class="qtext${pr?' p':''}">${q.q}</p><div class="qch${q.cols?' c'+q.cols:''}${pr?' pic2':''}">${q.ch.map(c=>`<button class="qa" data-v="${esc(c.v)}">${c.html||esc(c.t||c.v)}</button>`).join('')}</div><div id="fb" class="fb"></div><div class="acts" style="justify-content:center"><button class="btn light" id="qs">🔊</button><button class="link" data-close="1">Plus tard</button></div></div>`;
     const sp=()=>{if(q.sayLang)say(q.say,q.sayLang,.8);else say(q.say||plain(q.q))};sp();$('#qs').onclick=sp;
     $('.qch').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||lock)return;lock=true;
-      if(b.dataset.v===String(q.a)){b.classList.add('ok');SFX.win();say(pick(['Bravo !','Super !','Oui !']));const x=kidOf(kk.id);delete x.gate;commit(false);$('#fb').style.color='var(--plus)';$('#fb').textContent='Bonne réponse, tu peux rejouer !';setTimeout(then,1100)}
-      else{b.classList.add('no');SFX.no();$('.qch').querySelectorAll('[data-v]').forEach(x=>{if(x.dataset.v===String(q.a))x.classList.add('ok')});$('#fb').style.color='';$('#fb').innerHTML=pr?'Essaie une autre question !':(q.exp||'La bonne réponse est en vert.')+'<br>Nouvelle question…';say(pr?'Essaie une autre question !':'Nouvelle question');setTimeout(()=>{q=gateQ(kk);draw()},pr?1600:3200)}}};
+      if(b.dataset.v===String(q.a)){b.classList.add('ok');SFX.win();say(pick(['Bravo !','Super !','Oui !']));const x=kidOf(kk.id);delete x.gate;const gx=gameXp(x,pr?1:tries?1:2,'Bonne réponse après une partie');commit(false);$('#fb').style.color='var(--plus)';$('#fb').textContent=`Bonne réponse${gx?` : +${gx} XP`:''}, tu peux rejouer !`;if(gx)fx('spark',innerWidth/2,innerHeight/2,SPARK);setTimeout(then,1100)}
+      else{tries++;b.classList.add('no');SFX.no();$('.qch').querySelectorAll('[data-v]').forEach(x=>{if(x.dataset.v===String(q.a))x.classList.add('ok')});$('#fb').style.color='';$('#fb').innerHTML=pr?'Essaie une autre question !':(q.exp||'La bonne réponse est en vert.')+'<br>Nouvelle question…';say(pr?'Essaie une autre question !':'Nouvelle question');setTimeout(()=>{q=gateQ(kk);draw()},pr?1600:3200)}}};
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   if($('#dlg').hidden)openSheet('');draw();
 }
