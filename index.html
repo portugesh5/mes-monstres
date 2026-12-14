@@ -86,6 +86,7 @@ nav button.on svg{background:color-mix(in srgb,var(--pink) 14%,transparent);bord
 .room>*{position:absolute}
 #petsvg{left:14%;right:14%;bottom:4%;height:78%;z-index:3}
 #petsvg svg{width:100%;height:100%;overflow:visible}
+#petbox.pr #petsvg{left:23%;right:23%;height:62%;bottom:4%}
 #petsvg .bod{cursor:grab}
 #decoB{inset:0;z-index:1}#decoF{inset:0;z-index:4;pointer-events:none}
 #poops{inset:0;z-index:5;pointer-events:none}
@@ -1183,6 +1184,7 @@ function renderDeco(k){
 }
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
+  box.classList.toggle('pr',PR(k)); /* le monstre d'Émilie est plus petit : plus de place pour ranger ses affaires */
   const ec=document.querySelector('.evc.cur');if(ec&&!ec.dataset.sc){ec.dataset.sc=1;const r=ec.parentElement;r.scrollLeft=ec.offsetLeft-r.clientWidth/2+ec.clientWidth/2}
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
   box.classList.toggle('sleep',s.sl);const se=$('#season');if(se&&se.dataset.t!==seasonOf()){se.innerHTML=seasonLayer();se.dataset.t=seasonOf()}
