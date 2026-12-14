@@ -2564,6 +2564,14 @@ const R4=(()=>{
   ]})();
 MLES.push(...R4);
 Object.assign(ML_ST,{E4:'🌍 Éveil',C4:'➕ Calcul (4e primaire)',N4:'🔢 Les grands nombres',F4:'✍️ Conjugaison et grammaire',G4:'🧊 Solides et mesures',P4:'🕵️ Résoudre des problèmes'});
+/* Îles de Rodrigo : les leçons de 4e reviennent en combat (≈ 2 questions sur 3) */
+const R4I={num:[['r-retenue','r-mental','r-10000','r-decomp','r-lettres','r-ordre','r-droite','r-arrondi'],.7],tab:[['r-tables'],.5],
+  mes:[['r-mesures','r-outils','r-solides'],.7],fr:[['r-imp1','r-imp2','r-present','r-const','r-fonct'],.7],data:[['r-detective','r-pb1','r-pb2'],.75]};
+const R4BY=Object.fromEntries(R4.map(l=>[l[0],l[4]]));
+function r4Q(ids){for(let t=0;t<12;t++){const p=R4BY[pick(ids)];if(!p||!p.length)continue;const e=pick(p);let r=null;try{r=typeof e==='function'?e():e}catch(x){console.warn(x)}
+    if(!r||r[1]===undefined||!Array.isArray(r[2])||r[2].length<1)continue;const a=String(r[1]),opts=[a,...r[2].map(String).filter(x=>x!==a)];
+    return {q:r[0],a,ch:shuffle(opts).map(v=>({v,t:v})),exp:r[3]||'',html:r[5]||'',cols:opts.every(v=>v.length<=12)?2:1,r4:1}}
+  return null}
 
 function mlSection(k){const kk=kidOf(k.id)||k,LL=mlList(kk),pr=little(kk),st=mlState(kk),nm=esc(kk.mname||'ton monstre'),done=LL.filter(l=>num((st[l[0]]||{}).b)>=5).length;
   const ci=LL.findIndex(l=>num((st[l[0]]||{}).b)<5),cl=LL[ci],cp=cl&&lposOf(kk,`${cl[2]} ${cl[1]}`);
@@ -3238,7 +3246,7 @@ function battle(k,isl){
   const gi=({son:1,let:2,log:3}[isl[0]]??ri(0,3)),oid=['num','tab','frac','mes','heure','fr','nl','geo','data'].includes(isl[0])?isl[0]:'num';
   const foe=()=>pr?grumpyPic(gi,hp<=0?1:1-hp/HPm):oniPic(oid);
   game={stop(){over=true;try{speechSynthesis.cancel()}catch(e){}}};
-  const seenB=new Set(),gen=()=>{try{return freshQ(kk,'isl-'+isl[0],()=>isl[0]==='pt'?ptQ(kk,tier):QGEN[isl[0]](tier,stage),seenB)}catch(e){console.warn(e);return genCalc(4)}};
+  const seenB=new Set(),gen=()=>{try{return freshQ(kk,'isl-'+isl[0],()=>{if(isl[0]==='pt')return ptQ(kk,tier);const m=!pr&&R4I[isl[0]];if(m&&Math.random()<m[1]){const r=r4Q(m[0]);if(r)return r}return QGEN[isl[0]](tier,stage)},seenB)}catch(e){console.warn(e);return genCalc(4)}};
   const frame=()=>`<div class="game"><h3>${isl[2]} ${isl[1]} · ${boss?'👑 BOSS':'combat '+(stage+1)+'/4'}</h3>
     <div class="arena${ISL_IMG[isl[0]]?' pic':''}" style="--k:${isl[4]};${islBg(isl[0])}"><div class="foe ${boss?'boss':''}" id="foe">${foe()}${boss&&!pr?'<span class="crown">👑</span>':''}</div><div class="hpb"><i id="hpb" style="width:${hp/HPm*100}%"></i></div>
       <div class="me" id="me">${monster(kk,{expr:'fight',lv:Math.max(level(xpOf(kk)),2)})}</div><div class="hrt" id="hrt">${pr?'':'❤️'.repeat(hearts)+'🤍'.repeat(3-hearts)}</div><div id="bfx"></div><div class="combo2" id="cb"></div></div>
