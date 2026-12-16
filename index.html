@@ -2076,7 +2076,9 @@ const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
 /* le mochi fait 1 ou 2 crises par jour, à des moments tirés au hasard (15h-17h30, puis une fois sur deux 17h30-19h30) ; calmé = calme jusqu'à la suivante */
 function crisisSlots(k){const d=today();let h=0;for(const ch of k.id+d)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1103515245+12345)>>>0;return (h>>>8)/16777216};
   const t=[15*60+r()*150];if(r()<.5)t.push(17.5*60+r()*120);return t}
-const crisisPending=k=>{const c=k.crisis||{},now=new Date(),m=now.getHours()*60+now.getMinutes(),due=crisisSlots(k).filter(t=>t<=m).length,done=c.d===today()?(c.ids||[]).length:0;return done<due};
+/* une crise par créneau, sans cumul : un créneau raté ne s'ajoute pas au suivant, et une crise ouverte compte (même abandonnée) */
+const crisisDue=k=>{const now=new Date(),m=now.getHours()*60+now.getMinutes();return crisisSlots(k).filter(t=>t<=m).length};
+const crisisPending=k=>{const c=k.crisis||{},due=crisisDue(k),done=c.d===today()?num(c.slot??(c.ids||[]).length):0;return due>0&&done<due};
 const CRI_IMG=true; /* passe à true quand les images colère et peur (planche 22) sont dans img/ */
 function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'angry':CRI_IMG&&emo==='peur'?'scared':CRI_IMG&&emo==='triste'?'cry':'sad';return `<div class="cmon ${lvl>=3?'hot':''} ${emo}">${monster(k,{expr:ex,noOutfit:lvl>1,lv:Math.max(level(xpOf(k)),2)})}${lvl>=4?`<span class="cfx">${emo==='colere'?'💢':emo==='peur'?'⚡':'💧'}</span><span class="cfx b">${emo==='colere'?'⛈️':emo==='peur'?'🌩️':'🌧️'}</span>`:''}</div>`}
 function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
@@ -2092,6 +2094,7 @@ function crisisHero(k){
 function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
   k=kidOf(k.id)||k;const pr=little(k),P=crisesOf(k),name=k.mname||'ton mochi';
   const done=(k.crisis&&k.crisis.d===today()&&k.crisis.ids)||[];
+  if(crisisPending(k)){const c=k.crisis&&k.crisis.d===today()?k.crisis:{};k.crisis={...c,d:today(),ids:c.ids||[],slot:crisisDue(k)};commit(false)}
   const sc=id?P.find(x=>x[0]===id):(shuffle(P.filter(x=>!done.includes(x[0])))[0]||pick(P));
   const [sid,sit,emo,cri,good,bads,next]=sc;let lvl=pr?4:5,used=[];game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
   const sh=()=>$('#sheet');
@@ -2133,7 +2136,7 @@ function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
     say(pr?'Et toi, quand tu es fâchée, qu’est-ce que tu vas faire ?':'Et toi, quand ton monstre se réveille, quel super-pouvoir tu vas utiliser ?');
     sh().querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const kk=kidOf(k.id)||k,pw=b.dataset.pw,d=today();
       kk.myPower=pw;kk.taught=kk.taught||{};used.forEach(u=>kk.taught[u]=num(kk.taught[u])+1);kk.crisN=num(kk.crisN)+1;
-      const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={d,ids:ids.includes(sid)?ids:[...ids,sid],tool:used[used.length-1]||pw};
+      const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={...(kk.crisis||{}),d,ids:ids.includes(sid)?ids:[...ids,sid],tool:used[used.length-1]||pw};
       const got=calmPts(kk,2,'A aidé son mochi à se calmer');game=null;pendingRender=true;SFX.win();
       const msg=`Retiens bien ton super-pouvoir : « ${toolName(pw)} ». Ton mochi t’a vu faire, toi aussi tu sais le faire !`;
       sh().innerHTML=`<div class="game crise"><h3>Tu l’as calmé ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:20px">${esc(name)} te dit merci !</p><div class="pwcard"><small>Mon super-pouvoir</small><b>${esc(toolName(pw))}</b></div><p class="note">${esc(msg)}${got?` · +${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center"><button class="btn pink" data-close="1">Super !</button></div></div>`;say(name+' te dit merci ! '+msg)})};
