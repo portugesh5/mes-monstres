@@ -98,6 +98,16 @@ html[data-theme=dark] .nlpop::before{background:linear-gradient(180deg,rgba(30,2
 @keyframes nlpopin{from{transform:scale(.3) rotate(-12deg);opacity:0}}
 .nlcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.nlc{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:rgba(255,255,255,.75);padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nlc img{width:80%;height:70%;object-fit:contain;opacity:.55}.nlc b{font-size:12px;line-height:1;color:#7a3b3b}.nlc.o img,.nlc.t img{opacity:1}.nlc.t{box-shadow:0 0 0 3px #ffc93c,0 0 14px #ffc93c;animation:nlbob 1.6s ease-in-out infinite}.nlc.miss{filter:grayscale(1);opacity:.6}.nlwd{text-align:center;font-weight:800;font-size:12px;opacity:.7}.nlc.pre{background:rgba(200,232,255,.85)}.nlc i{position:absolute;top:2px;right:3px;font-style:normal;font-size:11px}
+.trsc{position:relative;height:330px;border-radius:20px;overflow:hidden;background:url(img/bg-traineau.webp) center 70%/cover}
+.trsl{position:absolute;top:14px;left:-10px;display:flex;align-items:flex-end;animation:trfly 3s ease-in-out infinite;flex-direction:row-reverse;gap:0}.trrn{width:78px;margin-left:-14px}
+.trsk{position:relative;width:120px}.trsk img{width:100%;display:block;position:relative;z-index:1}.trmo{position:absolute;left:22px;bottom:30px;width:66px;height:66px;z-index:0}
+@keyframes trfly{0%,100%{transform:translate(8px,0)}50%{transform:translate(40px,10px)}}
+.trhs{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-around;align-items:flex-end}
+.trho{border:0;background:none;padding:0;width:31%;position:relative;transition:transform .15s}.trho img{width:100%;display:block}.trho.ok{transform:scale(1.08);filter:drop-shadow(0 0 12px #ffd166)}.trho.no{animation:shake .4s}
+.trlb{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#fff;color:#7a2b2b;font-weight:800;font-size:22px;line-height:1;padding:6px 10px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap;z-index:2}
+.trgift{position:absolute;width:32px;transition:top .8s cubic-bezier(.4,0,.8,.6),opacity .8s;z-index:3}
+.nlbtn{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:8px 12px;border:0;border-radius:20px;background:linear-gradient(135deg,#e5484d,#c2302f);color:#fff;text-align:left;box-shadow:0 4px 14px rgba(229,72,77,.35)}
+.nlbtn img{width:48px;height:48px;object-fit:contain;flex:none}.nlbtn b{display:block;font-size:17px}.nlbtn small{display:block;opacity:.92;font-weight:700}.nlbtn.gift{animation:nlbob 1.6s ease-in-out infinite;background:linear-gradient(135deg,#f2b632,#e5484d)}
 #petbox.pr #petsvg{left:23%;right:23%;height:62%;bottom:4%}
 #petsvg .bod{cursor:grab}
 #decoB{inset:0;z-index:1}#decoF{inset:0;z-index:4;pointer-events:none}
@@ -691,8 +701,8 @@ const ACC={
 };
 /* tenues complètes illustrées (planches Gemini) : un seul habit, emplacement « tenue » */
 /* [id, nom, niveau, catégorie, offert] : pyjamas et anciennes tenues offerts (la Légende et la Fée se débloquent au niveau), les nouveaux déguisements s'achètent */
-const SUITS={guerrier:[['chien','Pyjama toutou',1,'pyj',1],['alien','Pyjama alien',1,'pyj',1],['eclair','Pyjama éclair',1,'pyj',1],['ninja','Ninja',1,0,1],['samurai','Samouraï',1,0,1],['aventure','Aventurier',1,0,1],['legende','Légende',8,0,1],['foot','Footballeur',2],['marin','Explorateur des mers',3],['bambou','Maître du bambou',4],['astro','Astronaute',5],['nuit','Héros de la nuit',6],['moine','Moine du vent',7]],
-  princesse:[['chien','Pyjama toutou',1,'pyj',1],['alien','Pyjama alien',1,'pyj',1],['eclair','Pyjama éclair',1,'pyj',1],['princesse','Princesse',1,0,1],['popstar','Pop star',1,0,1],['heroine','Héroïne',1,0,1],['fee','Fée',6,0,1],['pois','Super-héroïne à pois',2],['idole','Idole de la scène',3],['astro','Astronaute',5]]};
+const SUITS={guerrier:[['chien','Pyjama toutou',1,'pyj',1],['alien','Pyjama alien',1,'pyj',1],['eclair','Pyjama éclair',1,'pyj',1],['ninja','Ninja',1,0,1],['samurai','Samouraï',1,0,1],['aventure','Aventurier',1,0,1],['legende','Légende',8,0,1],['foot','Footballeur',2],['marin','Explorateur des mers',3],['bambou','Maître du bambou',4],['astro','Astronaute',5],['nuit','Héros de la nuit',6],['moine','Moine du vent',7],['noel','Lutin de Noël',1]],
+  princesse:[['chien','Pyjama toutou',1,'pyj',1],['alien','Pyjama alien',1,'pyj',1],['eclair','Pyjama éclair',1,'pyj',1],['princesse','Princesse',1,0,1],['popstar','Pop star',1,0,1],['heroine','Héroïne',1,0,1],['fee','Fée',6,0,1],['pois','Super-héroïne à pois',2],['idole','Idole de la scène',3],['astro','Astronaute',5],['noel','Fée des neiges',1],['lutine','Lutine de Noël',1]]};
 const FREE=new Set();
 for(const s in SUITS)for(const [o,name,lv,cat,free] of SUITS[s]){const id='t-'+o;ACC[s].push([id,name,lv,cat==='pyj'?'pyj':'tenue']);A[id]={};if(free)FREE.add(id)}
 for(const s in ACC)ACC[s]=ACC[s].map(([id,name,lv,slot])=>({id,name,lv,slot,cost:FREE.has(id)?0:10+lv*4}));
@@ -779,7 +789,7 @@ const HEADSLOT=new Set(['tete','front','yeux','cheveux','noeud','oreilles']);
 const PIC_D=[215,215,215,215,215,215,215];
 function hueOf(h){h=String(h).replace('#','');if(h.length<6)return null;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (x*60+360)%360}
 const OUTFIT={ninja:['bandeau','bokken','echarpe'],samurai:['armure','katana','kabuto'],aventure:['paille','pilote','cape','petard'],legende:['feu','dragon','renard'],popstar:['micro','veste','tutu','noeud'],heroine:['masque','capep','baton'],princesse:['diademe','couettes','lcoeur','queue'],fee:['fee','etoiles']};
-const OUTFIT_N={marin:'Explorateur des mers',bambou:'Maître du bambou',nuit:'Héros de la nuit',moine:'Moine du vent',foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
+const OUTFIT_N={noel:'Tenue de Noël',lutine:'Lutine de Noël',marin:'Explorateur des mers',bambou:'Maître du bambou',nuit:'Héros de la nuit',moine:'Moine du vent',foot:'Footballeur',eclair:'Pyjama éclair',chien:'Pyjama toutou',alien:'Pyjama alien',astro:'Astronaute',pois:'Super-héroïne à pois',idole:'Idole de la scène',ninja:'Ninja',samurai:'Samouraï',aventure:'Aventurier',legende:'Légende',popstar:'Pop star',heroine:'Héroïne',princesse:'Princesse',fee:'Fée'};
 function outfitOf(on){const su=on.find(i=>typeof i==='string'&&i.startsWith('t-')&&!PYJ.includes(i.slice(2)));if(su)return su.slice(2);let best=null,n=0;for(const [o,ids] of Object.entries(OUTFIT)){const c=ids.filter(i=>on.includes(i)).length;if(c>n){n=c;best=o}}return best}
 /* pyjama de nuit : quand il dort, il met son pyjama (celui qu'il porte, sinon un pyjama acheté, sinon le toutou). Activé dès que les images « -sleep » sont dans img/ */
 const PYJ=['chien','alien','eclair'],PYJ_SLEEP=new Set(['bchien','pchien','balien','palien','beclair','peclair']);
@@ -1133,7 +1143,7 @@ const PAGES={
       <div class="xpl"><span>${x-lo} / ${hi-lo} XP</span><span>${nx?'Évolue au niv. '+nx[1]:''}</span></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(x-lo)/(hi-lo)*100))}%"></i></div></div>
       <div class="lv">${lv}<small>niveau</small></div></div>
       <div class="room seasonal" id="petbox"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
-      <div class="glass stats" id="stats"></div>
+      ${noelBtn(k)}<div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
       <p class="hint" id="hint"></p>
       <div class="glass evo2"><h3>Mes évolutions</h3><div class="evrow">${STAGES.map(([n,l],i)=>{const st=stageOf(lv),lock=l>lv,nxt=nx&&l===nx[1];return `<button class="evc${lock?' lock':''}${i===st?' cur':''}${nxt?' nxt':''}" data-evo="${l}" style="--c:${col(k.color)}"><span class="evi">${monster(k,{lv:l,equip:{}})}</span><b>${lock?'???':esc(n)}</b><small>${i===st?'C’est toi !':lock?'Niveau '+l:'Niveau '+l+' ✓'}</small></button>`}).join('')}</div>
@@ -1144,7 +1154,7 @@ const PAGES={
     const k=kidOf(petKid)||S.kids[0],s=sch2(k),pr=little(k);
     const card=(id,t,d,lvk,icon)=>`<button class="lcard glass needw" data-les="${id}">${LES_IC.includes(id)?`<img class="lci" src="img/ic-${id}.webp" alt="">`:''}<b>${icon&&!LES_IC.includes(id)?icon+' ':''}${t}</b><small>${d}</small>${lvk?`<em class="tag">${lvName(k,lvk)}</em>`:s.done[id]?'<em class="tag">✓ vu</em>':''}</button>`;
     const sess=`<div class="glass sec sess">${sessOn()?`<div class="row"><b>Séance en cours</b><span class="f" id="sesst" style="font-size:28px"></span></div><div class="bar"><i id="sessbar" style="width:0%;background:#2bb39a"></i></div><p class="note">Les jeux attendent la fin. Une pause mouvement arrive après 10 minutes.</p>`:`<div class="row"><span><b>Séance de ${pr?'5':'10'} minutes</b><small class="note" style="display:block;margin:0">Puis une pause pour bouger.</small></span><button class="btn pink" data-act="sess">Commencer</button></div>`}</div>`;
-    const qq=qst(k),head=`${kidChips()}<h1 class="hello" style="margin:6px 0 14px">L’école ${pr?'d’':'de '}${esc(k.name)}</h1><button class="qbtn needw" data-quest="1"><span class="qbi">${monster(k,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(k)),2)})}</span><span><b>${pr?'🗺️ Le voyage du mochi':'⚔️ La quête du mochi'}</b><small>${pr?`Rends les monstres grognons heureux · 💖 ${qq.force}`:`Combats en répondant juste · Force ${qq.force}`}</small></span></button>${revCard(k)}${sess}`;
+    const qq=qst(k),head=`${kidChips()}<h1 class="hello" style="margin:6px 0 14px">L’école ${pr?'d’':'de '}${esc(k.name)}</h1>${noelBtn(k)}<button class="qbtn needw" data-quest="1"><span class="qbi">${monster(k,{expr:pr?'love':'fight',lv:Math.max(level(xpOf(k)),2)})}</span><span><b>${pr?'🗺️ Le voyage du mochi':'⚔️ La quête du mochi'}</b><small>${pr?`Rends les monstres grognons heureux · 💖 ${qq.force}`:`Combats en répondant juste · Force ${qq.force}`}</small></span></button>${revCard(k)}${sess}`;
     if(pr)return head+mlSection(k)+`<div class="glass sec"><h2>J’apprends en jouant</h2><div class="lgrid">${card('sons','Les sons','Syllabes, rimes, premier son.','sons','👂')}${card('lettres','Les lettres','Lettres, syllabes, premiers mots.','lettres','🔤')}${card('nombres','Les nombres','Compter, comparer, calculer.','nombres','🔢')}${card('logique','La logique','Suites et intrus.','logique','🧩')}</div></div><p class="note" style="text-align:center">Tout est lu à voix haute. Chaque activité rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
     return head+mlSection(k)+`<div class="qdcr big"><span style="--k:#4a9fe0"><img class="qdi" src="img/ic-q.webp" alt="Q"><small>Question</small></span><span style="--k:#2bb39a"><img class="qdi" src="img/ic-d.webp" alt="D"><small>Données</small></span><span style="--k:#f2994a"><img class="qdi" src="img/ic-c.webp" alt="C"><small>Calcul</small></span><span style="--k:#8b6cf0"><img class="qdi" src="img/ic-r.webp" alt="R"><small>Réponse</small></span></div>
       <div class="glass sec"><h2>Apprendre à apprendre</h2><div class="lgrid">${card('prob','Détective des problèmes','Question et bonnes données.','prob','🔎')}${card('consigne','Lire une consigne','Verbe, condition, action.','consigne','📝')}${card('lecture','Lire et comprendre','Écrit ou deviné ? Idée principale.','lecture','📖')}${card('cards','Mes cartes mémoire','Retenir ses leçons sans s’épuiser.','','🧠')}${card('exam','Préparer une interro','Un plan sur 3 jours.','','📅')}${card('sos','Ma carte SOS','Savoir demander de l’aide.','','🆘')}</div></div>
@@ -1310,7 +1320,7 @@ function shopCard(k,it,kind){
 function wardrobe(){
   const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
   openSheet(`<h3>Habits de ${esc(k.mname||k.name)}</h3><p class="note">Tu as <b>${num(k.pts)} points</b>. Les bons comportements font gagner des points.</p><h4>Évolutions</h4><div class="evo">${STAGES.map(([n,l],i)=>`<div class="${l>lv?'lock':''}${i===st?' cur':''}" style="--c:${col(k.color)}">${monster(k,{lv:l,equip:{}})}${esc(n)}<small>Niveau ${l}</small></div>`).join('')}</div>
-    <h4>Déguisements</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot==='tenue').map(a=>shopCard(k,a,'acc')).join('')}</div>
+    <h4>Déguisements</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot==='tenue'&&(!NOEL_SK.has(a.id)||owned(k,a.id))).map(a=>shopCard(k,a,'acc')).join('')}</div>
     <h4>✨ Effets magiques</h4><p class="note" style="margin:0 0 6px">Ils se mettent par-dessus le déguisement : une aura, des ailes et une magie en même temps. Touche encore pour enlever.</p><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot.startsWith('fx')&&(!NOEL_FX.has(a.id)||owned(k,a.id))).map(a=>shopCard(k,a,'acc')).join('')}</div>
     <h4>Pyjamas (pour dormir)</h4><div class="wardrobe" style="--c:${col(k.color)}">${accList(k).filter(a=>a.slot==='pyj').map(a=>shopCard(k,a,'acc')).join('')}</div>
     <p class="note">Le déguisement se voit quand ton mochi est content. Le pyjama, quand il dort.</p><div class="acts"><span class="sp"></span><button class="btn pink" data-close="1">Fini</button></div>`);
@@ -1451,6 +1461,7 @@ function playSheet(){
     :[['tables','Défi des tables','Réponds vite pour frapper l’Oni !',0],['course','Course du ninja','Saute au-dessus des obstacles !',0],['slash','Mochi Slash','Tranche les fruits, évite les bombes.',0],['blaster','Mochi Blaster','Pilote, tire, bats le Roi Oni !',0],['boutique','La boutique','Vendeur ou client : gère l’argent.',0],['portugues','Fala português!','Mots et phrases du Portugal.',0]];
 
   const pic={tables:`<span class="dp f" style="font-size:34px;color:#e5484d">7×8</span>`,portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
+  pic.traineau=`<img class="tile" src="img/tr-traineau.webp" alt="">`;if(k.noelGame)G.unshift(['traineau','Le Traîneau du Père Noël',little(k)?'Livre le bon nombre de cadeaux !':'Calcule et vise la bonne cheminée !',1]);
   for(const id of ['course','slash','blaster','boutique','portugues','bulles','pluie','memory','nourris'])pic[id]=`<img class="tile" src="img/tl-${id}.webp" alt="">`;
   const tired=s.sl||sessOn();
   openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${noelOn()?`<br><button class="btn light" data-noel="pop" style="margin-top:6px">🎄 Atelier du Père Noël · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''} restante${noelLeft(k)>1?'s':''}</button>`:''}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
@@ -1460,9 +1471,9 @@ function playSheet(){
    Chaque jour : une mission d'école (Rodrigo 2 leçons, Émilie 1 leçon + 1 jeu fini). Avant : 1 partie gratuite.
    Mission faite : 5 parties + 2 par leçon en plus, et le cadeau du jour s'ouvre. Rien ne s'accumule, un jour raté ne se rattrape pas.
    Jeux d'école (tables, école, syllabes) et îles : toujours libres. Test parent : ajouter ?noel à l'adresse. */
-const NOEL={from:'2026-12-16',hol:'2026-12-21',to:'2027-01-03',free:1,games:5,extra:2,m1:7,m2:14}; /* du 16 au 20 : pré-entraînement (jours d'école, 1 leçon pour Rodrigo) */
+const NOEL={from:'2026-12-16',hol:'2026-12-21',to:'2027-01-03',free:1,games:5,extra:2,m1:7,m2:14,fin:16}; /* du 16 au 20 : pré-entraînement (jours d'école, 1 leçon pour Rodrigo) */
 const noelPre=()=>today2()<NOEL.hol;
-const NOEL_EDU=new Set(['tables','ecole','syllabes']),NOEL_FX=new Set(['x-neige','x-neigef']);
+const NOEL_EDU=new Set(['tables','ecole','syllabes','traineau']),NOEL_FX=new Set(['x-neige','x-neigef']);
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const noelOn=()=>{const d=today2();return /[?&]noel/.test(location.search)||(d>=NOEL.from&&d<=NOEL.to)};
 const noelDays=()=>{const o=[],d=new Date(NOEL.from+'T12:00');while(isoD(d)<=NOEL.to){o.push(isoD(d));d.setDate(d.getDate()+1)}return o};
@@ -1521,18 +1532,59 @@ function noelCal(k){k=kidOf(k.id)||k;const n=noelOf(k),d=today2(),days=noelDays(
     <div class="nlcal">${['L','M','M','J','V','S','D'].map(x=>`<span class="nlwd">${x}</span>`).join('')}${'<span></span>'.repeat((new Date(NOEL.from+'T12:00').getDay()+6)%7)}${days.map(cell).join('')}</div>
     <p class="note" style="text-align:center;margin:0">⛄ Les cases bleues : pré-entraînement · 🎄 dès le 21 : les vacances</p>
     <div class="nlgoals glass"><div class="${cnt>=NOEL.m1?'ok':''}"><img class="nlic" src="img/nl-medaille.webp" alt=""> ${NOEL.m1} cadeaux : l’effet magique « ${little(k)?'Flocons de fée':'Tempête de neige'} » ${owned(k,fx)?'✅':''}</div>
-      <div class="${cnt>=NOEL.m2?'ok':''}"><img class="nlic" src="img/nl-medaille.webp" alt=""> ${NOEL.m2} cadeaux : le décor « Nuit de Noël » pour ta maison ${k.noelBgOk?'✅':''}</div></div>
+      <div class="${cnt>=NOEL.m2?'ok':''}"><img class="nlic" src="img/nl-medaille.webp" alt=""> ${NOEL.m2} cadeaux : le décor « Nuit de Noël » pour ta maison ${k.noelBgOk?'✅':''}</div>
+      <div class="${k.noelGame?'ok':''}"><img class="nlic" src="img/nl-cadeau.webp" alt=""> ${NOEL.fin} cadeaux : ${k.noelGame?`la tenue de Noël, le jeu du Traîneau et le bon de papa et maman ✅`:'❓ le GRAND FINAL mystère…'}</div></div>
+    ${k.noelBon?`<div class="nlsteps glass" style="text-align:center">🎟️ <b>Bon de papa et maman</b><br>${esc(k.noelBon.t)}<br>${k.noelBon.ok?'✅ Réclamé, profite bien !':'<button class="btn light" data-noel="bon" style="margin-top:6px">Papa ou maman : bon donné</button>'}</div>`:''}
     <div class="acts" style="justify-content:center;flex-wrap:wrap">${k.noelBgOk?`<button class="btn light" data-noel="bg">${k.noelBg?'Enlever':'Mettre'} le décor de Noël</button>`:''}<button class="btn light" data-noel="pop">🎄 Ma mission</button><button class="link" data-close="1">Fermer</button></div></div>`)}
 function noelOpen(k){k=kidOf(k.id)||k;const n=noelOf(k),d=today2();if(!noelDone(k)||n.box[d]||d<NOEL.from||d>NOEL.to)return;
-  n.box[d]=1;const cnt=noelCount(k),pts=3;let extra='';
-  if(cnt===NOEL.m1){const fx=little(k)?'x-neigef':'x-neige';k.owned=k.owned||{};k.owned[fx]=1;k.equip=k.equip||{};k.equip.fxm=fx;extra=`<p class="f" style="font-size:20px;text-align:center">✨ Nouvel effet magique : ${little(k)?'Flocons de fée':'Tempête de neige'} !</p>`}
-  if(cnt===NOEL.m2){k.noelBgOk=1;k.noelBg=1;extra=`<p class="f" style="font-size:20px;text-align:center">🎄 Nouveau décor : la Nuit de Noël dans ta maison !</p>`}
+  n.box[d]=1;const cnt=noelCount(k),pts=3,news=noelRewards(k),big=news.length>0,fin=cnt>=NOEL.fin&&news.some(x=>x.includes('FINAL'));const extra=news.map(x=>`<p class="f" style="font-size:${fin?18:20}px;text-align:center;margin:4px 0">${x}</p>`).join('');
   give([k.id],`Cadeau du lutin n° ${cnt}`,pts,'noel');
-  openSheet(`<div class="game nlpop"><div class="nlbg" style="background-image:url(${noelBgPic(k)})"></div><h3>🎁 Cadeau n° ${cnt} !</h3>
-    <img class="nlopen" src="img/nl-cadeau-o.webp" alt=""><p class="f" style="font-size:22px;text-align:center">+${pts} bons points</p>${cnt===NOEL.m1||cnt===NOEL.m2?`<img class="nlic big" src="img/nl-medaille.webp" alt="">`:''}${extra}
+  openSheet(`<div class="game nlpop"><div class="nlbg" style="background-image:url(${noelBgPic(k)})"></div><h3>${fin?'👑 GRAND FINAL !':'🎁 Cadeau n° '+cnt+' !'}</h3>
+    <img class="nlopen" src="img/nl-cadeau-o.webp" alt=""><p class="f" style="font-size:22px;text-align:center">+${pts} bons points</p>${fin?`<div class="res" style="height:150px">${monster(k,{expr:'happy',cls:'jump',lv:Math.max(level(xpOf(k)),2)})}</div>`:big?`<img class="nlic big" src="img/nl-medaille.webp" alt="">`:''}${extra}
     <p class="note" style="text-align:center">🎮 Tu as ${noelLeft(k)} parties de jeu aujourd’hui.</p>
     <div class="acts" style="justify-content:center"><button class="btn light" data-noel="cal">🗓️ Calendrier</button><button class="btn pink" data-close="1">Super !</button></div></div>`);
   try{SFX.win()}catch(e){}say(`Cadeau numéro ${cnt} ! Bravo !`)}
+/* grand final et paliers, accordés une seule fois (rejouable sans risque) : renvoie les nouveautés */
+const NOEL_SK=new Set(['t-noel','t-lutine']);
+function noelRewards(k){k=kidOf(k.id)||k;const c=noelCount(k),pr=little(k),got=[];k.owned=k.owned||{};k.equip=k.equip||{};
+  const fx=pr?'x-neigef':'x-neige';
+  if(c>=NOEL.m1&&!k.owned[fx]){k.owned[fx]=1;k.equip.fxm=fx;got.push(`✨ Nouvel effet magique : ${pr?'Flocons de fée':'Tempête de neige'} !`)}
+  if(c>=NOEL.m2&&!k.noelBgOk){k.noelBgOk=1;k.noelBg=1;got.push('🎄 Nouveau décor : la Nuit de Noël dans ta maison !')}
+  if(c>=NOEL.fin&&!k.noelGame){k.noelGame=1;k.owned['t-noel']=1;if(pr)k.owned['t-lutine']=1;k.equip.tenue='t-noel';k.noelBon={t:S.noelBon||'Un bon au choix de papa et maman',ok:0};
+    got.push(`👑 GRAND FINAL ! ${pr?'2 tenues de Noël : Fée des neiges et Lutine de Noël':'La tenue Lutin de Noël'} pour ${esc(k.mname||'ton monstre')} !`,'🛷 Nouveau jeu : Le Traîneau du Père Noël !',`🎟️ Un bon de papa et maman : ${esc(k.noelBon.t)}`)}
+  return got}
+/* 🛷 Le Traîneau du Père Noël : livre chaque cadeau dans la bonne cheminée. Rodrigo : calcul mental et tables. Émilie : compter les cadeaux */
+function traineau(k){k=kidOf(k.id)||k;const pr=little(k),GOAL=pr?6:8;let done=0,hearts=3,lock=false,cur=null,last='',miss=[];
+  openSheet(`<div class="game"><h3>🛷 Le Traîneau du Père Noël</h3><p class="note">${pr?'Touche la maison qui veut le bon nombre de cadeaux !':'Calcule, puis touche la maison avec la bonne réponse : le cadeau tombe dans sa cheminée !'}</p>
+    <div class="trsc" id="trsc"><div class="trsl" id="trsl"><img class="trrn" src="img/tr-renne.webp" alt=""><div class="trsk"><div class="trmo">${monster(k,{expr:'happy',lv:Math.max(level(xpOf(k)),2)})}</div><img src="img/tr-traineau.webp" alt=""></div></div>
+      <div class="trhs" id="trhs"></div><div id="trfx"></div></div>
+    <div class="hp"><span id="trh"></span><span id="trd"></span></div><p class="tq" id="trq"></p>
+    <div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`);
+  const upd=()=>{$('#trh').innerHTML=pr?'':'❤️'.repeat(hearts)+'🤍'.repeat(3-hearts);$('#trd').innerHTML=`🎁 ${done} / ${GOAL}`};
+  const W=[3,4,6,6,7,7,8,8,9,9];
+  const gen=()=>{if(pr){const a=1+Math.floor(Math.random()*5),o=shuffle([1,2,3,4,5].filter(x=>x!==a)).slice(0,2);return {q:`La maison qui veut ${a} cadeau${a>1?'x':''} !`,say:`Trouve la maison qui veut ${a} cadeau${a>1?'x':''}`,a,opts:shuffle([a,...o]),lab:v=>'🎁'.repeat(v)}}
+    const t=Math.floor(Math.random()*5);let q,a,w;
+    if(t<2){const x=W[Math.floor(Math.random()*W.length)],y=2+Math.floor(Math.random()*8);q=`${x} × ${y}`;a=x*y;w=[x*(y+1),x*(y-1),a+2,a-2,(x+1)*y]}
+    else if(t===2){const x=12+Math.floor(Math.random()*70),y=11+Math.floor(Math.random()*28);q=`${x} + ${y}`;a=x+y;w=[a+10,a-10,a+1,a-1]}
+    else if(t===3){const x=41+Math.floor(Math.random()*55),y=12+Math.floor(Math.random()*28);q=`${x} − ${y}`;a=x-y;w=[a+10,a-10,a+2,x+y]}
+    else{const x=2+Math.floor(Math.random()*48),m=Math.random()<.5?10:100;q=`${x} × ${m}`;a=x*m;w=[x*(m===10?100:10),a+m,x+m]}
+    const o=[...new Set(w.filter(v=>v>0&&v!==a))];return {q:`${q} = ?`,say:q.replace('×','fois').replace('−','moins'),a,opts:shuffle([a,...shuffle(o).slice(0,2)]),lab:v=>String(v)}};
+  const next=()=>{if(!game||!$('#trq'))return;let c;do c=gen();while(c.q===last&&!pr);last=c.q;cur=c;lock=false;
+    $('#trq').textContent=c.q;$('#trhs').innerHTML=c.opts.map((v,i)=>`<button class="trho" data-tr="${v}"><span class="trlb">${c.lab(v)}</span><img src="img/tr-maison-${i%2?'b':'r'}.webp" alt=""></button>`).join('');say(c.say)};
+  const drop=btn=>{const sc=$('#trsc'),g=document.createElement('img');g.src='img/tr-cadeau-v.webp';g.className='trgift';const r0=sc.getBoundingClientRect(),r1=btn.getBoundingClientRect();
+    g.style.left=(r1.left-r0.left+r1.width/2-16)+'px';g.style.top='70px';$('#trfx').appendChild(g);requestAnimationFrame(()=>{g.style.top=(r1.top-r0.top+8)+'px';g.style.opacity='.2'});setTimeout(()=>g.remove(),900)};
+  $('#trhs').onclick=e=>{const b=e.target.closest('[data-tr]');if(!b||lock||!cur)return;const ok=+b.dataset.tr===cur.a;
+    if(ok){lock=true;b.classList.add('ok');drop(b);SFX.ding();buzz(30);done++;upd();
+      if(done>=GOAL){setTimeout(()=>gameEnd(k,'traineau',true,pr?3:1+hearts,`Tous les cadeaux sont livrés ! ${miss.length?'À revoir : '+[...new Set(miss)].join(', ')+'.':'Sans une seule erreur, champion !'}`),1100);return}
+      setTimeout(next,1000)}
+    else{b.classList.add('no');SFX.no();buzz([60,40,60]);if(pr){say('Essaie encore !');setTimeout(()=>b.classList.remove('no'),600);return}
+      lock=true;hearts--;miss.push(`${cur.q.replace(' = ?','')} = ${cur.a}`);upd();$('#trhs').querySelectorAll('[data-tr]').forEach(x=>{if(+x.dataset.tr===cur.a)x.classList.add('ok')});
+      if(hearts<=0){setTimeout(()=>gameEnd(k,'traineau',false,1,`Le traîneau doit rentrer. À revoir : ${[...new Set(miss)].join(', ')}.`),1400);return}
+      setTimeout(next,1600)}};
+  game={stop(){try{speechSynthesis.cancel()}catch(e){}}};upd();setTimeout(next,600)}
+/* bouton permanent (maison et école) : l'atelier se rouvre quand on veut */
+function noelBtn(k){if(!k||!noelOn())return '';const n=noelOf(k),q=noelNeed(k),dn=noelDone(k),op=!!n.box[today2()],st=noelSteps(k),ok=st.filter(x=>x[0]).length;
+  return `<button class="nlbtn${dn&&!op?' gift':''}" data-noel="pop"><img src="${noelElf(k)}" alt=""><span><b>🎄 Atelier du Père Noël</b><small>${dn?(op?`Mission réussie ✅ · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''}`:'🎁 Ton cadeau t’attend !'):`Mission : ${ok} / ${st.length} · touche pour continuer`}</small></span></button>`}
 /* la fenêtre du lutin s'ouvre une fois par jour à l'arrivée dans la maison */
 function noelAuto(k){if(!noelOn()||!k)return;const n=noelOf(k);if(n.seen===n.d)return;
   setTimeout(()=>{const kk=kidOf(k.id);if(!kk||tab!=='monstre'||petKid!==kk.id||!$('#dlg').hidden||game)return;const m=noelOf(kk);if(m.seen===m.d)return;m.seen=m.d;commit(false);noelPop(kk)},1400)}
@@ -1785,7 +1837,7 @@ function runner(k){
     raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
-function startGame(k,g){noelStart(k,g);({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues})[g](k);try{gameBg(g)}catch(e){}}
+function startGame(k,g){noelStart(k,g);({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
 
 
 /* ================= ÉCOLE ================= */
@@ -3469,7 +3521,7 @@ document.addEventListener('click',e=>{
   if(d.calm){const kk=k||S.kids[0];if(!kk)return;if(d.calm==='plans')return plansEdit(kk);if(d.calm==='review')return plansReview(kk);if(d.calm==='signals')return signalsEdit(kk);if(d.calm==='debrief')return debrief(kk);if(d.calm==='mission')return missionWeekEdit(kk);if(d.calm==='wday'){askMission(kk,'semaine');return}if(d.calm==='meteo')meteo(kk);if(d.calm==='sos')calmBox(kk);if(d.calm==='feu')feu(kk);if(d.calm==='histoires')histoires(kk);return}
   if(d.mis&&k){askMission(k,d.mis);return}
   if(d.mv2){const[kid,pid,ok]=d.mv2.split('|');validateMission(kid,pid,ok==='1');return}
-  if(d.noel&&k){const a=d.noel;if(a==='les'){const L=noelLes(k);closeSheet();if(L)setTimeout(()=>monLesson(kidOf(k.id),L[0]),120);return}if(a==='cal')return noelCal(k);if(a==='pop')return noelPop(k);if(a==='open')return noelOpen(k);if(a==='bg'){k.noelBg=k.noelBg?0:1;commit();renderPet();noelCal(k);return}return}
+  if(d.noel&&k){const a=d.noel;if(a==='les'){const L=noelLes(k);closeSheet();if(L)setTimeout(()=>monLesson(kidOf(k.id),L[0]),120);return}if(a==='cal')return noelCal(k);if(a==='pop')return noelPop(k);if(a==='open')return noelOpen(k);if(a==='bon'){gate(()=>{const kk=kidOf(k.id);if(kk.noelBon){kk.noelBon.ok=1;commit()}noelCal(kk)});return}if(a==='bg'){k.noelBg=k.noelBg?0:1;commit();renderPet();noelCal(k);return}return}
   if(d.quest){const kk=k||S.kids[0];if(kk)questMap(kk);return}
   if(d.les){const kk=k||S.kids[0];if(kk)openSkill(kk,d.les);return}
   if(d.act==='sess'){closeSheet();startSession();return}
@@ -3482,7 +3534,7 @@ document.addEventListener('click',e=>{
   if(d.act==='decoreset'&&k){k.decoPos={};commit();return}
   if(d.wc&&k){toiletSeq(k);return}
   if(d.poop&&k){mat(k);const p=petOf(k),r=b.getBoundingClientRect(),br=$('#petbox').getBoundingClientRect();p.poops=p.poops.filter(x=>x.id!==d.poop);if(!p.poops.length)setTimeout(()=>mochiTalk('clean',1),400);p.j=Math.min(100,p.j+3);SFX.pop();for(let i=0;i<5;i++)fx('spark',r.left-br.left+r.width/2+(Math.random()*40-20),r.top-br.top+r.height/2+(Math.random()*30-15),SPARK);setTimeout(()=>commit(),300);return}
-  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if(NOEL_FX.has(a.id)&&!owned(k,a.id))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}const kb=kidOf(k.id)||k;kb.equip=kb.equip||{};kb.equip[a.slot]=a.id}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
+  if(d.acc&&k){const a=accList(k).find(x=>x.id===d.acc);if(!a||a.lv>level(xpOf(k)))return;if((NOEL_FX.has(a.id)||NOEL_SK.has(a.id))&&!owned(k,a.id))return;if(!owned(k,a.id)){if(!buy(k,a)){wardrobe();return}const kb=kidOf(k.id)||k;kb.equip=kb.equip||{};kb.equip[a.slot]=a.id}else{k.equip=k.equip||{};if(k.equip[a.slot]===a.id)delete k.equip[a.slot];else k.equip[a.slot]=a.id;SFX.pop()}
     if(owned(k,a.id)&&!(k.equip||{})[a.slot]&&!a.slot.startsWith('fx')){k.equip=k.equip||{};k.equip[a.slot]=a.id}
     commit(false);pendingRender=true;wardrobe();return}
   if(d.dec&&k){const it=DECO.find(x=>x.id===d.dec);if(!it||it.lv>level(xpOf(k)))return;if(!owned(k,it.id)){if(!buy(k,it)){decoSheet();return}}else{k.decoOff=k.decoOff||{};k.decoOff[it.id]=!k.decoOff[it.id];SFX.pop()}commit(false);pendingRender=true;decoSheet();return}
