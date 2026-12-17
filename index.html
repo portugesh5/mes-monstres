@@ -1241,7 +1241,7 @@ function renderPet(){
 }
 
 /* ---------- feuilles ---------- */
-function openSheet(html){$('#sheet').innerHTML=html;$('#dlg').hidden=false}
+function openSheet(html){const bb=$('#bubble');if(bb)bb.remove();$('#sheet').innerHTML=html;$('#dlg').hidden=false}
 /* les données du serveur s'appliquent tout de suite (comme avant) ; les leçons et tests relisent l'enfant à jour avant d'écrire, rien ne se perd */
 /* synchro sans perte : base = dernier état partagé avec le serveur. Ce qui a changé ici depuis la base est gardé,
    le reste vient du serveur ; les points et l'XP s'additionnent, le journal se fusionne par id. */
@@ -1481,7 +1481,7 @@ function noelOf(k){k=kidOf(k.id)||k;const d=today2();let n=k.noel;if(!n||typeof 
   if(n.d!==d){n.d=d;n.l=0;n.g=0;n.gf=0}return n}
 const noelNeed=k=>little(k)?{l:1,g:1}:{l:noelPre()?1:2,g:0};
 const noelDone=k=>{const n=noelOf(k),q=noelNeed(k);return num(n.l)>=q.l&&num(n.gf)>=q.g};
-const noelAllow=k=>{const n=noelOf(k),q=noelNeed(k);return noelDone(k)?NOEL.games+NOEL.extra*Math.max(0,num(n.l)-q.l):NOEL.free};
+const noelAllow=k=>{const n=noelOf(k),q=noelNeed(k);if(!noelDone(k)&&q.g&&num(n.l)>=q.l)return Math.max(NOEL.free,num(n.g)+1);return noelDone(k)?NOEL.games+NOEL.extra*Math.max(0,num(n.l)-q.l):NOEL.free};
 const noelLeft=k=>Math.max(0,noelAllow(k)-num(noelOf(k).g));
 const noelCount=k=>Object.keys(noelOf(k).box).filter(x=>x>=NOEL.from&&x<=NOEL.to).length;
 /* bloque un jeu non scolaire quand les parties du jour sont finies : vrai = bloqué (le ruban s'affiche) */
@@ -1496,12 +1496,12 @@ function noelLes(k){const LL=mlList(k),st=mlState(k);const todo=LL.find(l=>num((
 const noelElf=k=>`img/nl-lutin-${little(k)?'e':'r'}.webp`,noelBgPic=k=>`img/atelier-${little(k)?'e':'r'}.webp`;
 function noelSteps(k){const n=noelOf(k),q=noelNeed(k),pr=little(k),L=[];
   for(let i=0;i<q.l;i++)L.push([num(n.l)>i,pr?'Une leçon avec ton monstre':(i?'Une 2e leçon':'Une leçon de 4e')]);
-  if(q.g)L.push([num(n.gf)>=1,'Finir un petit jeu']);
+  if(q.g)L.push([num(n.gf)>=1,'Jouer à un jeu jusqu’à la fin 🎮']);
   return L}
 function noelPop(k){k=kidOf(k.id)||k;if(!noelOn())return;const pr=little(k),n=noelOf(k),done=noelDone(k),d=today2(),opened=!!n.box[d],inR=d>=NOEL.from&&d<=NOEL.to,L=noelLes(k),left=noelLeft(k);
-  const nm=esc(k.name);
+  const nm=esc(k.name),stp=noelSteps(k),lesOk=stp.filter(x=>!/jeu/.test(x[1])).every(x=>x[0]),gameTodo=!done&&lesOk&&stp.some(x=>!x[0]&&/jeu/.test(x[1]));
   const msg=done?(opened?`Bravo ${nm} ! Le Père Noël est fier de toi. Reviens demain pour la suite.`:`Mission réussie, ${nm} ! Ton cadeau t’attend.`)
-    :pr?`Coucou ${nm} ! Le Père Noël a besoin de toi. Fais ta mission et tu gagnes des parties de jeu et un cadeau !`
+    :pr?(gameTodo?`Bravo ${nm}, ta leçon est faite ! Maintenant, choisis un jeu et joue jusqu’à la fin. Après, ton cadeau s’ouvre !`:`Coucou ${nm} ! Le Père Noël a besoin de toi. Fais une leçon, puis un jeu jusqu’à la fin : tu gagnes des parties de jeu et un cadeau !`)
     :`Salut ${nm} ! Le Père Noël a une mission pour toi. Réussis-la : tu débloques ${NOEL.games} parties de jeu et le cadeau du jour.`;
   openSheet(`<div class="game nlpop"><div class="nlbg" style="background-image:url(${noelBgPic(k)})"></div>
     <div class="nlhead"><img class="nlelf" src="${noelElf(k)}" alt=""><div class="nlbub">${msg}</div></div>
@@ -1510,7 +1510,9 @@ function noelPop(k){k=kidOf(k.id)||k;if(!noelOn())return;const pr=little(k),n=no
       <div class="note" style="margin-top:6px">🎮 Parties de jeu restantes : <b>${left}</b>${done?` · chaque leçon en plus = +${NOEL.extra} parties`:' (avant la mission : '+NOEL.free+' partie gratuite)'}</div></div>
     <div class="acts" style="justify-content:center;flex-wrap:wrap">
       ${done&&!opened&&inR?`<button class="btn pink" data-noel="open"><img class="nlic" src="img/nl-cadeau.webp" alt=""> Ouvrir mon cadeau</button>`:''}
-      ${L?`<button class="btn ${done?'light':'pink'}" data-noel="les">📚 ${done?'Une leçon en plus':'Faire ma leçon'}</button>`:''}
+      ${L&&!lesOk?`<button class="btn ${done?'light':'pink'}" data-noel="les">📚 ${done?'Une leçon en plus':'Faire ma leçon'}</button>`:''}
+      ${gameTodo?`<button class="btn pink" data-noel="play">🎮 Choisir un jeu</button>`:''}
+      ${L&&lesOk&&!done?`<button class="btn light" data-noel="les">📚 Une leçon en plus</button>`:''}
       <button class="btn light" data-noel="cal">🗓️ Mon calendrier</button>
       <button class="link" data-close="1">Plus tard</button></div>
     ${L?`<p class="note" style="text-align:center">Leçon conseillée : ${L[2]||'📚'} ${esc(L[1])}</p>`:''}</div>`);
@@ -3308,7 +3310,7 @@ const TALK={
 let talkT=0,talkHide=0,talkLast=0;
 function sayPtFr(pt,fr,both){if(!S||!S.sound)return;try{speechSynthesis.cancel();const mk=(t,l,r)=>{const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.pitch=1.25;u.volume=[.55,.8,1][S.vol??1]??.8;const lg=l.toLowerCase(),v=VOICES.find(v=>(v.lang||'').toLowerCase().replace('_','-')===lg)||VOICES.find(v=>(v.lang||'').toLowerCase().startsWith(lg.slice(0,2)));if(v)u.voice=v;return u};speechSynthesis.speak(mk(pt,'pt-PT',.8));if(both)speechSynthesis.speak(mk(fr,'fr-FR',.9))}catch(e){}}
 function mochiTalk(key,force){
-  if(tab!=='monstre'||game||!$('#dlg').hidden&&!force)return;const k=kidOf(petKid),box=$('#petbox');if(!k||!box||level(xpOf(k))<2)return;
+  if(tab!=='monstre'||game||!$('#dlg').hidden)return;const k=kidOf(petKid),box=$('#petbox');if(!k||!box||level(xpOf(k))<2)return;
   if(!force&&Date.now()-talkLast<5000)return;talkLast=Date.now();
   const [pt,fr,em]=TALK[key](k),lit=little(k);let b=$('#bubble');if(!b){b=document.createElement('button');b.id='bubble';b.className='bubble';document.body.appendChild(b)}
   const r=box.getBoundingClientRect();b.style.left=Math.max(8,r.left+r.width*.56)+'px';b.style.top=Math.max(8,r.top+12)+'px';b.style.maxWidth=Math.min(190,r.width*.42)+'px';
@@ -3521,7 +3523,7 @@ document.addEventListener('click',e=>{
   if(d.calm){const kk=k||S.kids[0];if(!kk)return;if(d.calm==='plans')return plansEdit(kk);if(d.calm==='review')return plansReview(kk);if(d.calm==='signals')return signalsEdit(kk);if(d.calm==='debrief')return debrief(kk);if(d.calm==='mission')return missionWeekEdit(kk);if(d.calm==='wday'){askMission(kk,'semaine');return}if(d.calm==='meteo')meteo(kk);if(d.calm==='sos')calmBox(kk);if(d.calm==='feu')feu(kk);if(d.calm==='histoires')histoires(kk);return}
   if(d.mis&&k){askMission(k,d.mis);return}
   if(d.mv2){const[kid,pid,ok]=d.mv2.split('|');validateMission(kid,pid,ok==='1');return}
-  if(d.noel&&k){const a=d.noel;if(a==='les'){const L=noelLes(k);closeSheet();if(L)setTimeout(()=>monLesson(kidOf(k.id),L[0]),120);return}if(a==='cal')return noelCal(k);if(a==='pop')return noelPop(k);if(a==='open')return noelOpen(k);if(a==='bon'){gate(()=>{const kk=kidOf(k.id);if(kk.noelBon){kk.noelBon.ok=1;commit()}noelCal(kk)});return}if(a==='bg'){k.noelBg=k.noelBg?0:1;commit();renderPet();noelCal(k);return}return}
+  if(d.noel&&k){const a=d.noel;if(a==='les'){const L=noelLes(k);closeSheet();if(L)setTimeout(()=>monLesson(kidOf(k.id),L[0]),120);return}if(a==='play'){closeSheet();setTimeout(playSheet,150);return}if(a==='cal')return noelCal(k);if(a==='pop')return noelPop(k);if(a==='open')return noelOpen(k);if(a==='bon'){gate(()=>{const kk=kidOf(k.id);if(kk.noelBon){kk.noelBon.ok=1;commit()}noelCal(kk)});return}if(a==='bg'){k.noelBg=k.noelBg?0:1;commit();renderPet();noelCal(k);return}return}
   if(d.quest){const kk=k||S.kids[0];if(kk)questMap(kk);return}
   if(d.les){const kk=k||S.kids[0];if(kk)openSkill(kk,d.les);return}
   if(d.act==='sess'){closeSheet();startSession();return}
