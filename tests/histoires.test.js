@@ -26,11 +26,13 @@ for (const s of H.LIST) {
   if (!s.apres || !s.apres.mal || !s.apres.bien) bad(w + "apres {mal,bien}");
   if (!O.has(s.outil)) bad(w + "outil inconnu " + s.outil);
   const ch = s.mise && s.mise.ch;
-  if (!s.mise || !s.mise.s || !Array.isArray(ch) || ch.length !== 3 || ch.filter(c => c[0] === 1).length !== 1 || ch.some(c => !c[1] || !c[2])) bad(w + "mise : 3 choix dont 1 juste, avec retour");
+  if (!s.mise || !s.mise.s || !Array.isArray(ch) || (ch.length !== 3 && ch.length !== 4) || ch.filter(c => c[0] === 1).length !== 1 || ch.some(c => !c[1] || !c[2])) bad(w + "mise : 3 ou 4 choix dont 1 juste, avec retour");
   else { const L = ch.map(c => c[1].length); if (Math.max(...L) / Math.min(...L) >= 2.2) bad(w + "longueurs des choix trop différentes " + L); }
 }
 const longest = H.LIST.filter(s => { const ch = s.mise.ch, mx = Math.max(...ch.map(c => c[1].length)); return ch.find(c => c[0] === 1)[1].length === mx; }).length;
 if (longest > H.LIST.length * 0.45) bad("la bonne réponse est la plus longue dans " + longest + "/" + H.LIST.length + " histoires (max 45 %) : elle se devine");
+const almost = H.LIST.filter(s => s.mise.ch.length === 4).length;
+if (almost < H.LIST.length / 3) bad("au moins un tiers des mises avec un 4e choix « presque » tentant (" + almost + "/" + H.LIST.length + ")");
 for (const t of TH) if ((per[t] || 0) < 4) bad("thème " + t + " : au moins 4 (" + (per[t] || 0) + ")");
 console.log(fail ? fail + " problème(s)" : "OK : " + H.LIST.length + " histoires, " + H.OUTILS.length + " outils");
 process.exit(fail ? 1 : 0);

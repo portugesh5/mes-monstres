@@ -47,6 +47,23 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   ok(/histoire/i.test(await p.locator("[data-crise]").first().textContent()), "le bouton propose une histoire");
   ok(!/undefined/.test(await p.locator(".crhero").textContent()), "le nom de l'outil s'affiche (pas « undefined »)");
 
+  // double toucher : jamais de choix fait tout seul
+  const dbl = async sel => { const bb = await p.locator(sel).first().boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; await p.touchscreen.tap(x, y); await p.waitForTimeout(90); await p.touchscreen.tap(x, y); await p.waitForTimeout(500); };
+  await T(`kidOf('rodrigo').plans=[]`);
+  await open("rodrigo"); await tap("#sgo"); await findOk("[data-em]"); await tap("#snext"); await tap("[data-moi] >> nth=0"); await tap("#snext");
+  await dbl("#sparent");
+  ok(await p.locator("[data-par].sel").count() === 0, "double toucher sur « C’est Papa ou Maman » : aucun choix fait tout seul");
+  await tap("[data-par='conseil']"); await tap("#snext"); await tap("#snext"); await findOk("[data-mc]");
+  await dbl("#snext");
+  ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').plans||[])`)).length === 0, "double toucher sur « Terminer » : pas de plan ajouté sans le demander");
+  await T(`closeSheet()`);
+
+  // état abîmé : pas de plantage
+  await T(`kidOf('rodrigo').hist={seen:5,log:{}}`);
+  await open("rodrigo");
+  ok(await p.locator("#sheet .story").count() === 1, "historique abîmé : une histoire s’ouvre quand même");
+  await T(`closeSheet();kidOf('rodrigo').hist={seen:[HIST.LIST[0].id],log:[]}`);
+
   // fermer en plein milieu : rien d'enregistré à moitié
   await open("rodrigo"); await tap("#sgo"); await T(`closeSheet()`);
   ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').hist)`)).seen.length === 1, "fermer en plein milieu n'enregistre rien");
