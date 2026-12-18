@@ -1168,7 +1168,7 @@ const PAGES={
       <p class="note" style="text-align:center">Chaque activité réussie rapporte des bons points (maximum ${S.eduCap} par jour).</p>`;
   },
   calme(){const k=kidOf(petKid)||S.kids[0];if(!k)return '';const old=(little(k)?calmePage():behPage(k)).replace(kidChips(),'').replace(/<h1 class="hello"[^>]*>.*?<\/h1>/,'');
-    return `${kidChips()}<h1 class="hello" style="margin:6px 0 12px;font-size:clamp(24px,6.5vw,32px)">${little(k)?'Aide ton mochi':'Aide ton mochi à se calmer'}</h1>${crisisHero(k)}<details class="glass sec more"><summary>Mes autres outils calme</summary>${old}</details>`},
+    return `${kidChips()}<h1 class="hello" style="margin:6px 0 12px;font-size:clamp(24px,6.5vw,32px)">${little(k)?'Aide ton mochi':'Les histoires de ton mochi'}</h1>${crisisHero(k)}<details class="glass sec more"><summary>Mes autres outils calme</summary>${old}</details>`},
   cadeaux(){
     if(!S.kids.length)return '';
     const k=kidOf(petKid);
@@ -2226,7 +2226,7 @@ const CRISES_P=[
 ];
 const crisesOf=k=>little(k)?CRISES_P:CRISES_G;
 const toolsOf=k=>little(k)?TOOLS_P:TOOLS_G;
-const toolName=id=>([...TOOLS_G,...TOOLS_P].find(t=>t[0]===id)||[0,id])[1];
+const toolName=id=>([...TOOLS_G,...TOOLS_P,...((window.HIST&&HIST.OUTILS)||[])].find(t=>t[0]===id)||[0,id])[1];
 /* le mochi fait 1 ou 2 crises par jour, à des moments tirés au hasard (15h-17h30, puis une fois sur deux 17h30-19h30) ; calmé = calme jusqu'à la suivante */
 function crisisSlots(k){const d=today();let h=0;for(const ch of k.id+d)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1103515245+12345)>>>0;return (h>>>8)/16777216};
   const t=[15*60+r()*150];if(r()<.5)t.push(17.5*60+r()*120);return t}
@@ -2238,6 +2238,14 @@ function crisisMon(k,emo,lvl){const ex=lvl<=1?'love':CRI_IMG&&emo==='colere'?'an
 function thermo(lvl){return `<div class="therm" aria-label="Niveau de crise ${lvl} sur 5">${MOODS_G.map((m,i)=>`<i style="--k:${m.c}" class="${i<lvl?'on':''}"></i>`).join('')}<small>${lvl>=5?'Tempête !':lvl>=4?'Très fâché':lvl>=3?'Agité':lvl>=2?'Ça va mieux':'Calme'}</small></div>`}
 function crisisHero(k){
   const pr=little(k),c=k.crisis||{},name=esc(k.mname||'ton mochi'),pend=crisisPending(k),pw=k.myPower,T=k.taught||{},n=Object.values(T).reduce((a,b)=>a+num(b),0);
+  /* le grand : les histoires et ses outils de ninja (histoires.js) */
+  if(!pr&&window.HIST){const O=k.otl||{},seen=((k.hist||{}).seen||[]).length;
+    const pow=HIST.OUTILS.map(t=>`<div class="cpow ${O[t[0]]?'cpon':''}"><span class="lci" style="font-size:30px;display:grid;place-items:center">${t[2]}</span><b>${esc(t[1])}</b><small>${O[t[0]]?`Essayé ${O[t[0]]} fois`:'À découvrir'}</small></div>`).join('');
+    return `<div class="glass crhero ${pend?'alert':''}" style="--c:${col(k.color)}">
+    ${pend?`<div class="crtop">⚠️ ${name} est tout tracassé…</div>${crisisMon(k,'triste',4)}<p class="f" style="font-size:20px;margin:4px 0">Il a besoin de te raconter quelque chose.</p><button class="btn pink big needw" data-crise="go">J’écoute son histoire</button>`
+      :`${crisisMon(k,'joie',1)}<p class="f" style="font-size:19px;margin:4px 0">${c.tool?`Merci ! Aujourd’hui, on a trouvé : <b>${esc(toolName(c.tool))}</b>.`:'Ça va bien aujourd’hui, merci !'}</p><button class="btn light needw" data-crise="go">Une autre histoire</button>`}
+  </div>
+  <div class="glass sec"><h2>Mes outils de ninja</h2><p class="note" style="margin:0 0 8px">${seen?`${seen} histoire${seen>1?'s':''} écoutée${seen>1?'s':''} sur ${HIST.LIST.length}.`:'Écoute les histoires de ton mochi pour découvrir tes outils.'}</p><div class="cpows">${pow}</div></div>`}
   const pow=toolsOf(k).map(t=>`<div class="cpow ${T[t[0]]?'cpon':''} ${pw===t[0]?'cpme':''}"><img class="lci" src="img/tl2-${t[0]}.webp" alt=""><b>${esc(t[1])}</b><small>${T[t[0]]?`Montré ${T[t[0]]} fois`:'À découvrir'}</small>${pw===t[0]?'<em>⭐ mon super-pouvoir</em>':''}</div>`).join('');
   return `<div class="glass crhero ${pend?'alert':''}" style="--c:${col(k.color)}">
     ${pend?`<div class="crtop">⚠️ ${pr?'Oh non !':'Alerte !'} ${name} fait une crise !</div>${crisisMon(k,'colere',5)}<p class="f" style="font-size:20px;margin:4px 0">${pr?'Viens vite l’aider à se calmer !':'Toi seul peux l’aider à se calmer.'}</p><button class="btn pink big needw" data-crise="go">${pr?'J’arrive !':'J’y vais !'}</button>`
@@ -2315,7 +2323,7 @@ function story(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const frame=(title,body,f=face)=>{sh().innerHTML=`<div class="game crise story"><h3>${title}</h3>${thermo(lvl)}<div class="cstage">${crisisMon(k,f,lvl)}</div>${body}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`};
   const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
   /* 1. le récit */
-  const s1=()=>{frame(esc(s.titre),`<div class="cbub" style="text-align:left">${s.recit.map(esc).join(' ')}</div><p class="note">${esc(name)} te raconte ce qui lui est arrivé aujourd’hui.</p><div class="acts" style="justify-content:center"><button class="btn pink" id="sgo">Je t’écoute, et alors ?</button></div>`);
+  const s1=()=>{frame(esc(s.titre),`<div class="cbub" style="text-align:left">${s.recit.map(esc).join(' ')}</div><p class="note">${esc(name.charAt(0).toUpperCase()+name.slice(1))} te raconte ce qui lui est arrivé aujourd’hui.</p><div class="acts" style="justify-content:center"><button class="btn pink" id="sgo">Je t’écoute, et alors ?</button></div>`);
     say(s.recit.join(' '));on('sgo',s2)};
   /* 2. ce qu'il ressent : une ou deux émotions justes, puis l'iceberg */
   const s2=()=>{frame('Qu’est-ce qu’il ressentait ?',`<p class="note">Regarde sous la colère : souvent, il y a autre chose. Touche ce qu’il ressentait vraiment.</p><div class="emos semos">${HIST.EMO.map(e=>`<button class="emo" data-em="${e[0]}"><span style="font-size:26px">${e[2]}</span>${esc(e[1])}</button>`).join('')}</div><div id="fb" class="fb"></div><div id="sn2"></div>`);
@@ -2352,7 +2360,7 @@ function story(k){FL=PR(kidOf(k.id)||k)?'p':'b';
     const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={...(kk.crisis||{}),d,ids:ids.includes(s.id)?ids:[...ids,s.id],tool:s.outil};
     const got=calmPts(kk,2,'Histoire du mochi');game=null;pendingRender=true;SFX.win();
     const canPlan=(kk.plans||[]).length<3&&!(kk.plans||[]).some(p=>p.alors===ot[1]);
-    sh().innerHTML=`<div class="game crise story"><h3>Merci ${esc(k.name)} ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:19px">${esc(name)} se sent mieux : tu l’as aidé à comprendre.</p><div class="pwcard"><small>Ton outil</small><b>${ot[2]} ${esc(ot[1])}</b></div><p class="note">${got?`+${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center">${canPlan?`<button class="btn light" id="splan">Ajouter à mes plans</button>`:''}<button class="btn pink" data-close="1">Super !</button></div></div>`;
+    sh().innerHTML=`<div class="game crise story"><h3>Merci ${esc(k.name)} ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:19px">${esc(name.charAt(0).toUpperCase()+name.slice(1))} se sent mieux : tu l’as aidé à comprendre.</p><div class="pwcard"><small>Ton outil</small><b>${ot[2]} ${esc(ot[1])}</b></div><p class="note">${got?`+${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center">${canPlan?`<button class="btn light" id="splan">Ajouter à mes plans</button>`:''}<button class="btn pink" data-close="1">Super !</button></div></div>`;
     say(name+' se sent mieux. Ton outil : '+ot[1]);
     on('splan',()=>{const x=kidOf(k.id)||k;x.plans=x.plans||[];if(x.plans.length<3)x.plans.push({si:s.titre,alors:ot[1]});commit(false);const b=$('#splan');if(b){b.disabled=true;b.textContent='✓ Ajouté à mes plans'}toast('Plan ajouté : si « '+s.titre+' », alors '+ot[1])})};
   openSheet('');s1();

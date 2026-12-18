@@ -41,6 +41,12 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   ok(s.pl >= 1, "le plan Si… alors… est ajouté");
   ok(s.pts > pts0, "des bons points sont gagnés");
 
+  // écran Calme du grand : ses outils de ninja
+  await T(`closeSheet();petKid='rodrigo';tab='calme';render()`); await p.waitForTimeout(400);
+  ok(/Essayé 1 fois/.test(await p.locator(".cpows").textContent()), "l'écran Calme montre l'outil essayé");
+  ok(/histoire/i.test(await p.locator("[data-crise]").first().textContent()), "le bouton propose une histoire");
+  ok(!/undefined/.test(await p.locator(".crhero").textContent()), "le nom de l'outil s'affiche (pas « undefined »)");
+
   // fermer en plein milieu : rien d'enregistré à moitié
   await open("rodrigo"); await tap("#sgo"); await T(`closeSheet()`);
   ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').hist)`)).seen.length === 1, "fermer en plein milieu n'enregistre rien");
