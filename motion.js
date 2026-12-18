@@ -163,6 +163,10 @@ ${CFG.css || ""}`;
   /* ---------- 5 Skeleton handoff ---------- */
   function skel(img) {
     if (img._mSk || img.complete || img.width && img.width < 28) return; img._mSk = 1;
+    // une image en cache se décode en quelques ms : on ne touche à rien (sinon elle clignote)
+    setTimeout(() => { if (img.complete || !img.isConnected) return; skelOn(img); }, 180);
+  }
+  function skelOn(img) {
     img.classList.add("m-sk");
     const done = () => { img.classList.remove("m-sk"); if (!RM) { img.classList.add("m-in"); setTimeout(() => img.classList.remove("m-in"), 500); } };
     img.addEventListener("load", done, { once: true }); img.addEventListener("error", () => img.classList.remove("m-sk"), { once: true });
