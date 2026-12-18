@@ -1077,6 +1077,7 @@ function evoAnim(k,from,to,newsTxt){
 function evoCheck(){const k=kidOf(petKid);if(!k)return;const lv=level(xpOf(k)),st=stageOf(lv);
   if(k.evoSeen==null){k.evoSeen=!PR(k)?Math.max(0,st-1):st;saveLocal()}
   if(st>num(k.evoSeen)&&st>0&&$('#dlg').hidden&&!lvQueue.length){const from=Math.max(1,STAGES[st-1][1]);k.evoSeen=st;commit(false);setTimeout(()=>{if($('#dlg').hidden)evoAnim(k,from,lv,'')},700)}}
+window.__SFX=SFX; // vivid.js : confettis et danse sur SFX.win / SFX.level
 function nextLevel(){
   const it=lvQueue.shift();if(!it)return;const[id,from,to]=it,k=kidOf(id);if(!k)return nextLevel();
   const evolved=stageOf(to)>stageOf(from);

@@ -128,5 +128,67 @@ ${CFG.css || ""}`;
   });
   function start() { counters(); mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] }); }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+  /* ---------- v2 (2026-12-18) : confettis, danse de victoire, jauges des cadeaux, le mochi te suit des yeux ---------- */
+  const st2 = document.createElement("style"); st2.textContent = `
+.vv-conf{position:fixed;z-index:100000;pointer-events:none;width:9px;height:14px;border-radius:2px}
+.vv-gauge{display:block;height:7px;margin-top:5px;border-radius:99px;background:rgba(120,90,160,.14);overflow:hidden}
+.vv-gauge i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb3d1,#ff6fae);box-shadow:0 0 8px rgba(255,111,174,.6);transition:width 1.1s cubic-bezier(.3,1.2,.4,1)}
+.vv-gauge.close i{background:linear-gradient(90deg,#ffd36b,#ff9f43);animation:vvClose 1.2s ease-in-out infinite}
+@keyframes vvClose{50%{filter:brightness(1.25)}}
+#petsvg .mon ellipse[rx="6.5"],#petsvg .mon ellipse[rx="6.5"]+circle{transition:transform .18s ease-out}
+@media (prefers-reduced-motion:reduce){.vv-gauge i{transition:none}}`;
+  document.head.appendChild(st2);
+  const COLS = ["#ff6fae", "#ffd36b", "#7bd389", "#6fb7ff", "#b38cff", "#ff9f43"];
+  function confetti(n) {
+    if (RM) return;
+    for (let i = 0; i < (n || 90); i++) {
+      const c = document.createElement("div"); c.className = "vv-conf"; c.style.background = COLS[i % COLS.length];
+      const fromLeft = i % 2 === 0, x0 = fromLeft ? -10 : innerWidth + 10, y0 = innerHeight * (.55 + Math.random() * .2);
+      c.style.left = x0 + "px"; c.style.top = y0 + "px"; document.body.appendChild(c);
+      const vx = (fromLeft ? 1 : -1) * (innerWidth * (.25 + Math.random() * .55)), peak = -(innerHeight * (.35 + Math.random() * .35)), fall = innerHeight * (.2 + Math.random() * .4), rot = (Math.random() - .5) * 1440;
+      const a = anim(c, [{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${vx * .6}px,${peak}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .4 }, { transform: `translate(${vx}px,${peak + fall + innerHeight * .4}px) rotate(${rot}deg)`, opacity: 0 }],
+        { duration: 1800 + Math.random() * 1200, delay: Math.random() * 250, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+      if (a) a.onfinish = () => c.remove(); else c.remove();
+    }
+  }
+  function dance() {
+    if (RM) return;
+    document.querySelectorAll(".mon").forEach(m => { const r = m.getBoundingClientRect(); if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return;
+      anim(m, [{ translate: "0 0", rotate: "0deg", scale: "1 1" }, { translate: "0 -18px", rotate: "-8deg", scale: ".95 1.08" }, { translate: "0 0", rotate: "0deg", scale: "1.1 .9" }, { translate: "0 -14px", rotate: "8deg", scale: ".96 1.06" }, { translate: "0 0", rotate: "0deg", scale: "1.06 .94" }, { translate: "0 0", rotate: "0deg", scale: "1 1" }], { duration: 1100, easing: "ease-in-out" }); });
+  }
+  try {
+    const X = window.__SFX;
+    if (X) {
+      const w0 = X.win, l0 = X.level;
+      if (w0) X.win = function () { const r = w0.apply(this, arguments); setTimeout(() => { confetti(60); dance(); }, 120); return r; };
+      if (l0) X.level = function () { const r = l0.apply(this, arguments); setTimeout(() => { confetti(120); dance(); }, 150); return r; };
+    }
+  } catch (e) {}
+  window.VIVID_FX = { confetti, dance };
+
+  /* jauges des cadeaux */
+  function gauges() {
+    document.querySelectorAll(".item .lbl small").forEach(s => {
+      if (s._vv) return; const m = s.textContent.match(/(\d+)\s*pts\s*·\s*encore\s*(\d+)/); if (!m) return; s._vv = 1;
+      const cost = +m[1], left = +m[2], pct = Math.max(2, Math.min(100, (cost - left) / cost * 100));
+      const g = document.createElement("span"); g.className = "vv-gauge" + (pct >= 75 ? " close" : ""); g.innerHTML = "<i></i>"; s.after(g);
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.firstChild.style.width = pct + "%"; }));
+    });
+  }
+  new MutationObserver(() => gauges()).observe(document.body, { childList: true, subtree: true });
+
+  /* le mochi se penche vers ton doigt (il suit aussi des yeux quand il est dessiné en SVG) */
+  let eyeT = 0;
+  const st3 = document.createElement("style"); st3.textContent = "#petsvg .mon{transition:rotate .35s cubic-bezier(.3,1.6,.5,1),translate .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 90%}"; document.head.appendChild(st3);
+  function look(x, y) {
+    const svg = document.querySelector("#petsvg .mon"); if (!svg || RM) return;
+    const r = svg.getBoundingClientRect(); if (!r.width) return;
+    const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (r.width * .8))), dy = Math.max(-1, Math.min(1, (y - (r.top + r.height * .45)) / (r.height * .8)));
+    svg.style.rotate = (dx * 6).toFixed(1) + "deg"; svg.style.translate = `${(dx * 8).toFixed(1)}px ${(dy * 4).toFixed(1)}px`;
+    svg.querySelectorAll('ellipse[rx="6.5"]').forEach(e => { e.style.transform = `translate(${dx * 3}px,${dy * 3}px)`; const h = e.nextElementSibling; if (h && h.tagName === "circle") h.style.transform = `translate(${dx * 3.6}px,${dy * 3.6}px)`; });
+    clearTimeout(eyeT); eyeT = setTimeout(() => { svg.style.rotate = ""; svg.style.translate = ""; svg.querySelectorAll('ellipse[rx="6.5"],ellipse[rx="6.5"]+circle').forEach(e => { e.style.transform = ""; }); }, 2500);
+  }
+  addEventListener("pointermove", e => look(e.clientX, e.clientY), { passive: true });
+  addEventListener("pointerdown", e => look(e.clientX, e.clientY), { passive: true });
   window.VIVID = { burst, cascade };
 })();
