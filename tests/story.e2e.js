@@ -65,8 +65,12 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await T(`closeSheet();kidOf('rodrigo').hist={seen:[HIST.LIST[0].id],log:[]}`);
 
   // fermer en plein milieu : rien d'enregistré à moitié
-  await open("rodrigo"); await tap("#sgo"); await T(`closeSheet()`);
+  await T(`crisisSlots=()=>[1];kidOf('rodrigo').crisis={}`);
+  await open("rodrigo"); await tap("#sgo"); await tap("#sheet [data-close]");
   ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').hist)`)).seen.length === 1, "fermer en plein milieu n'enregistre rien");
+  ok(await T(`crisisPending(kidOf('rodrigo'))`) === true, "histoire coupée : le mochi attend toujours son histoire");
+  await T(`tab='calme';render()`); await p.waitForTimeout(300);
+  ok(await p.locator(".crtop").count() === 1, "histoire coupée : l'alerte « tout tracassé » est toujours là");
 
   // toutes vues : on recommence sans planter
   await T(`kidOf('rodrigo').hist.seen=HIST.LIST.map(x=>x.id)`);
