@@ -1,5 +1,5 @@
-const CACHE='mes-monstres-v73';
-const FILES=['./','./index.html','./manifest.webmanifest','./mochi-192.png','./mochi-512.png','./config.js','./motion.js','./vivid.js','./neo.css'];
+const CACHE='mes-monstres-v74';
+const FILES=['./','./index.html','./manifest.webmanifest','./mochi-192.png','./mochi-512.png','./config.js','./motion.js','./vivid.js','./histoires.js','./neo.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
