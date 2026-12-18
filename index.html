@@ -292,6 +292,8 @@ html[data-theme=dark] .nlpop::before{background:linear-gradient(180deg,rgba(30,2
 @keyframes cpop{50%{transform:scale(1.25)}}
 .btn.big{font-size:20px;padding:14px 28px}
 .crise .cstage{margin:0 auto}
+.story .semos{grid-template-columns:repeat(3,1fr)!important;gap:6px}.story .semos .emo{font-size:13px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.story .ice,.story .cons,.story .pq{background:rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;font-weight:600;line-height:1.35}.story .qa.sel{outline:3px solid #8b6cf0}
 .crise .cmon{width:150px;height:150px}
 .cbub{display:inline-block;background:#fff;color:#2b2350;border:3px solid #2b2350;border-radius:18px;padding:6px 14px;font:700 17px Fredoka,Nunito,sans-serif;margin:2px auto 8px;max-width:92%}
 .therm{display:flex;gap:4px;align-items:center;justify-content:center;margin:4px 0}
@@ -631,6 +633,7 @@ img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block;border:0;
 <div class="dlg" id="dlg" hidden><div class="sheet" id="sheet"></div></div>
 <div class="dlg" id="login" hidden><div class="sheet" style="text-align:center"><h3>Synchronisation</h3><p class="note" id="lmsg">Connecte-toi avec ton compte Google pour partager les points avec l’autre parent.</p><div class="acts" style="justify-content:center;flex-direction:column"><button class="btn pink" id="lgo" style="width:100%">Se connecter avec Google</button><button class="link" id="lskip">Continuer sans synchro</button></div></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+<script src="histoires.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -2294,6 +2297,67 @@ function crisis(k,id){FL=PR(kidOf(k.id)||k)?'p':'b';
   openSheet('');s1();
 }
 
+/* ================= L'HISTOIRE DU MOCHI (pour le grand) : le mochi raconte, l'enfant réfléchit ================= */
+/* données dans histoires.js (window.HIST) ; état : k.hist {seen, log}, k.otl {outil: n} ; même comptage de créneau que crisis() */
+const STORY_FACE={colere:'colere',frustration:'colere',injustice:'colere',impatience:'colere',fierte:'colere',honte:'triste',deception:'triste',rejet:'triste',jalousie:'triste',ennui:'triste',inquietude:'peur',gene:'peur'};
+const outilOf=id=>((window.HIST&&HIST.OUTILS)||[]).find(o=>o[0]===id);
+function pickStory(k){const L=(window.HIST&&HIST.LIST)||[];if(!L.length)return null;const h=k.hist||{},seen=new Set(h.seen||[]);
+  let pool=L.filter(s=>!seen.has(s.id));
+  if(!pool.length){const last=new Map((h.log||[]).map((x,i)=>[x.id,i]));return L.slice().sort((a,b)=>(last.get(b.id)??-1)-(last.get(a.id)??-1))[0]}
+  const cnt={};(h.log||[]).forEach(x=>{const s=L.find(y=>y.id===x.id);if(s)cnt[s.th]=(cnt[s.th]||0)+1});
+  const mn=Math.min(...pool.map(s=>cnt[s.th]||0));pool=pool.filter(s=>(cnt[s.th]||0)===mn);return pick(pool)}
+function story(k){FL=PR(kidOf(k.id)||k)?'p':'b';
+  k=kidOf(k.id)||k;const s=pickStory(k);if(!s)return crisis(k);
+  if(crisisPending(k)){const c=k.crisis&&k.crisis.d===today()?k.crisis:{};k.crisis={...c,d:today(),ids:c.ids||[],slot:crisisDue(k)};commit(false)}
+  const name=k.mname||'ton mochi',face=STORY_FACE[s.emo[0]]||'colere',ot=outilOf(s.outil)||['plan','Le plan Si… alors…','🗺️',''];
+  let lvl=4;const rec={id:s.id,emo:null,moi:null,par:null};game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
+  const sh=()=>$('#sheet'),bubble=t=>`<div class="cbub">${esc(t)}</div>`,nextBtn=(t='Suivant')=>`<div class="acts" style="justify-content:center"><button class="btn pink" id="snext">${t}</button></div>`;
+  const frame=(title,body,f=face)=>{sh().innerHTML=`<div class="game crise story"><h3>${title}</h3>${thermo(lvl)}<div class="cstage">${crisisMon(k,f,lvl)}</div>${body}<div class="acts" style="justify-content:center"><button class="link" data-close="1">Arrêter</button></div></div>`};
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+  /* 1. le récit */
+  const s1=()=>{frame(esc(s.titre),`<div class="cbub" style="text-align:left">${s.recit.map(esc).join(' ')}</div><p class="note">${esc(name)} te raconte ce qui lui est arrivé aujourd’hui.</p><div class="acts" style="justify-content:center"><button class="btn pink" id="sgo">Je t’écoute, et alors ?</button></div>`);
+    say(s.recit.join(' '));on('sgo',s2)};
+  /* 2. ce qu'il ressent : une ou deux émotions justes, puis l'iceberg */
+  const s2=()=>{frame('Qu’est-ce qu’il ressentait ?',`<p class="note">Regarde sous la colère : souvent, il y a autre chose. Touche ce qu’il ressentait vraiment.</p><div class="emos semos">${HIST.EMO.map(e=>`<button class="emo" data-em="${e[0]}"><span style="font-size:26px">${e[2]}</span>${esc(e[1])}</button>`).join('')}</div><div id="fb" class="fb"></div><div id="sn2"></div>`);
+    say('Qu’est-ce qu’il ressentait vraiment ?');
+    sh().querySelector('.semos').onclick=e=>{const b=e.target.closest('[data-em]');if(!b||b.disabled||rec.emo)return;
+      if(s.emo.includes(b.dataset.em)){b.classList.add('ok');SFX.ding();rec.emo=b.dataset.em;lvl=3;const both=s.emo.map(x=>(HIST.EMO.find(y=>y[0]===x)||[,x])[1].toLowerCase()).join(' et ');
+        $('#fb').innerHTML=`<div class="ice"><b>Oui !</b> ${esc(s.iceberg)}${s.emo.length>1?` <i>(Ici : ${esc(both)}.)</i>`:''}</div>`;say('Oui ! '+s.iceberg);$('#sn2').innerHTML=nextBtn();on('snext',s3)}
+      else{b.disabled=true;b.style.opacity='.35';SFX.no();$('#fb').textContent='Pas vraiment… relis son histoire, et cherche ce qu’il y a sous la surface.'}}};
+  /* 3. et toi, à sa place ? (pas de mauvaise réponse) */
+  const s3=()=>{frame('Et toi, à sa place ?',`<p class="note">Sois honnête : qu’est-ce que TU aurais fait ? Ici, personne ne gronde.</p><div class="qch" style="grid-template-columns:1fr">${shuffle(s.moi.map((m,i)=>[m,i])).map(([m,i])=>`<button class="qa" data-moi="${i}">${esc(m.t)}</button>`).join('')}</div><div id="fb" class="fb"></div><div id="sn3"></div>`);
+    say('Et toi, à sa place, qu’est-ce que tu aurais fait ?');
+    sh().querySelector('.qch').onclick=e=>{const b=e.target.closest('[data-moi]');if(!b||rec.moi!=null)return;rec.moi=+b.dataset.moi;b.classList.add('sel');SFX.pop();
+      $('#fb').innerHTML=`<div class="cons">➜ ${esc(s.moi[rec.moi].c)}</div>`;say(s.moi[rec.moi].c);$('#sn3').innerHTML=nextBtn();on('snext',s4)}};
+  /* 4. au tour de Papa ou Maman */
+  const s4=()=>{frame('Au tour de Papa ou Maman',`<p class="f" style="font-size:20px">📱 Passe le téléphone à Papa ou Maman.</p><p class="note">Ils vont dire ce que ${esc(name)} aurait pu faire.</p><div class="acts" style="justify-content:center"><button class="btn pink" id="sparent">C’est Papa ou Maman</button></div>`);
+    say('Passe le téléphone à Papa ou Maman.');
+    on('sparent',()=>{frame('Pour les parents',`<p class="note">À votre avis, qu’est-ce que ${esc(name)} aurait dû faire ? Dites-le à voix haute à ${esc(k.name)}.</p><div class="qch" style="grid-template-columns:1fr"><button class="qa" data-par="conseil">⭐ ${esc(s.parent.t)}</button><button class="qa" data-par="autre">💬 Je dirais autre chose (à voix haute)</button></div><div id="fb" class="fb"></div><div id="sn4"></div>`);
+      sh().querySelector('.qch').onclick=e=>{const b=e.target.closest('[data-par]');if(!b||rec.par)return;rec.par=b.dataset.par;b.classList.add('sel');SFX.pop();lvl=2;
+        $('#fb').innerHTML=`<div class="pq">${rec.par==='autre'?'Parfait, dites-le avec vos mots. ':''}<b>Pourquoi ça marche :</b> ${esc(s.parent.pq)}</div><p class="note">Maintenant, rendez le téléphone à ${esc(k.name)}.</p>`;
+        $('#sn4').innerHTML=nextBtn('C’est '+esc(k.name)+' !');on('snext',s5)}})};
+  /* 5. après : comment il se sent selon la réaction */
+  const s5=()=>{frame('Et après ?',`<div class="apres"><div class="glass" style="padding:10px;margin:6px 0"><b>😣 S’il réagit comme avant</b><p style="margin:4px 0">${esc(s.apres.mal)}</p></div><div class="glass" style="padding:10px;margin:6px 0"><b>😊 S’il suit le conseil</b><p style="margin:4px 0">${esc(s.apres.bien)}</p></div></div>${nextBtn('Comment faire la prochaine fois ?')}`,'joie');
+    say('S’il réagit comme avant : '+s.apres.mal+' S’il suit le conseil : '+s.apres.bien);on('snext',s6)};
+  /* 6. l'outil, essayé tout de suite sur une nouvelle situation */
+  const s6=()=>{lvl=1;frame('Ton outil de ninja',`<div class="otool pwcard"><small>Pour la prochaine fois</small><b>${ot[2]} ${esc(ot[1])}</b><p style="margin:6px 0 0;font-weight:600">${esc(ot[3])}</p></div><p class="f" style="font-size:18px;margin:12px 0 6px">On essaie ? ${esc(s.mise.s)}</p><div class="qch" style="grid-template-columns:1fr">${shuffle(s.mise.ch.map((c,i)=>[c,i])).map(([c,i])=>`<button class="qa" data-mc="${i}">${esc(c[1])}</button>`).join('')}</div><div id="fb" class="fb"></div><div id="sn6"></div>`,'joie');
+    say(ot[1]+'. '+ot[3]+' On essaie ? '+s.mise.s);
+    sh().querySelector('.qch').onclick=e=>{const b=e.target.closest('[data-mc]');if(!b||b.disabled||$('#snext'))return;const c=s.mise.ch[+b.dataset.mc];
+      if(c[0]===1){b.classList.add('ok');SFX.ding();$('#fb').innerHTML=`<b>${esc(c[2])}</b>`;say(c[2]);$('#sn6').innerHTML=nextBtn('Terminer');on('snext',s7)}
+      else{b.disabled=true;b.classList.add('no');SFX.no();$('#fb').textContent=c[2];say(c[2])}}};
+  /* 7. on enregistre, et le plan Si… alors… en un geste */
+  const s7=()=>{const kk=kidOf(k.id)||k,d=today();
+    const h=kk.hist&&Array.isArray(kk.hist.seen)?kk.hist:{seen:[],log:[]};if(!h.seen.includes(s.id))h.seen.push(s.id);h.log=[{t:Date.now(),...rec,outil:s.outil},...(h.log||[])].slice(0,60);kk.hist=h;
+    kk.otl=kk.otl||{};kk.otl[s.outil]=num(kk.otl[s.outil])+1;kk.crisN=num(kk.crisN)+1;
+    const ids=kk.crisis&&kk.crisis.d===d?(kk.crisis.ids||[]):[];kk.crisis={...(kk.crisis||{}),d,ids:ids.includes(s.id)?ids:[...ids,s.id],tool:s.outil};
+    const got=calmPts(kk,2,'Histoire du mochi');game=null;pendingRender=true;SFX.win();
+    const canPlan=(kk.plans||[]).length<3&&!(kk.plans||[]).some(p=>p.alors===ot[1]);
+    sh().innerHTML=`<div class="game crise story"><h3>Merci ${esc(k.name)} ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:19px">${esc(name)} se sent mieux : tu l’as aidé à comprendre.</p><div class="pwcard"><small>Ton outil</small><b>${ot[2]} ${esc(ot[1])}</b></div><p class="note">${got?`+${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center">${canPlan?`<button class="btn light" id="splan">Ajouter à mes plans</button>`:''}<button class="btn pink" data-close="1">Super !</button></div></div>`;
+    say(name+' se sent mieux. Ton outil : '+ot[1]);
+    on('splan',()=>{const x=kidOf(k.id)||k;x.plans=x.plans||[];if(x.plans.length<3)x.plans.push({si:s.titre,alors:ot[1]});commit(false);const b=$('#splan');if(b){b.disabled=true;b.textContent='✓ Ajouté à mes plans'}toast('Plan ajouté : si « '+s.titre+' », alors '+ot[1])})};
+  openSheet('');s1();
+}
+
 /* ---------- le feu tricolore ---------- */
 function feu(k){FL=PR(kidOf(k.id)||k)?'p':'b';
   const pr=little(k);
@@ -3531,7 +3595,7 @@ document.addEventListener('click',e=>{
   if(d.act==='sess'){closeSheet();startSession();return}
   if(d.setlv){const[id,x]=d.setlv.split('|'),kk=kidOf(id);if(!kk)return;const P=!!SKP[x];openForm('Niveau : '+(SKP[x]||SKG[x]),[{k:'lv',label:P?'1 = 2e mat., 2 = 3e mat., 3 = 1re prim., 4 = 2e prim.':'Année primaire (3 à 6)',type:'number',value:sch2(kk).lv[x]}],v=>{const s2=sch2(kk),n=clamp(num(v.lv),P?1:3,P?4:6);if(P&&n>pcap(kk))s2.capP=n;s2.lv[x]=n});return}
   if(d.deco){if(!decoEdit)decoTap(d.deco,b);return}
-  if(d.crise){const kk=kidOf(petKid)||S.kids[0];if(kk)crisis(kk);return}
+  if(d.crise){const kk=kidOf(petKid)||S.kids[0];if(kk)(little(kk)?crisis:story)(kk);return}
   if(d.evo){const kk=kidOf(petKid);if(!kk)return;const l=+d.evo,lv=level(xpOf(kk)),n=STAGES.find(x=>x[1]===l);if(l>lv){toast(`Mystère… Cette forme arrive au niveau ${l}. Encore ${l-lv} niveau${l-lv>1?'x':''} !`);say('Encore '+(l-lv)+' niveaux pour la découvrir !')}else{toast(`${n[0]} : débloqué au niveau ${l} ✓`)}SFX.tap&&SFX.tap();return}
   if(d.act==='decoedit'){decoEdit=true;petMode=null;render();toast('Glisse les décos avec ton doigt');return}
   if(d.act==='decodone'){decoEdit=false;commit();return}
