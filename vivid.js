@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const CFG = {
-    nav: "#nav", on: "on", view: "#page", flatten: ".kcards,.grid", counters: [".total b", ".kp"],
+    nav: "#nav", on: "on", view: "#page", flatten: ".kcards,.grid", counters: [".total b", ".kcard .kp"],
     glyphs: ["⭐", "✨", "🌟", "💖", "💫"], tapTrail: true, noTrail: ".game,canvas,.cv,#dlg,#login",
     jelly: ".btn,.kcard,#nav button,.link", answers: "button", good: ["ok"], bad: ["no", "bad"],
     squish: "#petsvg,.kcard .head", squishGlyphs: ["💖", "✨", "⭐"], slide: 18, rise: 22,
@@ -71,7 +71,7 @@ ${CFG.css || ""}`;
       // la cascade part dans la même image que le nouveau contenu (sinon : affiché, effacé, puis cascade = saut)
       if (window.__vvT) try { window.__vvT.skipTransition(); } catch (e) {}
       const vt = window.__vvT = document.startViewTransition(() => { replay = true; try { b.click(); } finally { replay = false; } cascade(); });
-      vt.finished.finally(() => { if (window.__vvT === vt) window.__vvT = null; h.classList.remove("vv-fwd", "vv-back"); });
+      vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.catch(() => {}).finally(() => { if (window.__vvT === vt) window.__vvT = null; h.classList.remove("vv-fwd", "vv-back"); });
     } catch (err) { replay = true; b.click(); replay = false; cascade(); }
   }, true);
   document.addEventListener("pointerdown", () => { const t = window.__vvT; if (t) try { t.skipTransition(); } catch (e) {} }, true);
@@ -82,15 +82,18 @@ ${CFG.css || ""}`;
   const num = el => { const m = (el.textContent || "").replace(/[  ]/g, "").match(/-?\d+/); return m ? +m[0] : null; };
   const NUM = /-?\d[\d  ]*\d|-?\d/;
   function roll(el, from, to) {
-    const txt = el.textContent, t0 = performance.now(), D = 800; el._vvRolling = 1;
-    const step = now => { const k = Math.min(1, (now - t0) / D); if (k < 1) { el.textContent = txt.replace(NUM, String(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))))); requestAnimationFrame(step); } else { el.textContent = txt; setTimeout(() => { el._vvRolling = 0; }, 50); } };
-    if (!RM) requestAnimationFrame(step); else el._vvRolling = 0;
+    // on n'anime QUE le nœud texte du nombre : les icônes et boutons à côté restent intacts
+    const tn = [...el.childNodes].reverse().find(n => n.nodeType === 3 && /\d/.test(n.data)); if (!tn) return;
+    const txt = tn.data, t0 = performance.now(), D = 800; el._vvRolling = 1;
+    const step = now => { const k = Math.min(1, (now - t0) / D); if (!tn.isConnected) { el._vvRolling = 0; return; } if (k < 1) { tn.data = txt.replace(NUM, String(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))))); requestAnimationFrame(step); } else { tn.data = txt; setTimeout(() => { el._vvRolling = 0; }, 50); } };
+    if (RM) { el._vvRolling = 0; return; }
+    requestAnimationFrame(step);
     anim(el, [{ scale: "1" }, { scale: "1.35" }, { scale: ".95" }, { scale: "1" }], { duration: 600, easing: "ease-out" });
     const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { n: 10, dist: 46, fall: 10 });
   }
   function counters() {
     (CFG.counters || []).forEach(sel => $$(sel).forEach((el, i) => {
-      if (el._vvRolling) return;
+      if (el._vvRolling || el.querySelector("button,input")) return;
       const k = sel + "#" + i, v = num(el); if (v == null) return;
       const was = last.get(k); last.set(k, v);
       if (was != null && v > was && Date.now() - T0 > 2500) roll(el, was, v);
@@ -105,7 +108,7 @@ ${CFG.css || ""}`;
     const had = (oldCls || "").split(/\s+/);
     if (GOOD.some(c => el.classList.contains(c) && !had.includes(c))) {
       const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { n: 16, dist: 80, up: true, fall: 60 });
-      anim(el, [{ scale: "1" }, { scale: "1.06" }, { scale: "1" }], { duration: 380, easing: SPRING });
+      if (!RM) anim(el, [{ scale: "1" }, { scale: "1.06" }, { scale: "1" }], { duration: 380, easing: SPRING });
     } else if (BAD.some(c => el.classList.contains(c) && !had.includes(c)) && !RM) {
       anim(el, [{ translate: "0" }, { translate: "-7px" }, { translate: "6px" }, { translate: "-4px" }, { translate: "2px" }, { translate: "0" }], { duration: 380, easing: "ease-out" });
     }

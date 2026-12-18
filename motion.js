@@ -6,7 +6,7 @@
   "use strict";
   const CFG = {
     navs: [{ sel: "#nav", btn: "button", pill: "color-mix(in srgb,var(--pink) 15%,transparent)", radius: "20px", keep: true }],
-    hold: [{ sel: "#fdel", clicks: 2 }], holdText: "Maintiens pour supprimer",
+    hold: [{ sel: "#fdel", clicks: 1 }], holdText: "Maintiens pour supprimer",
     magnet: ".btn.big",
     pops: [{ watch: "#dlg", panel: ".sheet" }, { watch: "#login", panel: ".sheet" }],
     drain: ["hrt", "trh", "bl"], heartColor: "#ff3b5c"
@@ -67,7 +67,7 @@ ${CFG.css || ""}`;
   document.addEventListener("change", e => { const t = e.target; if (t.matches && t.matches("input[type=checkbox],input[type=radio]")) squash(t.closest("label") || t); }, true);
 
   /* ---------- 2 Hold to confirm ---------- */
-  const HOLD = CFG.hold || []; const HOLD_MS = 650;
+  const HOLD = CFG.hold || []; const HOLD_MS = 500;
   const holdRule = el => { for (const r of HOLD) { const m = el.closest && el.closest(r.sel); if (m) return { el: m, n: r.clicks || 1 }; } return null; };
   function tip(el, text) {
     const r = el.getBoundingClientRect(), t = document.createElement("div");
@@ -82,7 +82,7 @@ ${CFG.css || ""}`;
     const f = document.createElement("span"); f.className = "m-fill"; el.appendChild(f);
     const a = anim(f, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: HOLD_MS, easing: "linear", fill: "forwards" });
     const done = () => {
-      if (!holding || holding.el !== el) return; holding = null; buzz([12, 40, 18]); squash(el);
+      if (!holding || holding.el !== el) return; holding = null; buzz([12, 40, 18]); squash(el); swallowAt = Date.now();
       el._mOk = h.n; const c0 = window.confirm; window.confirm = () => true; // le geste remplace la boîte « Es-tu sûr ? »
       try { for (let i = 0; i < h.n && el.isConnected; i++) el.click(); } finally { setTimeout(() => { window.confirm = c0; }, 0); el._mOk = 0; }
       setTimeout(() => f.remove(), 200);
@@ -92,10 +92,13 @@ ${CFG.css || ""}`;
   const cancelHold = () => {
     if (!holding) return; const { el, f, a, timer, t0 } = holding; holding = null; clearTimeout(timer);
     if (a) a.reverse(); setTimeout(() => f.remove(), 260);
-    if (Date.now() - t0 < 300) tip(el, CFG.holdText || "Maintiens pour confirmer");
+    tip(el, CFG.holdText || "Maintiens pour confirmer"); // relâché trop tôt : on le dit toujours, jamais de bouton muet
   };
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => document.addEventListener(ev, e => { if (holding && (ev !== "pointerleave" || e.target === holding.el)) cancelHold(); }, true));
   document.addEventListener("contextmenu", e => { if (holdRule(e.target)) e.preventDefault(); }, true);
+  // le clic natif qui suit le relâchement d'un maintien réussi est avalé, où qu'il tombe (le bouton a pu changer de taille)
+  let swallowAt = 0;
+  document.addEventListener("click", e => { if (e.isTrusted && Date.now() - swallowAt < 600) { swallowAt = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener("click", e => {
     const h = holdRule(e.target); if (!h || h.el._mOk) return;
     if (e.detail === 0 && !e.isTrusted) return; // clic de script
@@ -153,7 +156,8 @@ ${CFG.css || ""}`;
     const a = anim(p, [{ left: from.x + "px", top: from.y + "px", width: from.w + "px", height: from.h + "px" },
       { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }], { duration: 420, easing: SPRING });
     place(p, r);
-    const end = () => { if (!clear) { act.style.removeProperty("background"); act.style.removeProperty("box-shadow"); } if (!rule.keep) p.style.opacity = "0"; };
+    p._mAct = act;
+    const end = () => { if (!clear) { act.style.removeProperty("background"); act.style.removeProperty("box-shadow"); } if (!rule.keep && p._mAct === act) p.style.opacity = "0"; };
     if (a) a.onfinish = end; else end();
   }
   const place = (p, r) => Object.assign(p.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
