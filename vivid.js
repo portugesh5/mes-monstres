@@ -17,6 +17,7 @@
   const anim = (el, kf, o) => { try { return el.animate(kf, o); } catch (e) { return null; } };
   const SPRING = "cubic-bezier(.22,1.3,.4,1)";
   const css = `
+::view-transition{pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.36s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
 html.vv-fwd::view-transition-old(root){animation-name:vvOutL}html.vv-fwd::view-transition-new(root){animation-name:vvInR}
 html.vv-back::view-transition-old(root){animation-name:vvOutR}html.vv-back::view-transition-new(root){animation-name:vvInL}
@@ -68,10 +69,12 @@ ${CFG.css || ""}`;
     const h = document.documentElement; h.classList.remove("vv-fwd", "vv-back"); h.classList.add(to > from ? "vv-fwd" : "vv-back");
     try {
       // la cascade part dans la même image que le nouveau contenu (sinon : affiché, effacé, puis cascade = saut)
-      const vt = document.startViewTransition(() => { replay = true; try { b.click(); } finally { replay = false; } cascade(); });
-      vt.finished.finally(() => { h.classList.remove("vv-fwd", "vv-back"); });
+      if (window.__vvT) try { window.__vvT.skipTransition(); } catch (e) {}
+      const vt = window.__vvT = document.startViewTransition(() => { replay = true; try { b.click(); } finally { replay = false; } cascade(); });
+      vt.finished.finally(() => { if (window.__vvT === vt) window.__vvT = null; h.classList.remove("vv-fwd", "vv-back"); });
     } catch (err) { replay = true; b.click(); replay = false; cascade(); }
   }, true);
+  document.addEventListener("pointerdown", () => { const t = window.__vvT; if (t) try { t.skipTransition(); } catch (e) {} }, true);
   setTimeout(cascade, CFG.firstCascade || 700);
 
   /* ---------- 3 Compteurs qui défilent ---------- */
