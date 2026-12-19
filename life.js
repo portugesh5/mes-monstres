@@ -23,6 +23,8 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now();
   const B = () => window.__life;
+  /* demi-tour direct : l'image passe d'un côté à l'autre d'un coup, avec juste un léger tassement (jamais la tranche) */
+  const flip = () => { const v = L.fc.v, a = Math.min(1, Math.abs(v)); return (v < 0 ? -1 : 1) * (.9 + .1 * a * a); };
 
   const css = document.createElement("style");
   css.textContent = `
@@ -64,7 +66,7 @@
     phase: 0, face: 1, next: now() + 1500, jumpY: 0, jumpV: 0, vx: 0, throwV: 0,
     sq: spring(1, 300, 13),      // écrasement (1 = normal)
     lean: spring(0, 95, 7.5),     // flexion du haut du corps (en hauteurs de corps)
-    fc: spring(1, 260, 24),       // demi-tour
+    fc: spring(1, 520, 40),       // demi-tour (le signe décide du côté, voir flip)
     swing: spring(0, 38, 3.2),    // balancier quand on le tient
     stretch: spring(0, 120, 9),   // étirement quand on le tient
     wob: 0, wobT: 0, dizzyEnd: 0, chewEnd: 0, shakeEnd: 0,
@@ -75,7 +77,7 @@
 
   /* ---------- poses dessinées ---------- */
   const POSES = ["blink", "hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn", "tickle", "curious", "hello", "startled"];
-  const GEST = { b: [3, 5, 6, 7, 8, 9], p: [3, 5, 6, 7, 8, 9] };   /* planches de gestes reçues (b4 et p4 : à venir) */
+  const GEST = { b: [3, 4, 5, 6, 7, 8, 9], p: [3, 4, 5, 6, 7, 8, 9] };
   const BLINK = [3, 4, 5, 6, 7, 8, 9];
   const NOPOSE = new Set(["b6-walk1", "b6-walk2"]);               /* couronne qui apparaît d'un pas à l'autre */
   const EMO = new Set(["sleep", "sad", "love", "fight", "eat", "angry", "scared", "cry", "urgent", "relief"]);
@@ -129,7 +131,7 @@
     const vb = (c.svg && c.svg.getAttribute("viewBox") || "0 0 240 240").split(/[\s,]+/).map(Number);
     const sc = Math.min(ow / vb[2], oh / vb[3]), ox = el.offsetLeft + (ow - vb[2] * sc) / 2 - vb[0] * sc, oy = el.offsetTop + (oh - vb[3] * sc) / 2 - vb[1] * sc;
     const cx = el.offsetLeft + ow / 2, by = el.offsetTop + oh * .92;
-    const map = (vx, vy) => { const px = ox + vx * sc, py = oy + vy * sc; return [cx + (px - cx) * L.fc.v + L.x, py + L.jumpY]; };
+    const map = (vx, vy) => { const px = ox + vx * sc, py = oy + vy * sc; return [cx + (px - cx) * flip() + L.x, py + L.jumpY]; };
     const eye = (c.svg && c.svg.dataset.eye || "120,120,90").split(",").map(Number);
     const im = c.img ? ["x", "y", "width", "height"].map(a => +c.img.getAttribute(a) || 0) : [0, 0, 240, 240];
     return { ow, oh, sc, ox, oy, cx, by, map, eye, im, floor: oy + 214 * sc, vis: Math.min(ow, oh) * .8 };
@@ -138,7 +140,7 @@
   /* point écran → coordonnées de l'image (0..1), en tenant compte de la marche et du demi-tour */
   function toUV(c, g, clientX, clientY) {
     const r = c.box.getBoundingClientRect(); let x = clientX - r.left - L.x, y = clientY - r.top - L.jumpY;
-    x = g.cx + (x - g.cx) / (Math.abs(L.fc.v) < .2 ? .2 * Math.sign(L.fc.v || 1) : L.fc.v);
+    x = g.cx + (x - g.cx) / flip();
     const ix = g.ox + g.im[0] * g.sc, iy = g.oy + g.im[1] * g.sc, S = g.im[2] * g.sc;
     return [(x - ix) / S, (y - iy) / S];
   }
@@ -282,7 +284,7 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
     const [ex, ey, hw] = g.eye, d = side * hw * .2;
     const [x, y] = g.map(ex + d, ey + hw * .06), fl = g.map(ex + d, 214)[1];
     const e = addFx("lf-tear", x, y, TEAR); if (!e) return;
-    const out = side * L.fc.v * rnd(5, 9), fall = Math.max(20, fl - y);
+    const out = side * flip() * rnd(5, 9), fall = Math.max(20, fl - y);
     const a = e.animate([
       { transform: "translate(0,0) scale(.2)", opacity: 0 },
       { transform: "translate(0,2px) scale(1)", opacity: 1, offset: .12 },
@@ -432,7 +434,7 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
     if (L.lift) {
       const lf = L.lift, r = c.box.getBoundingClientRect(), fx = lf.px - r.left, fy = lf.py - r.top;
       const gx0 = g.ox + (g.im[0] + lf.uv[0] * g.im[2]) * g.sc, gy0 = g.oy + (g.im[1] + lf.uv[1] * g.im[2]) * g.sc;
-      const tx = fx - (g.cx + (gx0 - g.cx) * L.fc.v), ty = Math.min(0, fy - gy0);
+      const tx = fx - (g.cx + (gx0 - g.cx) * flip()), ty = Math.min(0, fy - gy0);
       const ox = L.x, oy = L.jumpY;
       L.x += (tx - L.x) * Math.min(1, dt * 22); L.jumpY += (ty - L.jumpY) * Math.min(1, dt * 22);
       lf.vx = lf.vx * .7 + ((L.x - ox) / dt) * .3; lf.vy = lf.vy * .7 + ((L.jumpY - oy) / dt) * .3;
@@ -490,7 +492,7 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
     let drew = false;
     if (useGl) { layers(c); drew = glDraw(c, g, { dt, sq, lean: L.lean.v + waddle, breath: breathe, jig, hang, swing: L.swing.v, stretch: L.stretch.v, wx, wy, dent: [L.dent[0], L.dent[1], L.dentS], grab }); }
     if (drew !== wasGl) { c.box.classList.toggle("lf-gl", drew); wasGl = drew; }
-    const fxv = L.fc.v;
+    const fxv = flip();
     if (drew) {
       const tr = `translate3d(${L.x.toFixed(2)}px,${(L.jumpY + bob).toFixed(2)}px,0) scale(${fxv.toFixed(3)},1)`;
       c.el.style.transform = tr; GL.stage.style.transform = tr; GL.front.style.transform = tr;
