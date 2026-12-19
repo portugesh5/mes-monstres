@@ -639,7 +639,13 @@ img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block;border:0;
 {
 if(location.search==='?test')window.__T=c=>eval(c);
 /* pont en lecture seule pour life.js (le mochi qui vit dans sa chambre) */
-window.__life={st:()=>({tab,game,petKid,petMode,decoEdit,G,purring}),kidOf:id=>kidOf(id),level:x=>level(x),xpOf:k=>xpOf(k),moodOf:k=>moodOf(k),tone:(...a)=>tone(...a),giggle:()=>SFX.giggle()};
+window.__life={st:()=>({tab,game,petKid,petMode,petExpr,decoEdit,G,purring,busy}),kidOf:id=>kidOf(id),level:x=>level(x),xpOf:k=>xpOf(k),moodOf:k=>moodOf(k),tone:(...a)=>tone(...a),giggle:()=>SFX.giggle(),
+  /* gestes de life.js : soulever (on coupe la caresse), changer l'expression, bloquer le redessin pendant le geste, nourrir à la main */
+  cancelPet:()=>{G=null;if(purring){purrStop();purring=false}},
+  expr:e=>{petExpr=e;renderPetLight()},
+  busy:v=>{busy=v;if(!v&&pendingRender)render()},
+  buzz:a=>buzz(a),
+  feedAt:(id,x,y)=>{const f=FOODS.find(z=>z.id===id);if(f)feed(f,{getBoundingClientRect:()=>({left:x-28,top:y-28,width:56,height:56})})}};
 /* minuteries de jeu (revue du 2026-12-19) : une minuterie lancée pendant un jeu ne s'exécute plus si ce jeu a été fermé entre-temps
    (sinon l'ancien jeu revenait par-dessus le nouveau, ou finissait tout seul après « Arrêter »). closeSheet fait avancer gameGen. */
 const __ST=window.setTimeout.bind(window),__SI=window.setInterval.bind(window),__CI=window.clearInterval.bind(window);let gameGen=0;
@@ -1423,7 +1429,7 @@ function feed(f,btn){
   if(p.h>=96){petExpr='no';renderPetLight();$('#petsvg svg')?.classList.add('shake');SFX.no();mochiTalk('full',1);setTimeout(()=>{petExpr=null;renderPetLight()},900);return}
   const box=$('#petbox'),br=box.getBoundingClientRect(),fr=btn.getBoundingClientRect();
   const el=document.createElement('span');el.className='fxi';el.style.cssText=`left:${fr.left+fr.width/2-br.left}px;top:${fr.top+fr.height/2-br.top}px;width:56px;height:56px`;el.innerHTML=f.img?`<img src="img/${f.img}.webp" alt="" style="width:100%;height:100%">`:`<svg viewBox="0 0 48 48">${f.svg}</svg>`;$('#fx').appendChild(el);
-  busy=true;const tx=br.width/2,ty=br.height*.7;
+  busy=true;const mp=window.LIFE&&LIFE.mouth?LIFE.mouth():null,tx=mp?mp[0]:br.width/2,ty=mp?mp[1]:br.height*.7;
   const an=el.animate([{left:el.style.left,top:el.style.top,transform:'translate(-50%,-50%) scale(1)'},{left:tx+'px',top:(ty-80)+'px',transform:'translate(-50%,-50%) scale(1.2)',offset:.6},{left:tx+'px',top:ty+'px',transform:'translate(-50%,-50%) scale(.3)',opacity:.2}],{duration:650,easing:'ease-in'});
   petExpr='eat';renderPetLight();
   an.onfinish=()=>{el.remove();SFX.chomp();p.h=Math.min(100,p.h+f.h);p.j=Math.min(100,p.j+f.j);if(!p.np&&p.poops.length<4&&Date.now()-fl(p.lp)>2.5*36e5){p.np=Date.now()+(20+Math.random()*40)*6e4;p.lp=Date.now()}
