@@ -1,0 +1,1 @@
+- Effet Zeigarnik : `resumeCard(k)` = carte « ↩ Reprendre là où tu t'es arrêté(e) » sur l'onglet Mochi, sous la jauge : la 1re leçon de l'école commencée (`lpos`, écran > 1) ou dont il ne reste que le test, avec sa barre et un seul bouton. Disparaît une fois le test fait. Test : `tests/resume.e2e.js`.

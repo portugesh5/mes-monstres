@@ -280,6 +280,10 @@ html[data-theme=dark] .nlpop::before{background:linear-gradient(180deg,rgba(30,2
 .evo2{margin-top:12px;padding:12px 10px}
 /* Loi de Fitts : cibles plus grosses pour les petites mains (moins de 6 ans) */
 body.lil .qa{min-height:84px;font-size:20px}body.lil .game .acts .btn{min-height:60px;font-size:19px;padding:14px 22px}body.lil .qch{gap:14px}
+.resume{display:flex;align-items:center;gap:12px;width:calc(100% - 4px);margin:4px 2px 8px;padding:10px 12px;border-radius:18px;border:2px solid #b06cff;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.resume .rsi{font-size:30px;line-height:1}.resume .rst{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.resume small{color:var(--mute);font-weight:800;font-size:12px}.resume b{font:700 17px Fredoka,sans-serif}
+.resume .rsb{height:8px;border-radius:99px;background:rgba(120,100,160,.16);overflow:hidden}.resume .rsb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff5fa2,#b06cff)}
+.resume .rsgo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#b06cff;color:#fff;font-size:18px;flex:none}body.lil .resume .rsgo{width:56px;height:56px}
 .evom{margin:10px 2px 6px;padding:10px 12px;border-radius:18px;background:var(--glass);border:2px solid var(--gline)}
 .evmt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}.evmt b{color:var(--ink);font:700 16px Fredoka,sans-serif;text-align:right}
 .evb{position:relative;height:16px;margin:8px 34px 2px 0;border-radius:99px;background:rgba(120,100,160,.16);overflow:visible}
@@ -1180,6 +1184,7 @@ const PAGES={
       <div class="xpl"><span>${x-lo} / ${hi-lo} XP</span><span>${nx?'Évolue au niv. '+nx[1]:''}</span></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(x-lo)/(hi-lo)*100))}%"></i></div></div>
       <div class="lv">${lv}<small>niveau</small></div></div>
       ${evoMeter(k,true)}
+      ${resumeCard(k)}
       <div class="room seasonal" id="petbox" data-near="${(()=>{const s2=stageOf(lv),n2=STAGES[s2+1];return n2?((x-need(STAGES[s2][1]))/(need(n2[1])-need(STAGES[s2][1]))).toFixed(2):0})()}"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
       ${noelBtn(k)}<div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
@@ -2857,6 +2862,11 @@ function r4Q(ids){for(let t=0;t<12;t++){const p=R4BY[pick(ids)];if(!p||!p.length
     return {q:r[0],a,ch:shuffle(opts).map(v=>({v,t:v})),exp:r[3]||'',html:r[5]||'',cols:opts.every(v=>v.length<=12)?2:1,r4:1}}
   return null}
 
+/* Effet Zeigarnik : une leçon commencée et pas finie revient sur l'onglet du mochi (« Reprendre »), un seul bouton qui y mène. */
+function resumeCard(k){const kk=kidOf(k.id)||k,st=mlState(kk);let best=null;
+  mlList(kk).forEach((l,i)=>{if(num((st[l[0]]||{}).b)>=5)return;const cp=lposOf(kk,`${l[2]} ${l[1]}`),tried=!!st[l[0]];if(!cp||best)return;if(cp.done?!tried:num(cp.i)>0)best={l,i,cp}});
+  if(!best)return '';const{l,i,cp}=best,n=l[3].length,at=cp.done?n:Math.min(n,num(cp.i)+1);
+  return `<button class="resume glass needw" data-les="ml-${l[0]}"><span class="rsi">${l[2]}</span><span class="rst"><small>↩ Reprendre là où tu t’es arrêté${little(kk)?'e':''}</small><b>${i+1}. ${esc(l[1])}</b><span class="rsb"><i style="width:${Math.round(at/n*100)}%"></i></span><small>${cp.done?'Il te reste juste le test !':`Écran ${at} sur ${n}`}</small></span><span class="rsgo">▶</span></button>`}
 function mlSection(k){const kk=kidOf(k.id)||k,LL=mlList(kk),pr=little(kk),st=mlState(kk),nm=esc(kk.mname||'ton monstre'),done=LL.filter(l=>num((st[l[0]]||{}).b)>=5).length;
   const ci=LL.findIndex(l=>num((st[l[0]]||{}).b)<5),cl=LL[ci],cp=cl&&lposOf(kk,`${cl[2]} ${cl[1]}`);
   const cont=cl?`<button class="btn pink big mlgo" data-les="ml-${cl[0]}">▶ ${cp?'Continuer':'Commencer'} : ${ci+1}. ${esc(cl[1])}<small>${cp&&cp.done?'Il te reste le test !':cp?`écran ${num(cp.i)+1} sur ${cl[3].length}`:'Nouvelle leçon'}</small></button>`:'<p class="f" style="text-align:center">🏆 Toutes les leçons sont terminées en or !</p>';
