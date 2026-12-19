@@ -136,7 +136,7 @@ ${CFG.css || ""}`;
   function rectIn(nav, b) { const n = nav.getBoundingClientRect(), r = b.getBoundingClientRect(); return { x: r.left - n.left - nav.clientLeft, y: r.top - n.top - nav.clientTop, w: r.width, h: r.height }; }
   function checkNav(nav, rule) {
     if (!nav.getClientRects().length) return;
-    nav.classList.add("m-nav");
+    if (!nav.classList.contains("m-nav")) nav.classList.add("m-nav"); // ré-ajouter la classe relance l’observateur : boucle sans fin
     let s = navState.get(nav);
     if (!s) { const p = document.createElement("span"); p.className = "m-pill"; nav.prepend(p); s = { p, act: null, r: null }; navState.set(nav, s); }
     const act = navActive(nav, rule); if (!act) { s.p.style.opacity = "0"; s.act = null; return; }
