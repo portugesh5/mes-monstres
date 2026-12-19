@@ -6,7 +6,10 @@
    Gestes : se promène, court vers le doigt posé au sol, caresse (fond sous le doigt), 3 tapes = chatouilles,
    doigt appuyé = on le SOULÈVE (il se balance, on peut le lancer, il rebondit en retombant),
    le secouer en l'air ou secouer le téléphone = TOURNIS, glisser un aliment du plateau jusqu'à sa bouche = REPAS À LA MAIN.
-   Émotions : larmes et flaque, fumée, tremblement, danse pipi, cœurs. Réglages dans CFG. */
+   Émotions : larmes et flaque, fumée, tremblement, danse pipi, cœurs. Réglages dans CFG.
+   Poses dessinées (img/evo-<b|p><stade>-<pose>.webp, planches Gemini) : il cligne des yeux, marche en alternant
+   deux pas, pend quand on le tient, a le tournis, ouvre la bouche devant la nourriture puis mâche, s'assoit,
+   bâille, rit aux chatouilles, penche la tête, dit bonjour, sursaute. Image absente = l'ancien rendu. */
 (() => {
   "use strict";
   const CFG = {
@@ -67,7 +70,39 @@
     wob: 0, wobT: 0, dizzyEnd: 0, chewEnd: 0, shakeEnd: 0,
     lift: null, look: 0, lookT: 0, dent: [0, 0, 0], dentS: 0,
     tearT: 0, tears: 0, cryEnd: 0, puffT: 0, heartT: 0, taps: [], last: now(), cls: "",
+    pose: null, blinkT: now() + 2500, blinkEnd: 0, sitUntil: 0, hiKey: "",
   };
+
+  /* ---------- poses dessinées ---------- */
+  const POSES = ["blink", "hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn", "tickle", "curious", "hello", "startled"];
+  const GEST = { b: [3, 5, 6, 7, 8, 9], p: [3, 5, 6, 7, 8, 9] };   /* planches de gestes reçues (b4 et p4 : à venir) */
+  const BLINK = [3, 4, 5, 6, 7, 8, 9];
+  const NOPOSE = new Set(["b6-walk1", "b6-walk2"]);               /* couronne qui apparaît d'un pas à l'autre */
+  const EMO = new Set(["sleep", "sad", "love", "fight", "eat", "angry", "scared", "cry", "urgent", "relief"]);
+  const has = (k, s, n) => n === "blink" ? BLINK.includes(s) : GEST[k].includes(s) && !NOPOSE.has(k + s + "-" + n);
+  function pose(n, ms) { L.pose = { n, until: now() + ms }; }
+  /* image à afficher à la place de celle de l'appli (ou null) ; fast = fondu court */
+  function poseOf(c, t) {
+    const m = /^(.*evo-)([bp])(\d)(?:-([a-z]+))?\.webp$/.exec(c.href); if (!m) return null;
+    const pre = m[1], k = m[2], s = +m[3], suf = m[4];
+    if (s < 3 || (suf && !EMO.has(suf)) || c.ex === "sleep") return null;   /* déguisements et pyjama : pas de poses */
+    const u = n => has(k, s, n) ? { href: `${pre}${k}${s}-${n}.webp`, n } : null;
+    if (L.lift) return u("hold");
+    if (t < L.dizzyEnd) return u("dizzy");
+    if (feedDrag && feedDrag.near) return u("hungry");
+    if (t < L.chewEnd) return u(Math.floor(t / 170) % 2 ? "chew" : "hungry");
+    const P = L.pose; if (P && t < P.until) { const r = u(P.n); if (r) return r; }
+    if (suf) return null;                                              /* émotion de l'appli : on la laisse */
+    if (L.mode === "walk" && !c.frozen && !c.touch) return u(Math.floor(L.phase) % 2 ? "walk2" : "walk1");
+    if (t < L.sitUntil && L.mode === "idle") return u("sit");
+    if (t < L.blinkEnd) return u("blink");
+    return null;
+  }
+  function preload(c) {
+    const m = /^(.*evo-)([bp])(\d)\.webp$/.exec(c.href); if (!m || !GL.ok) return;
+    const key = m[2] + m[3]; if (GL.pre === key) return; GL.pre = key;
+    POSES.forEach(n => { if (has(m[2], +m[3], n)) texOf(`${m[1]}${key}-${n}.webp`); });
+  }
 
   /* ---------- état de l'appli (pont en lecture seule) ---------- */
   function ctx() {
@@ -205,10 +240,13 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
 
   function glDraw(c, g, P) {
     const gl = GL.gl, cv = GL.cv;
-    const t = texOf(c.href);
-    if (t !== GL.cur) { if (t.ready) { GL.prev = GL.cur; GL.cur = t; GL.mixT = GL.prev ? 0 : 1; } }
+    preload(c);
+    const ps = poseOf(c, now());
+    let t = texOf(ps ? ps.href : c.href);
+    if (ps && !t.ready) t = texOf(c.href);                              /* pose pas encore chargée : image normale */
+    if (t !== GL.cur) { if (t.ready) { GL.prev = GL.cur; GL.cur = t; GL.mixT = GL.prev ? 0 : 1; GL.mixD = ps && /blink|chew|hungry|walk/.test(ps.n) || /blink/.test(GL.lastPose || "") ? .06 : .14; GL.lastPose = ps ? ps.n : ""; } }
     if (!GL.cur) return false;
-    GL.mixT = Math.min(1, GL.mixT + P.dt / .14);
+    GL.mixT = Math.min(1, GL.mixT + P.dt / (GL.mixD || .14));
     const dpr = Math.min(CFG.dpr, devicePixelRatio || 1), mL = g.ow * .45, mT = g.oh * .55, mB = g.oh * .15;
     const W = g.ow + 2 * mL, H = g.oh + mT + mB;
     const st = GL.stage.style;
@@ -296,12 +334,13 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
 
   /* =================== actions =================== */
   function goTo(x, run) {
+    L.sitUntil = 0; if (L.pose && /sit|yawn|curious|hello/.test(L.pose.n)) L.pose = null;
     L.tx = x; L.mode = "walk"; L.speed = run ? CFG.run : CFG.walk; L.rate = run ? CFG.stepRun : CFG.stepWalk; L.hop = run ? CFG.hopRun : CFG.hopWalk; L.run = !!run;
     if (Math.abs(x - L.x) > 2) L.face = Math.sign(x - L.x);
   }
   function hop(v = 330) { if (L.jumpY < 0 || L.lift) return; L.sq.s -= 3.4; setTimeout(() => { if (!L.lift) { L.jumpV = -v; L.sq.s += 4; } }, 120); }
   function spin() { L.spinUntil = now() + 300; L.fc.t = -L.face; hop(240); }
-  function lookAround() { L.face = -L.face; setTimeout(() => { L.face = -L.face; }, rnd(800, 1300)); }
+  function lookAround() { pose("curious", 1100); L.face = -L.face; setTimeout(() => { L.face = -L.face; }, rnd(800, 1300)); }
   function wiggle() { let n = 0; const w = () => { L.lean.s += (n % 2 ? -1 : 1) * 3.2; if (++n < 6) setTimeout(w, 90); }; w(); }
 
   function decide(c, g) {
@@ -312,6 +351,9 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
     if (c.feedMode || ["cry", "scared", "urgent", "eat", "relief", "fight"].includes(ex)) return;
     if (ex === "sad" || c.mood === "tired" || c.mood === "hungry") { if (r < .35) { goTo(rnd(-R, R) * .6); L.speed = CFG.walk * .55; L.rate = CFG.stepWalk * .7; } return; }
     if (ex === "angry") { if (r < .5) { hop(160); setTimeout(() => hop(160), 430); } return; }
+    const late = new Date().getHours() >= 20 || c.mood === "tired";
+    if (r < (late ? .16 : .05)) { pose("yawn", 1700); L.next = t + rnd(2600, 4000); return; }
+    if (r > .93) { L.sitUntil = t + rnd(4500, 8000); L.next = L.sitUntil + 300; return; }
     if (r < .58) { let x = rnd(-R, R); if (Math.abs(x - L.x) < R * .35) x = -Math.sign(L.x || 1) * rnd(R * .3, R); goTo(x); }
     else if (r < .72) hop();
     else if (r < .86) lookAround();
@@ -331,6 +373,9 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
     if (!c.feedMode) L.feedSeen = false;
     if (c.k.id !== L.kid) { L.kid = c.k.id; L.x = L.tx = 0; L.jumpY = 0; L.mode = "idle"; L.tears = 0; if (puddle) puddle.remove(); puddle = null; GL.cur = GL.prev = null; }
     const egg = c.lv < 2, g = geo(c), R = room(c, g);
+    /* bonjour quand on arrive dans la chambre, clignement toutes les 2 à 6 s (parfois double) */
+    const hk = c.k.id + ":" + (c.st.tab || ""); if (L.hiKey !== hk) { L.hiKey = hk; if (!egg) { pose("hello", 1500); L.next = Math.max(L.next, t + 1700); } }
+    if (t > L.blinkT) { L.blinkEnd = t + 130; L.blinkT = t + (Math.random() < .2 ? 260 : rnd(2200, 5800)); }
     const still = c.frozen || c.touch || egg || !!L.lift || t < L.dizzyEnd;
     if (!L.lift) L.x = clamp(L.x, -R - 2, R + 2);
     if (!still) decide(c, g);
@@ -404,7 +449,7 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
       L.jumpV += CFG.gravity * dt; L.jumpY += L.jumpV * dt;
       if (L.jumpY >= 0) {
         const imp = L.jumpV; L.jumpY = 0;
-        if (imp > 420) { L.jumpV = -imp * .32; L.sq.s -= Math.min(9, imp / 110); dust(c, g, imp > 900 ? 6 : 3, Math.min(1.4, imp / 900)); try { B().tone(180, 90, .12, "sine", .09); B().buzz(imp > 900 ? 40 : 18); } catch (_) {}
+        if (imp > 420) { if (imp > 700) pose("startled", 750); L.jumpV = -imp * .32; L.sq.s -= Math.min(9, imp / 110); dust(c, g, imp > 900 ? 6 : 3, Math.min(1.4, imp / 900)); try { B().tone(180, 90, .12, "sine", .09); B().buzz(imp > 900 ? 40 : 18); } catch (_) {}
           if (L.fall && L.fall.dz) { L.fall.dz = false; setTimeout(() => dizzy(c, 2600), 250); } }
         else { L.jumpV = 0; L.sq.s -= imp / 130; if (L.fall) { const f = L.fall; L.fall = null; if (!f.dz && t >= L.dizzyEnd) setTimeout(() => { try { B().expr(null); B().busy(false); } catch (_) {} }, 350); } }
       }
@@ -500,7 +545,7 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
       const t = now(); L.taps = L.taps.filter(x => t - x < 1500); L.taps.push(t);
       L.sq.s -= 2.6;
       if (L.taps.length >= 3) {
-        L.taps = []; wiggle(); hop(280);
+        L.taps = []; pose("tickle", 1500); wiggle(); hop(280);
         try { B().giggle(); setTimeout(() => B().giggle(), 260); } catch (_) {}
         const g = geo(c); for (let i = 0; i < 5; i++) setTimeout(() => heart(c, g), i * 90);
       }
@@ -574,5 +619,5 @@ void main(){vec4 a=texture2D(uT0,vUV),b=texture2D(uT1,vUV),c=mix(a,b,uMix);c.rgb
   function mouth() { const c = ctx(); if (!c) return null; const g = geo(c), [ex, ey, hw] = g.eye; return g.map(ex, ey + hw * .42); }
 
   requestAnimationFrame(frame);
-  window.LIFE = { CFG, state: L, goTo, hop, spin, lookAround, wiggle, dizzy: () => { const c = ctx(); if (c) dizzy(c); }, mouth, gl: () => !!GL.ok && document.querySelector("#petbox.lf-gl") !== null };
+  window.LIFE = { CFG, state: L, goTo, hop, spin, lookAround, wiggle, dizzy: () => { const c = ctx(); if (c) dizzy(c); }, mouth, pose: () => GL.lastPose || "", gl: () => !!GL.ok && document.querySelector("#petbox.lf-gl") !== null };
 })();
