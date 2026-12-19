@@ -15,6 +15,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const txt = await p.locator("#page .evom .evmt b").first().textContent().catch(() => "");
   ok(/^Encore \d+ ⭐ avant Grand !$/.test(txt || ""), "jauge : " + txt);
   ok(!(await T(`document.body.classList.contains('lil')`)), "Rodrigo : cibles normales");
+  // progrès offert : 1re case (niveau de la forme actuelle) cochée, autant de cases que de niveaux à gagner
+  const nt = await T(`[document.querySelectorAll('#page .evb s').length, document.querySelectorAll('#page .evb s.on').length, !!document.querySelector('#page .evb s.first.on'), $('#page .evmt span').textContent]`);
+  ok(nt[0] === 5 && nt[1] === 4 && nt[2] && nt[3].includes("Niveau 4 sur 6"), "jauge en niveaux, 1er pas coché : " + nt.join(" · "));
   // Presque évolué : lueur
   await T(`const k=kidOf('rodrigo');k.xp=need(14)-12;render()`); await p.waitForTimeout(600); await shut();
   ok((await p.locator("#page .evom.near").count()) === 1, "à plus de 80 % : jauge qui brille");

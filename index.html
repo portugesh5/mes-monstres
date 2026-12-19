@@ -288,6 +288,8 @@ body.lil .qa{min-height:84px;font-size:20px}body.lil .game .acts .btn{min-height
 .evmt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}.evmt b{color:var(--ink);font:700 16px Fredoka,sans-serif;text-align:right}
 .evb{position:relative;height:16px;margin:8px 34px 2px 0;border-radius:99px;background:rgba(120,100,160,.16);overflow:visible}
 .evb i{position:absolute;inset:0 auto 0 0;border-radius:99px;width:calc(var(--p1)*100%);background:linear-gradient(90deg,#ffb347,#ff5fa2,#b06cff);box-shadow:inset 0 2px 0 rgba(255,255,255,.45);animation:evof 1.3s .35s cubic-bezier(.2,.8,.2,1) both}
+.evb s{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(120,100,160,.25);text-decoration:none;font:800 10px/16px Fredoka,sans-serif;color:#fff;text-align:center}
+.evb s.on{background:#fff;box-shadow:0 0 0 2px #ff5fa2}.evb s.first{width:16px;height:16px;margin:-8px 0 0 -2px;background:#ff5fa2;box-shadow:0 0 0 2px #fff}
 .evx{position:absolute;right:-38px;top:50%;width:40px;height:40px;transform:translateY(-55%);filter:grayscale(.2) drop-shadow(0 2px 4px rgba(60,30,80,.25))}.evx svg{width:100%;height:100%}
 .evom.near{border-color:#ffb347;animation:evglow 1.6s ease-in-out infinite}.evom.near .evx{animation:evhop .9s ease-in-out infinite}
 @keyframes evof{from{width:calc(var(--p0)*100%)}to{width:calc(var(--p1)*100%)}}
@@ -2159,8 +2161,10 @@ function inner(m,cls=''){const fk=FACE_OK[m.id];if(fk)return `<img class="face $
 function evoMeter(k,anim){const x=xpOf(k),lv=level(x),st=stageOf(lv),nx=STAGES[st+1];if(!nx)return '';
   const a=need(STAGES[st][1]),b=need(nx[1]),p1=Math.min(1,Math.max(0,(x-a)/(b-a)));let seen={};try{seen=JSON.parse(localStorage.getItem('mmEvoSeen')||'{}')}catch(e){}
   const p0=anim&&seen[k.id]!=null?Math.min(p1,Math.max(0,(seen[k.id]-a)/(b-a))):p1;seen[k.id]=x;try{localStorage.setItem('mmEvoSeen',JSON.stringify(seen))}catch(e){}
-  const left=b-x,near=p1>=.8;
-  return `<div class="evom${near?' near':''}" style="--p0:${p0.toFixed(3)};--p1:${p1.toFixed(3)}"><div class="evmt"><span>${near?'🔥 Presque !':'✨ Prochaine forme'}</span><b>Encore ${left} ⭐ avant ${esc(nx[0])} !</b></div><div class="evb"><i></i><span class="evx">${monster(k,{lv:nx[1],equip:{}})}</span></div></div>`}
+  const left=b-x,near=p1>=.8,l0=STAGES[st][1],nl=nx[1]-l0;
+  /* progrès offert (honnête) : la jauge est découpée en niveaux ; le niveau de la forme actuelle est déjà gagné, donc coché d'office */
+  const notch=Array.from({length:nl},(_,j)=>{const at=(need(l0+j)-a)/(b-a);return `<s class="${l0+j<=lv?'on':''}${j===0?' first':''}" style="left:${(at*100).toFixed(1)}%">${j===0?'✓':''}</s>`}).join('');
+  return `<div class="evom${near?' near':''}" style="--p0:${p0.toFixed(3)};--p1:${p1.toFixed(3)}"><div class="evmt"><span>${near?'🔥 Presque !':`✨ Niveau ${lv-l0+1} sur ${nl+1}`}</span><b>Encore ${left} ⭐ avant ${esc(nx[0])} !</b></div><div class="evb"><i></i>${notch}<span class="evx">${monster(k,{lv:nx[1],equip:{}})}</span></div></div>`}
 function addEvo(k){const g=$('#sheet .game');if(!g||g.querySelector('.evom'))return;const a=g.querySelector('.acts');const h=evoMeter(kidOf(k.id)||k,true);if(!h)return;a?a.insertAdjacentHTML('beforebegin',h):g.insertAdjacentHTML('beforeend',h);
   if(g.querySelector('.evom.near'))setTimeout(()=>{try{SFX.clap()}catch(e){}},900)}
 function calmPts(k,n,label){k=kidOf(k.id)||k;const d=today();if(!k.cs||k.cs.d!==d)k.cs={d,n:0};const got=Math.max(0,Math.min(n,num(S.calmCap||5)-num(k.cs.n)));k.cs.n+=got;if(got)give([k.id],label,got,'calme');else commit(false);return got}
