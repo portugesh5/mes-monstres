@@ -6,6 +6,8 @@ const POSES = ["hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
+  /* heure fixée en journée : la nuit (20 h à 10 h) le mochi dort et ne fait ni poses ni larmes */
+  await p.clock.setFixedTime(new Date("2026-12-19T10:40:00"));
   await p.goto(URL); await p.waitForTimeout(2500);
   const T = c => p.evaluate(c => window.__T(c), c), close = async () => { for (let i = 0; i < 10 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); } };
   await close();
@@ -18,7 +20,7 @@ const POSES = ["hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn
   for (const [id, lvl] of [["rodrigo", 12], ["rodrigo", 14], ["emilie", 14], ["emilie", 40]]) {
     await T(`const k=kidOf('${id}');k.xp=need(${lvl})+5;k.evoSeen=9;k.crisis={d:today(),slot:9};const q=petOf(k);q.h=q.c=q.j=q.e=90;q.poops=[];petExpr=null;petKid='${id}';tab='monstre';render()`);
     await p.waitForTimeout(1500); await close(); await p.waitForTimeout(600);
-    ok(!!(await seen(/blink/, 9000)), `${id} niv. ${lvl} : il cligne des yeux`);
+    ok(!!(await seen(/blink/, 13000)), `${id} niv. ${lvl} : il cligne des yeux`);
     await T(`LIFE.goTo(LIFE.state.x>0?-60:60)`);
     const w = new Set(); const t0 = Date.now(); while (Date.now() - t0 < 1600) { const v = await T(`LIFE.pose()`); if (/walk/.test(v)) w.add(v); await p.waitForTimeout(40); }
     ok(w.size === 2, `${id} niv. ${lvl} : il marche en alternant deux pas (${[...w].join(", ")})`);

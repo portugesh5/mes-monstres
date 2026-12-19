@@ -5,6 +5,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
+  /* heure fixée en journée : la nuit (20 h à 10 h) le mochi dort et ne fait ni poses ni larmes */
+  await p.clock.setFixedTime(new Date("2026-12-19T10:40:00"));
   await p.goto(URL); await p.waitForTimeout(2500);
   const T = c => p.evaluate(c => window.__T(c), c), close = async () => { for (let i = 0; i < 10 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); } };
   await close();
