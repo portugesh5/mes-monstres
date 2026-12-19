@@ -278,6 +278,18 @@ html[data-theme=dark] .nlpop::before{background:linear-gradient(180deg,rgba(30,2
 #splash.out{opacity:0;pointer-events:none}
 .evo .cur{border-color:var(--c)}
 .evo2{margin-top:12px;padding:12px 10px}
+/* Loi de Fitts : cibles plus grosses pour les petites mains (moins de 6 ans) */
+body.lil .qa{min-height:84px;font-size:20px}body.lil .game .acts .btn{min-height:60px;font-size:19px;padding:14px 22px}body.lil .qch{gap:14px}
+.evom{margin:10px 2px 6px;padding:10px 12px;border-radius:18px;background:var(--glass);border:2px solid var(--gline)}
+.evmt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}.evmt b{color:var(--ink);font:700 16px Fredoka,sans-serif;text-align:right}
+.evb{position:relative;height:16px;margin:8px 34px 2px 0;border-radius:99px;background:rgba(120,100,160,.16);overflow:visible}
+.evb i{position:absolute;inset:0 auto 0 0;border-radius:99px;width:calc(var(--p1)*100%);background:linear-gradient(90deg,#ffb347,#ff5fa2,#b06cff);box-shadow:inset 0 2px 0 rgba(255,255,255,.45);animation:evof 1.3s .35s cubic-bezier(.2,.8,.2,1) both}
+.evx{position:absolute;right:-38px;top:50%;width:40px;height:40px;transform:translateY(-55%);filter:grayscale(.2) drop-shadow(0 2px 4px rgba(60,30,80,.25))}.evx svg{width:100%;height:100%}
+.evom.near{border-color:#ffb347;animation:evglow 1.6s ease-in-out infinite}.evom.near .evx{animation:evhop .9s ease-in-out infinite}
+@keyframes evof{from{width:calc(var(--p0)*100%)}to{width:calc(var(--p1)*100%)}}
+@keyframes evglow{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.0)}50%{box-shadow:0 0 18px 2px rgba(255,140,60,.45)}}
+@keyframes evhop{0%,100%{transform:translateY(-55%)}50%{transform:translateY(-80%) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.evb i,.evom.near,.evom.near .evx{animation:none}}
 .crhero{text-align:center;padding:14px 12px;margin-bottom:12px}
 .crhero.alert{border:3px solid #e5484d;box-shadow:0 0 0 6px rgba(229,72,77,.15)}
 .crtop{font:800 18px Fredoka,Nunito,sans-serif;color:#e5484d}
@@ -1035,6 +1047,7 @@ const SFX={
   hit(){noise(.08,700,.18);tone(260,110,.14,'triangle',.16)},
   ouch(){tone(520,260,.25,'triangle',.14)},
   melody(){[0,2,4,7,4,5,3,2,0,4,7].forEach((n,i)=>tone(PENTA[n%8],PENTA[n%8],.35,'triangle',.14,i*.26))},
+  clap(){for(let i=0;i<9;i++)noise(.05,1800+Math.random()*900,.13*(1-i/12),i*.11+Math.random()*.03,'bandpass')},
   win(){[0,2,4,7].forEach((n,i)=>tone(PENTA[n],PENTA[n],.3,'triangle',.18,i*.13));tone(PENTA[7]*1.5,PENTA[7]*1.5,.6,'triangle',.15,.55)}
 };
 let purrN=null;
@@ -1142,6 +1155,7 @@ function render(){(S.kids||[]).forEach(migSuits);
   for(const id of [...sel])if(!kidOf(id))sel.delete(id);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   setBg();
+  {const lk=kidOf(petKid);document.body.classList.toggle('lil',!!(lk&&little(lk)))}
   $('#page').innerHTML=PAGES[tab]();
   if(tab==='monstre'){renderPet();{const kh=kidOf(petKid);if(kh&&level(xpOf(kh))>=2&&$('#dlg').hidden)setTimeout(()=>hello(kh),900)}evoCheck()}
   if(tab==='ecole'&&sessOn())tickSess();
@@ -1165,7 +1179,8 @@ const PAGES={
       <div class="glass mhead" style="--c:${col(k.color)}"><div style="flex:1"><h2>${esc(k.mname||'Sans nom')}</h2><small>${esc(k.name)} · ${STAGES[stageOf(lv)][0]} · ${num(k.pts)} pts · ${SEASONS[seasonOf()]}</small>
       <div class="xpl"><span>${x-lo} / ${hi-lo} XP</span><span>${nx?'Évolue au niv. '+nx[1]:''}</span></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(x-lo)/(hi-lo)*100))}%"></i></div></div>
       <div class="lv">${lv}<small>niveau</small></div></div>
-      <div class="room seasonal" id="petbox"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
+      ${evoMeter(k,true)}
+      <div class="room seasonal" id="petbox" data-near="${(()=>{const s2=stageOf(lv),n2=STAGES[s2+1];return n2?((x-need(STAGES[s2][1]))/(need(n2[1])-need(STAGES[s2][1]))).toFixed(2):0})()}"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
       ${noelBtn(k)}<div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
       <p class="hint" id="hint"></p>
@@ -1897,6 +1912,7 @@ function finishScreen(k,title,score,msg,got,replay){
   game=null;pendingRender=true;
   $('#sheet').innerHTML=`<div class="game"><h3>${title}</h3><div class="res">${monster(k,{expr:score>=7?'love':'happy',cls:'jump'})}</div><p class="f" style="font-size:26px;margin:4px 0">${score}/10</p>${msg?`<p style="font-weight:800">${esc(msg)}</p>`:''}<p class="note">${got?`+${got} bons points · `:''}+8 ❤️ de bonheur pour le mochi</p><div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${replay?`<button class="btn pink" data-les="${replay}">Encore</button>`:''}</div></div>`;
   score>=7?SFX.win():SFX.ding();say(score>=7?'Bravo ! Super travail !':'Bien joué, on continue à s’entraîner !');
+  addEvo(k);
 }
 
 /* ---------- séance de 10 minutes ---------- */
@@ -2133,6 +2149,15 @@ function inner(m,cls=''){const fk=FACE_OK[m.id];if(fk)return `<img class="face $
   const body=m.l>=4?`<path d="M60 14 L68 26 L82 20 L84 34 L98 36 L92 48 L104 58 L92 66 L98 80 L84 82 L82 96 L68 92 L60 104 L52 92 L38 96 L36 82 L22 80 L28 66 L16 58 L28 48 L22 36 L36 34 L38 20 L52 26Z" fill="${c}" stroke="${ln}" stroke-width="3" stroke-linejoin="round"/>`:`<path d="M60 18 C88 18 100 38 98 62 C96 88 80 100 60 100 C40 100 24 88 22 62 C20 38 32 18 60 18Z" fill="${c}" stroke="${ln}" stroke-width="3"/><path d="M44 20 Q48 8 56 16 M64 16 Q72 6 76 20" stroke="${ln}" stroke-width="3" fill="${c}"/>`;
   return `<svg viewBox="0 0 120 120" class="inner ${m.l>=5?'storm':''} ${cls}">${extra}${body}<ellipse cx="44" cy="36" rx="10" ry="5" fill="#fff" opacity=".4" transform="rotate(-25 44 36)"/>${face}<ellipse cx="38" cy="70" rx="6" ry="3.5" fill="#ff8fab" opacity=".5"/><ellipse cx="82" cy="70" rx="6" ry="3.5" fill="#ff8fab" opacity=".5"/></svg>`;
 }
+/* Lois UX : gradient d'objectif (la prochaine forme paraît proche) et fin en fête (pic-fin).
+   La jauge part de la valeur vue la dernière fois (mmEvoSeen, hors de S) et se remplit jusqu'à maintenant. */
+function evoMeter(k,anim){const x=xpOf(k),lv=level(x),st=stageOf(lv),nx=STAGES[st+1];if(!nx)return '';
+  const a=need(STAGES[st][1]),b=need(nx[1]),p1=Math.min(1,Math.max(0,(x-a)/(b-a)));let seen={};try{seen=JSON.parse(localStorage.getItem('mmEvoSeen')||'{}')}catch(e){}
+  const p0=anim&&seen[k.id]!=null?Math.min(p1,Math.max(0,(seen[k.id]-a)/(b-a))):p1;seen[k.id]=x;try{localStorage.setItem('mmEvoSeen',JSON.stringify(seen))}catch(e){}
+  const left=b-x,near=p1>=.8;
+  return `<div class="evom${near?' near':''}" style="--p0:${p0.toFixed(3)};--p1:${p1.toFixed(3)}"><div class="evmt"><span>${near?'🔥 Presque !':'✨ Prochaine forme'}</span><b>Encore ${left} ⭐ avant ${esc(nx[0])} !</b></div><div class="evb"><i></i><span class="evx">${monster(k,{lv:nx[1],equip:{}})}</span></div></div>`}
+function addEvo(k){const g=$('#sheet .game');if(!g||g.querySelector('.evom'))return;const a=g.querySelector('.acts');const h=evoMeter(kidOf(k.id)||k,true);if(!h)return;a?a.insertAdjacentHTML('beforebegin',h):g.insertAdjacentHTML('beforeend',h);
+  if(g.querySelector('.evom.near'))setTimeout(()=>{try{SFX.clap()}catch(e){}},900)}
 function calmPts(k,n,label){k=kidOf(k.id)||k;const d=today();if(!k.cs||k.cs.d!==d)k.cs={d,n:0};const got=Math.max(0,Math.min(n,num(S.calmCap||5)-num(k.cs.n)));k.cs.n+=got;if(got)give([k.id],label,got,'calme');else commit(false);return got}
 function logMood(k,m,why,ctx){k=kidOf(k.id)||k;if(!Array.isArray(k.mood))k.mood=[];k.mood.unshift({t:Date.now(),l:m.l,id:m.id,w:why||'',x:ctx||''});k.mood=k.mood.slice(0,120)}
 
@@ -2394,7 +2419,7 @@ function story(k){FL=PR(kidOf(k.id)||k)?'p':'b';
     const got=calmPts(kk,2,'Histoire du mochi');game=null;pendingRender=true;SFX.win();
     const canPlan=(kk.plans||[]).length<3&&!(kk.plans||[]).some(p=>p.alors===ot[1]);
     sh().innerHTML=`<div class="game crise story"><h3>Merci ${esc(k.name)} ! 🏆</h3><div class="cstage">${crisisMon(kk,'joie',1)}</div><p class="f" style="font-size:19px">${esc(name.charAt(0).toUpperCase()+name.slice(1))} se sent mieux : tu l’as aidé à comprendre.</p><div class="pwcard"><small>Ton outil</small><b>${ot[2]} ${esc(ot[1])}</b></div><p class="note">${got?`+${got} bon point${got>1?'s':''}`:''}</p><div class="acts" style="justify-content:center">${canPlan?`<button class="btn light" id="splan">Ajouter à mes plans</button>`:''}<button class="btn pink" data-close="1">Super !</button></div></div>`;
-    guard();say(name+' se sent mieux. Ton outil : '+ot[1]);
+    guard();addEvo(kk);say(name+' se sent mieux. Ton outil : '+ot[1]);
     on('splan',()=>{const x=kidOf(k.id)||k;x.plans=x.plans||[];if(x.plans.length<3)x.plans.push({si:s.titre,alors:ot[1]});commit(false);const b=$('#splan');if(b){b.disabled=true;b.textContent='✓ Ajouté à mes plans'}toast('Plan ajouté : si « '+s.titre+' », alors '+ot[1])})};
   openSheet('');s1();
 }
@@ -2857,7 +2882,7 @@ function monLesson(k,id){let kk=kidOf(k.id)||k;const LL=mlList(kk),L=LL.find(l=>
       $('#sheet').innerHTML=`<div class="game"><h3>${good>=4?'Test réussi !':'Presque !'}</h3>${first?`<div class="medal">${good>=5?'🥇':'🥈'}</div>`:`<div class="res">${monster(kk,{expr:good>=4?'love':'happy',cls:'jump'})}</div>`}
         <p class="f" style="font-size:26px;margin:4px 0">${good}/5</p><p style="font-weight:800">${msg}</p>
         <p class="note">${first?`Médaille gagnée (${num(kk.medals)} en tout${m?' · '+m[1]+' '+m[2]:''})`:''}${got?` · +${got} bon point`:''}</p>
-        <div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${good>=4&&nx?`<button class="btn pink" data-les="ml-${nx[0]}">Leçon suivante</button>`:`<button class="btn pink" data-les="ml-${id}">${good>=4?'Rejouer':'Réessayer'}</button>`}</div></div>`;
+        <div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Fermer</button>${good>=4&&nx?`<button class="btn pink" data-les="ml-${nx[0]}">Leçon suivante</button>`:`<button class="btn pink" data-les="ml-${id}">${good>=4?'Rejouer':'Réessayer'}</button>`}</div></div>`;addEvo(kk);
       good>=4?SFX.win():SFX.ding();say(good>=4?(first?`Bravo ! ${nm} gagne une médaille !`:'Bravo !'):'Presque ! Réécoute la leçon et réessaie.')}})});
 }
 /* ================= ANTI-RÉPÉTITION ET RÉVISIONS ================= */
