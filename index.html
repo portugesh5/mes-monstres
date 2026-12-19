@@ -638,6 +638,8 @@ img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block;border:0;
 <script>
 {
 if(location.search==='?test')window.__T=c=>eval(c);
+/* pont en lecture seule pour life.js (le mochi qui vit dans sa chambre) */
+window.__life={st:()=>({tab,game,petKid,petMode,decoEdit,G,purring}),kidOf:id=>kidOf(id),level:x=>level(x),xpOf:k=>xpOf(k),moodOf:k=>moodOf(k),tone:(...a)=>tone(...a),giggle:()=>SFX.giggle()};
 /* minuteries de jeu (revue du 2026-12-19) : une minuterie lancée pendant un jeu ne s'exécute plus si ce jeu a été fermé entre-temps
    (sinon l'ancien jeu revenait par-dessus le nouveau, ou finissait tout seul après « Arrêter »). closeSheet fait avancer gameGen. */
 const __ST=window.setTimeout.bind(window),__SI=window.setInterval.bind(window),__CI=window.clearInterval.bind(window);let gameGen=0;
@@ -827,7 +829,7 @@ function monsterPic(k,o,st,pr,eq,on,expr,dirt,vb){
   if(expr==='sing')fx=em('🎵',ex+D*.3,ey-D*.12,22);
   else if(expr==='tired')fx=em('💦',ex+D*.28,ey-D*.1,20);
   if(OF&&!fx){const z={sleep:'💤',love:'💖',sad:'💧',hungry:'🍙',eat:'😋'}[expr]||(expr==='no'?'💧':'');if(z)fx=em(z,ex+D*.3,ey-D*.14,22)}
-  return `<svg viewBox="${vb}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="fxb">${tierAura(st)}${FX.b}</g><g class="bod">${layer('b')}<image href="img/evo-${L}${SK}${OF?'-'+OF:PJ?'-'+PJ+'-sleep':XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g><g class="fxf">${FX.f}</g></svg>`;
+  return `<svg viewBox="${vb}" data-eye="${ex.toFixed(1)},${ey.toFixed(1)},${(hw*f).toFixed(1)}" class="mon pic ${st===0?'egg ':''}${o.cls||''}" aria-label="Mochi ${esc(k.mname||'')}"><ellipse cx="120" cy="207" rx="${D*.26}" ry="6" fill="rgba(60,30,80,.16)"/><g class="fxb">${tierAura(st)}${FX.b}</g><g class="bod">${layer('b')}<image href="img/evo-${L}${SK}${OF?'-'+OF:PJ?'-'+PJ+'-sleep':XP?'-'+XP:''}.webp" x="${x0}" y="${y0}" width="${D}" height="${D}"${fil?` style="filter:${fil}"`:''}/><g transform="${TB}">${dirtS}</g>${layer('u')}${layer('f')}${fx}</g><g class="fxf">${FX.f}</g></svg>`;
 }
 /* toilettes : pressé → cabine 2 s → soulagé. WC_IMG passe à true quand les images (planches 26) sont dans img/ */
 const WC_IMG=true;
@@ -3717,5 +3719,6 @@ if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
 
 <script src="motion.js"></script>
 <script src="vivid.js"></script>
+<script src="life.js"></script>
 </body>
 </html>
