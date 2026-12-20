@@ -109,6 +109,16 @@ html[data-theme=dark] .nlpop::before{background:linear-gradient(180deg,rgba(30,2
 .nlbtn{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:8px 12px;border:0;border-radius:20px;background:linear-gradient(135deg,#e5484d,#c2302f);color:#fff;text-align:left;box-shadow:0 4px 14px rgba(229,72,77,.35)}
 .nlbtn img{width:48px;height:48px;object-fit:contain;flex:none}.nlbtn b{display:block;font-size:17px}.nlbtn small{display:block;opacity:.92;font-weight:700}.nlbtn.gift{animation:nlbob 1.6s ease-in-out infinite;background:linear-gradient(135deg,#f2b632,#e5484d)}
 #petbox.pr #petsvg{left:23%;right:23%;height:62%;bottom:4%}
+/* zoom de la chambre : zin = proche, (rien) = normal, zout = toute la pièce (auto quand il dort) */
+.room{transition:height .55s cubic-bezier(.3,.9,.3,1)}#petsvg{transition:left .55s,right .55s,height .55s}#season .roomimg{transition:transform .55s,object-position .55s,opacity .8s}
+.room.zin #petsvg{left:4%;right:4%;height:92%;bottom:2%}.room.zin #season .roomimg{transform:scale(1.22);transform-origin:50% 88%}
+.room.zout{height:clamp(440px,124vw,600px)}.room.zout #petsvg{left:24%;right:24%;height:42%;bottom:5%}.room.zout #season .roomimg{object-position:center 62%}
+#petbox.pr.zout #petsvg{left:30%;right:30%;height:34%}#petbox.pr.zin #petsvg{left:12%;right:12%;height:80%}
+.room.zout.sleep #night{background:radial-gradient(circle at 50% 30%,transparent 18%,rgba(4,4,20,.3) 30%),linear-gradient(rgba(8,8,34,.82),rgba(18,14,60,.6) 60%,rgba(18,14,60,.45))}
+.room.zout.sleep #night{opacity:.6}.room.zout #night>svg{display:none}
+.zbt{right:10px;top:10px;z-index:8;display:flex;gap:6px}.zb{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.72);color:#7a3b3b;font:800 22px/1 system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0}
+.zb:disabled{opacity:.35}.room.sleep .zb{background:rgba(40,32,90,.6);color:#fff4c8}.room.edit .zbt{display:none}
+@media (prefers-reduced-motion:reduce){.room,#petsvg,#season .roomimg{transition:none}}
 #petsvg .bod{cursor:grab}
 #decoB{inset:0;z-index:1}#decoF{inset:0;z-index:4;pointer-events:none}
 #poops{inset:0;z-index:5;pointer-events:none}
@@ -1188,7 +1198,7 @@ const PAGES={
       <div class="lv">${lv}<small>niveau</small></div></div>
       ${evoMeter(k,true)}
       ${resumeCard(k)}
-      <div class="room seasonal" id="petbox" data-near="${(()=>{const s2=stageOf(lv),n2=STAGES[s2+1];return n2?((x-need(STAGES[s2][1]))/(need(n2[1])-need(STAGES[s2][1]))).toFixed(2):0})()}"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div></div>
+      <div class="room seasonal" id="petbox" data-near="${(()=>{const s2=stageOf(lv),n2=STAGES[s2+1];return n2?((x-need(STAGES[s2][1]))/(need(n2[1])-need(STAGES[s2][1]))).toFixed(2):0})()}"><div id="season"></div><div id="decoB"></div><div id="petsvg"></div><div id="decoF"></div><div id="poops"></div><div id="night"><svg viewBox="0 0 40 40"><path d="M26 4 A16 16 0 1 0 36 28 A12 12 0 0 1 26 4Z" fill="#fff4c8"/></svg></div><div id="think"></div><div id="fx"></div><div class="zbt"><button class="zb" data-zoom="-1" aria-label="Dézoomer">−</button><button class="zb" data-zoom="1" aria-label="Zoomer">+</button></div></div>
       ${noelBtn(k)}<div class="glass stats" id="stats"></div>
       <div id="ctrl"></div>
       <p class="hint" id="hint"></p>
@@ -1254,12 +1264,24 @@ function renderDeco(k){
   $('#decoF').innerHTML='';
   $('#petbox').classList.toggle('edit',decoEdit);
 }
+/* zoom de la chambre : -1 toute la pièce, 0 normal, 1 proche. Choix gardé par appareil ; quand il dort, la pièce se dézoome (sauf si on zoome soi-même cette nuit) */
+let zNight=null;
+const zUser=()=>{const v=+localStorage.getItem('mmZoom');return v===1||v===-1?v:0};
+function roomZoom(box,sl){box=box||$('#petbox');if(!box)return;if(!sl)zNight=null;const z=sl&&zNight==null?-1:sl?zNight:zUser();
+  box.classList.toggle('zin',z===1);box.classList.toggle('zout',z===-1);box.dataset.z=z;
+  const b=box.querySelectorAll('.zb');if(b.length){b[0].disabled=z<=-1;b[1].disabled=z>=1}}
+function zoomStep(dz){const box=$('#petbox');if(!box)return;const sl=box.classList.contains('sleep'),cur=+box.dataset.z||0,z=Math.max(-1,Math.min(1,cur+dz));if(z===cur)return;
+  if(sl)zNight=z;else localStorage.setItem('mmZoom',z);SFX.pop&&SFX.pop();roomZoom(box,sl)}
+{let pz=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  document.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target.closest&&e.target.closest('#petbox'))pz=D(e.touches)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(pz==null||e.touches.length!==2)return;const r=D(e.touches)/pz;if(r>1.3||r<.77){zoomStep(r>1?1:-1);pz=D(e.touches)}},{passive:true});
+  document.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null},{passive:true})}
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
   box.classList.toggle('pr',PR(k));noelAuto(k); /* le monstre d'Émilie est plus petit : plus de place pour ranger ses affaires */
   const ec=document.querySelector('.evc.cur');if(ec&&!ec.dataset.sc){ec.dataset.sc=1;const r=ec.parentElement;r.scrollLeft=ec.offsetLeft-r.clientWidth/2+ec.clientWidth/2}
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
-  box.classList.toggle('sleep',s.sl);const se=$('#season');{const sk=seasonOf()+(k.noelBg?'|noel':'');if(se&&se.dataset.t!==sk){se.innerHTML=seasonLayer(k);se.dataset.t=sk}}
+  box.classList.toggle('sleep',s.sl);roomZoom(box,s.sl);const se=$('#season');{const sk=seasonOf()+(k.noelBg?'|noel':'');if(se&&se.dataset.t!==sk){se.innerHTML=seasonLayer(k);se.dataset.t=sk}}
   const expr=petExpr||moodOf(k);
   $('#petsvg').innerHTML=monster(k,{expr,dirt:egg?0:clamp((55-s.c)/55,0,1),cls:{purr:'purr',eat:'eat',sleep:'sleep',dance:'dance',relief:'runin'}[expr]||''});
   renderDeco(k);
@@ -3673,6 +3695,7 @@ function seasonLayer(k){
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.zoom){zoomStep(+d.zoom);return}
   if(b.closest('#form')||b.id==='tundo'||b.id==='atk'||d.lane)return;
   if(d.tab){const go=()=>{tab=d.tab;petMode=null;decoEdit=false;confirmReward=null;closeSheet();render();scrollTo({top:0});const bb=$('#bubble');if(bb)bb.classList.remove('show');if(tab==='monstre')greetTalk()};if(d.tab==='parents')gate(go);else go();return}
   if(d.close){if(!b.closest('#form'))closeSheet();return}
