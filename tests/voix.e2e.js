@@ -21,6 +21,13 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await p.waitForTimeout(2000);
   c = await p.evaluate(() => window.__calls.filter(x => x.retry).length);
   ok(c === 0, "une voix qui démarre n'est jamais relue");
+  // diagnostic « Voix du téléphone » : s'ouvre, lance une vraie lecture, donne un verdict
+  await p.evaluate(() => window.__calls.length = 0);
+  await T(`voiceTest()`); await p.waitForTimeout(300);
+  ok((await p.locator("#vt p").count()) >= 4, "diagnostic : 4 lignes de vérification");
+  ok((await p.evaluate(() => window.__calls.map(x => x.t))).some(t => t.includes("mochi")), "diagnostic : lit une phrase de test");
+  await p.waitForTimeout(400);
+  ok(/démarré/.test(await p.locator("#vtr").textContent()), "diagnostic : verdict affiché : " + (await p.locator("#vtr").textContent()).slice(0, 60));
   ok(errs.length === 0, "aucune erreur de page" + (errs.length ? " : " + errs.join(" | ") : ""));
   await b.close(); process.exit(fail ? 1 : 0);
 })();
