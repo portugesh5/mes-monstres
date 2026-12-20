@@ -1743,6 +1743,14 @@ const BIRTH={rodrigo:'2017-06-19',emilie:'2022-10-13'};
 function ageOf(k){const b=k.birth||BIRTH[k.id];if(!b)return 8;const d=new Date(b+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return Math.max(0,a)}
 const little=k=>ageOf(k)<6;
 let VOICES=[];try{const lv=()=>{VOICES=speechSynthesis.getVoices()};lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+/* Voix robuste (2026-12-20 : sur un téléphone, les bruitages marchaient mais plus la voix).
+   1) parler juste après cancel() peut être avalé (Chrome Android) : on laisse 60 ms ; 2) une file bloquée en pause : resume() ;
+   3) une voix choisie qui ne répond pas (voix en ligne, voix retirée) : si rien n'a commencé après 1,6 s, on relit UNE fois avec la voix par défaut ;
+   4) au retour sur l'appli, la file est vidée (elle reste parfois coincée après une mise en veille). */
+try{const SS=window.speechSynthesis,raw=SS.speak.bind(SS);let gate=0;
+  SS.speak=u=>{const at=Math.max(Date.now(),gate);gate=at+1;setTimeout(()=>{try{SS.resume()}catch(e){}let ok=false;u.addEventListener('start',()=>{ok=true});raw(u);
+    if(!u._retry)setTimeout(()=>{if(ok||SS.speaking)return;try{const r=new SpeechSynthesisUtterance(u.text);r.lang=u.lang;r.rate=u.rate;r.pitch=u.pitch;r.volume=u.volume;r._retry=1;SS.cancel();raw(r)}catch(e){}},1600)},Math.max(0,at-Date.now())+60)};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{SS.cancel()}catch(e){}})}catch(e){}
 function say(t,lang='fr-FR',rate=.85){if(!S||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.pitch=1.1;u.volume=[.55,.8,1][S.vol??1]??.8;const lg=lang.toLowerCase().replace('_','-'),v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().replace('_','-')===lg)||VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lg.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function eduAward(k,pts,label){
   k=kidOf(k.id)||k;const d=today();if(!k.es||k.es.d!==d)k.es={d,n:0};
