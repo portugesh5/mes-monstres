@@ -20,7 +20,9 @@ const POSES = ["hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn
   for (const [id, lvl] of [["rodrigo", 12], ["rodrigo", 14], ["emilie", 14], ["emilie", 40]]) {
     await T(`const k=kidOf('${id}');k.xp=need(${lvl})+5;k.evoSeen=9;k.crisis={d:today(),slot:9};const q=petOf(k);q.h=q.c=q.j=q.e=90;q.poops=[];petExpr=null;petKid='${id}';tab='monstre';render()`);
     await p.waitForTimeout(1500); await close(); await p.waitForTimeout(600);
-    ok(!!(await seen(/blink/, 13000)), `${id} niv. ${lvl} : il cligne des yeux`);
+    /* le clignement dure 130 ms toutes les 2 à 6 s : on le déclenche (blinkT=0) pour ne pas dépendre du hasard ni du rythme de lecture */
+    const blink = async ms => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await T(`(LIFE.state.blinkT=0, LIFE.pose())`); if (/blink/.test(v)) return v; await p.waitForTimeout(30); } return ""; };
+    ok(!!(await blink(6000)), `${id} niv. ${lvl} : il cligne des yeux`);
     await T(`LIFE.goTo(LIFE.state.x>0?-60:60)`);
     const w = new Set(); const t0 = Date.now(); while (Date.now() - t0 < 1600) { const v = await T(`LIFE.pose()`); if (/walk/.test(v)) w.add(v); await p.waitForTimeout(40); }
     ok(w.size === 2, `${id} niv. ${lvl} : il marche en alternant deux pas (${[...w].join(", ")})`);

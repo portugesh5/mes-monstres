@@ -11,7 +11,7 @@ const FX={coin(){snd(1319,1319,.08,'triangle',.12);snd(1760,1760,.2,'triangle',.
 const sfx=n=>{try{FX[n]()}catch(e){}};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* `game` est déclaré dans le bloc du script principal (hors d'atteinte d'ici) : chaque boucle s'arrête d'elle-même quand le dessin quitte la page ; l'objet est aussi exposé pour les tests */
-const setGame=o=>{window.__mmgR=o;try{window.game=o}catch(e){}};
+const setGame=o=>{window.__mmgR=o;try{window.MMG_API&&MMG_API.setGame(o)}catch(e){}}; /* pont vers la variable game du script principal : la fermeture arrête la boucle */
 function css(){if(document.getElementById('mmg-r-css'))return;const s=document.createElement('style');s.id='mmg-r-css';s.textContent=`
 .mmg h3{margin:0 0 2px}.mmg .note{margin:2px 0 4px;font-size:14px}
 .mmg .mmg-cv{image-rendering:auto;touch-action:none;background:#cfe8ff;-webkit-user-select:none;user-select:none}
@@ -84,7 +84,7 @@ function fuite(k){
   const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',q:'l',d:'r',z:'u',s:'d',' ':'u'};
   const onKey=e=>{const a=KM[e.key];if(!a||!cv.isConnected)return;e.preventDefault();if(!e.repeat)act(a)};
   window.addEventListener('keydown',onKey);
-  const stop=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',onKey);if(window.__mmgR&&window.__mmgR.stop===stop){window.__mmgR=null;window.game=null}};
+  const stop=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',onKey);if(window.__mmgR&&window.__mmgR.stop===stop){window.__mmgR=null;try{window.MMG_API&&MMG_API.setGame(null)}catch(e){}}};
   function finish(){const m=Math.floor(dist),rb=glv(k,'fuiteBest',0),rec=m>rb;if(rec)glset(k,'fuiteBest',m);
     const st=Math.max(1,Math.min(5,1+Math.floor(m/250)+(stars>=25?1:0)));
     setTimeout(()=>{stop();if(cv.isConnected)gameEnd(k,'fuite',m>=200,st,`${m} mètres de fuite et ${stars} étoile${stars>1?'s':''}.${rec?' Nouveau record !':' Record : '+rb+' m'}`)},1100)}
@@ -237,7 +237,7 @@ function plateau(k){
   window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   /* toucher le dessin : moitié gauche/droite = avancer, haut = sauter (secours) */
   cv.addEventListener('pointerdown',e=>{e.preventDefault()});
-  const stop=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);if(window.__mmgR&&window.__mmgR.stop===stop){window.__mmgR=null;window.game=null}};
+  const stop=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);if(window.__mmgR&&window.__mmgR.stop===stop){window.__mmgR=null;try{window.MMG_API&&MMG_API.setGame(null)}catch(e){}}};
   /* ---------- physique ---------- */
   function moveX(o,dx){o.x+=dx;const top=Math.floor(o.y+.02),bot=Math.floor(o.y+o.h-.02);if(dx>0){const cx=Math.floor(o.x+o.w);for(let r=top;r<=bot;r++)if(solid(cx,r)){o.x=cx-o.w-.001;return true}}else if(dx<0){const cx=Math.floor(o.x);for(let r=top;r<=bot;r++)if(solid(cx,r)){o.x=cx+1.001;return true}}return false}
   function moveY(o,dy){o.y+=dy;const l=Math.floor(o.x+.02),rr=Math.floor(o.x+o.w-.02);if(dy>0){const cy=Math.floor(o.y+o.h);for(let x=l;x<=rr;x++)if(solid(x,cy)&&cy>=0){o.y=cy-o.h-.001;return 1}}else if(dy<0){const cy=Math.floor(o.y);for(let x=l;x<=rr;x++)if(solid(x,cy)){o.y=cy+1.001;return -1}}return 0}

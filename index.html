@@ -1942,7 +1942,9 @@ function runner(k){
     raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
-function startGame(k,g){noelStart(k,g);const xg=(window.MMG||[]).find(x=>x.id===g);if(xg){xg.start(k);try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
+/* pont pour les jeux de games-*.js : le script est dans un bloc, `game`, SFX et buzz n'y sont pas visibles autrement */
+window.MMG_API={setGame:o=>{game=o},SFX,buzz};
+function startGame(k,g){noelStart(k,g);const xg=(window.MMG||[]).find(x=>x.id===g);if(xg){const r=xg.start(k);if(r&&typeof r.stop==='function')game=r;try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
 
 
 /* ================= ÉCOLE ================= */
