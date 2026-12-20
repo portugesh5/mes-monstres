@@ -1517,6 +1517,7 @@ function playSheet(){
   const pic={tables:`<span class="dp f" style="font-size:34px;color:#e5484d">7×8</span>`,portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
   pic.traineau=`<img class="tile" src="img/tr-traineau.webp" alt="">`;if(k.noelGame)G.unshift(['traineau','Le Traîneau du Père Noël',little(k)?'Livre le bon nombre de cadeaux !':'Calcule et vise la bonne cheminée !',1]);
   for(const id of ['course','slash','blaster','boutique','portugues','bulles','pluie','memory','nourris'])pic[id]=`<img class="tile" src="img/tl-${id}.webp" alt="">`;
+  for(const x of (window.MMG||[]))if(!!x.little===!!little(k)){const at=Math.min(G.length,x.at==null?G.length:x.at);G.splice(at,0,[x.id,x.t,x.d,0]);pic[x.id]=x.pic||`<span class="dp" style="font-size:46px">${x.e||'🎮'}</span>`} /* jeux branchés depuis games-*.js */
   const tired=s.sl||sessOn();
   openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${noelOn()?`<br><button class="btn light" data-noel="pop" style="margin-top:6px">🎄 Atelier du Père Noël · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''} restante${noelLeft(k)>1?'s':''}</button>`:''}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
@@ -1919,7 +1920,7 @@ function runner(k){
     raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
-function startGame(k,g){noelStart(k,g);({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
+function startGame(k,g){noelStart(k,g);const xg=(window.MMG||[]).find(x=>x.id===g);if(xg){xg.start(k);try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
 
 
 /* ================= ÉCOLE ================= */
@@ -3808,5 +3809,7 @@ if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
 <script src="motion.js"></script>
 <script src="vivid.js"></script>
 <script src="life.js"></script>
+<script src="games-rodrigo.js"></script>
+<script src="games-emilie.js"></script>
 </body>
 </html>
