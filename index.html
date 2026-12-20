@@ -284,6 +284,7 @@ body.lil .qa{min-height:84px;font-size:20px}body.lil .game .acts .btn{min-height
 .resume .rsi{font-size:30px;line-height:1}.resume .rst{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.resume small{color:var(--mute);font-weight:800;font-size:12px}.resume b{font:700 17px Fredoka,sans-serif}
 .resume .rsb{height:8px;border-radius:99px;background:rgba(120,100,160,.16);overflow:hidden}.resume .rsb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff5fa2,#b06cff)}
 .resume .rsgo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#b06cff;color:#fff;font-size:18px;flex:none}body.lil .resume .rsgo{width:56px;height:56px}
+.qa{position:relative}.qsay{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(60,30,80,.18)}.qsay.on{background:#b06cff;transform:scale(1.15)}
 .evom{margin:10px 2px 6px;padding:10px 12px;border-radius:18px;background:var(--glass);border:2px solid var(--gline)}
 .evmt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}.evmt b{color:var(--ink);font:700 16px Fredoka,sans-serif;text-align:right}
 .evb{position:relative;height:16px;margin:8px 34px 2px 0;border-radius:99px;background:rgba(120,100,160,.16);overflow:visible}
@@ -3454,6 +3455,13 @@ const TALK={
   tap:k=>pick([['Olá!','Salut !','👋'],['Gosto de ti!','Je t’aime bien !','❤️'],['Vamos brincar?','On joue ?','⚽'],['Hihi! Faz cócegas!','Hihi ! Ça chatouille !','😆'],[`Como estás, ${k.name}?`,`Comment vas-tu, ${k.name} ?`,'🙂']])
 };
 let talkT=0,talkHide=0,talkLast=0;
+/* Reconnaître plutôt que se souvenir : pour les petits qui ne lisent pas encore, un 🔊 sur chaque réponse écrite la lit sans la choisir.
+   Jamais sur une lettre ou une syllabe (.bigl, moins de 3 lettres) : là, lire donnerait la réponse. */
+(()=>{const txt=b=>noEmo(b.textContent||'').replace(/[«»"]/g,'').trim();
+  const tag=()=>{if(!document.body.classList.contains('lil'))return;document.querySelectorAll('#sheet .qa:not([data-sy])').forEach(b=>{b.dataset.sy=1;const t=txt(b);
+    if(b.querySelector('.bigl,.lt')||t.replace(/[^\p{L}]/gu,'').length<3)return;b.insertAdjacentHTML('beforeend','<span class="qsay" role="button" aria-label="Écouter">🔊</span>')})};
+  new MutationObserver(tag).observe(document.getElementById('sheet')||document.body,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.qsay');if(!s)return;e.preventDefault();e.stopImmediatePropagation();const b=s.closest('.qa');s.classList.add('on');setTimeout(()=>s.classList.remove('on'),700);say(txt(b))},true)})();
 function sayPtFr(pt,fr,both){if(!S||!S.sound)return;try{speechSynthesis.cancel();const mk=(t,l,r)=>{const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.pitch=1.25;u.volume=[.55,.8,1][S.vol??1]??.8;const lg=l.toLowerCase(),v=VOICES.find(v=>(v.lang||'').toLowerCase().replace('_','-')===lg)||VOICES.find(v=>(v.lang||'').toLowerCase().startsWith(lg.slice(0,2)));if(v)u.voice=v;return u};speechSynthesis.speak(mk(pt,'pt-PT',.8));if(both)speechSynthesis.speak(mk(fr,'fr-FR',.9))}catch(e){}}
 function mochiTalk(key,force){
   if(tab!=='monstre'||game||!$('#dlg').hidden)return;const k=kidOf(petKid),box=$('#petbox');if(!k||!box||level(xpOf(k))<2)return;
