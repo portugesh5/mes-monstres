@@ -30,6 +30,12 @@ function kStar(c,x,y,r,t){c.save();c.translate(x,y);c.scale(Math.max(.25,Math.ab
 /* mochi de secours si l'image n'est pas chargée */
 function blob(c,x,y,w,h){c.fillStyle='#ffd3e6';rrect(c,x-w/2,y-h,w,h,w*.45);c.fill();c.fillStyle='#4a3b6b';c.beginPath();c.arc(x-w*.16,y-h*.55,w*.06,0,7);c.arc(x+w*.16,y-h*.55,w*.06,0,7);c.fill()}
 function mochiImg(k){const i=new Image();try{i.src=monSrc(k,'')}catch(e){}return i}
+/* poses dessinées du mochi de l'enfant (mêmes images que la chambre) : marche, saut, glissade, étourdi, peur, bonjour.
+   Poses à partir du stade 3, expressions à tous les stades ; avec une tenue il n'y a que l'image de base. */
+function mochiPoses(k){let src='';try{src=monSrc(k,'')}catch(e){}const base=mochiImg(k),m=/evo-([bp])(\d)\.webp$/.exec(src),L={},im=n=>{const i=new Image();i.src=`img/evo-${m[1]}${m[2]}-${n}.webp`;return i};
+  if(m){const st=+m[2],poses=st>=3?['walk1','walk2','startled','sit','dizzy','hello','hold']:[];for(const n of poses.concat(['love','scared','fight','sad']))if(!(m[1]+st==='b6'&&/walk/.test(n)))L[n]=im(n)}
+  return n=>{const i=n&&L[n];return ok(i)?i:base}}
+window.MM_POSES=mochiPoses;
 const ok=i=>i&&i.complete&&i.naturalWidth;
 /* nuage d'orage grognon (personnage original de l'appli) */
 function stormCloud(c,x,y,r,t,angry){c.save();c.translate(x,y);
@@ -46,7 +52,7 @@ function stormCloud(c,x,y,r,t,angry){c.save();c.translate(x,y);
 function fuite(k){
   css();const best=glv(k,'fuiteBest',0);
   openSheet(`<div class="game mmg"><h3>La Grande Fuite</h3><p class="note">Glisse ◀ ▶ pour changer de couloir, ▲ pour sauter, ▼ pour glisser. Une flèche ? Tourne au bon moment !</p><canvas id="fcv" class="cv mmg-cv"></canvas><div class="hp"><span id="fd">0 m</span><span id="fs">0 ⭐</span><span>Record ${best} m</span></div><div class="mmg-pad">${[['l','◀','Couloir de gauche'],['u','▲','Sauter'],['d','▼','Glisser'],['r','▶','Couloir de droite']].map(([c,t,a])=>`<button data-mk="${c}" aria-label="${a}">${t}</button>`).join('')}</div><div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`);
-  const cv=document.getElementById('fcv'),{ctx:c,W,H}=canvasFit(cv,1.02,Math.max(260,innerHeight*.47)),MEI=mochiImg(k),rm=RM();
+  const cv=document.getElementById('fcv'),{ctx:c,W,H}=canvasFit(cv,1.02,Math.max(260,innerHeight*.47)),MEI=mochiImg(k),POSE=mochiPoses(k),rm=RM();
   const ZC=2.6,ZMAX=34,HY=H*.33,GB=H*.93,LW=W*.29,JV=7.2,GR=21;
   let lane=0,px=0,py=0,vy=0,slideT=0,speed=7,dist=0,stars=0,tm=0,objs=[],nextSp=10,nextTurn=170+Math.random()*60,turn=null,heading=0,hvis=0,chase=0,chaseT=0,cvis=0,inv=0,shake=0,msg='',msgT=0,over=false,raf=0,last=performance.now(),gateN=40;
   const P=(x,y,z)=>{const s=ZC/(Math.max(z,-1.6)+ZC);return[W/2+(x-px*.45)*s*LW,HY+(GB-HY)*s-y*s*LW,s]};
@@ -122,7 +128,8 @@ function fuite(k){
     c.fillStyle='rgba(80,60,120,.18)';c.beginPath();c.ellipse(x,g,sz*.36*(1-py*.2),sz*.09,0,0,7);c.fill();
     if(inv>0&&Math.floor(tm*14)%2)return;
     const bob=py<.05&&!sl?Math.abs(Math.sin(tm*14))*sz*.05:0,h=sl?sz*.55:sz,w=sl?sz*1.15:sz;
-    if(ok(MEI)){c.save();c.translate(x,y-bob);c.rotate(py>.05?-.08:Math.sin(tm*14)*.05);c.drawImage(MEI,-w/2,-h*.98,w,h);c.restore()}else blob(c,x,y-bob,w*.7,h*.7)}
+    const IM=POSE(over?'dizzy':inv>0?'dizzy':py>.05?'startled':sl?'sit':chase>0&&Math.floor(tm*3)%3===0?'scared':Math.floor(tm*9)%2?'walk1':'walk2'),hh=sl&&IM!==MEI?sz*.8:h,ww=sl&&IM!==MEI?sz*.9:w;
+    if(ok(IM)){c.save();c.translate(x,y-bob);c.rotate(py>.05?-.08:Math.sin(tm*14)*.05);c.drawImage(IM,-ww/2,-hh*.98,ww,hh);c.restore()}else blob(c,x,y-bob,w*.7,h*.7)}
   /* ---------- boucle ---------- */
   const loop=t=>{if(!cv.isConnected){stop();return}
     const dt=Math.min(.05,(t-last)/1000);last=t;
@@ -207,7 +214,7 @@ const LV_NAME=['Les prés de nuages','Les escaliers du vent','Le palais des lant
 function plateau(k){
   css();const best=glv(k,'nuagesBest',0);
   openSheet(`<div class="game mmg"><h3>Le Royaume des Nuages</h3><p class="note" id="pn">Saute sur les grognons, ouvre les blocs-fleurs, touche la lanterne ! (appui long = saut plus haut)</p><canvas id="pcv" class="cv mmg-cv"></canvas><div class="hp"><span id="ph">❤️❤️❤️</span><span id="ps">0 ⭐</span><span id="pl">Niveau 1/3</span><span>Record ${best} ⭐</span></div><div class="mmg-pad pl"><button data-mk="l" aria-label="Aller à gauche">◀</button><button data-mk="r" aria-label="Aller à droite">▶</button><button class="jmp" data-mk="j">Saut</button></div><div class="acts" style="justify-content:center;margin-top:4px"><button class="link" data-close="1">Arrêter</button></div></div>`);
-  const cv=document.getElementById('pcv'),{ctx:c,W,H}=canvasFit(cv,.9,Math.max(240,innerHeight*.45)),MEI=mochiImg(k),rm=RM();
+  const cv=document.getElementById('pcv'),{ctx:c,W,H}=canvasFit(cv,.9,Math.max(240,innerHeight*.45)),MEI=mochiImg(k),POSE=mochiPoses(k),rm=RM();
   const T=H/12,VC=W/T,PW=.72,PH=.92,RUN=6,JV=16.5,GR=38;
   const SOL=new Set(['#','=','?','_']);
   let li=0,g,lw,items,foes,fx,flagX,startX,startY,cpX,cpOn,px,py,vx=0,vy=0,ground=false,coyote=0,jbuf=0,cut=false,face=1,hearts=3,inv=0,stars=0,total=0,camX=0,tm=0,shake=0,clear=0,over=false,raf=0,last=performance.now();
@@ -287,7 +294,8 @@ function plateau(k){
     c.fillStyle='#ffd166';c.beginPath();c.moveTo(w*.4,-h*.02);c.lineTo(w*.62,h*.06);c.lineTo(w*.4,h*.16);c.fill();
     c.fillStyle='#3d3157';c.beginPath();c.arc(w*.2,-h*.12,w*.06,0,7);c.fill();c.strokeStyle='#3d3157';c.lineWidth=Math.max(1.5,w*.05);c.lineCap='round';c.beginPath();c.moveTo(w*.08,-h*.32);c.lineTo(w*.3,-h*.24);c.stroke();c.restore()}
   function hero(){const x=(px-camX)*T,y=py*T,sz=T*1.9;if(inv>0&&Math.floor(tm*14)%2)return;const sq=ground&&Math.abs(vx)>.5?Math.abs(Math.sin(tm*14))*T*.06:0;
-    if(ok(MEI)){c.save();c.translate(x+PW*T/2,y+PH*T+T*.04-sq);c.scale(face,1);c.rotate(ground?0:-.1);c.drawImage(MEI,-sz/2,-sz,sz,sz);c.restore()}else blob(c,x+PW*T/2,y+PH*T,PW*T,PH*T)}
+    const IM=POSE(over?'sad':clear?'hello':inv>0?'dizzy':!ground?(vy<0?'startled':'hold'):Math.abs(vx)>.5?(Math.floor(tm*9)%2?'walk1':'walk2'):'');
+    if(ok(IM)){c.save();c.translate(x+PW*T/2,y+PH*T+T*.04-sq);c.scale(face,1);c.rotate(ground?0:-.1);c.drawImage(IM,-sz/2,-sz,sz,sz);c.restore()}else blob(c,x+PW*T/2,y+PH*T,PW*T,PH*T)}
   /* ---------- boucle ---------- */
   load(0);hud();
   const loop=t=>{if(!cv.isConnected){stop();return}

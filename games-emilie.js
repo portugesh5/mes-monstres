@@ -49,6 +49,15 @@ window.MMG=window.MMG||[];
   }
   const inRect=(x,y,r,pad=0)=>x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
   const STAR=(c='#ffc93c')=>`<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 3l5 10.5 11.5 1.6-8.3 8 2 11.4L20 29l-10.2 5.5 2-11.4-8.3-8L15 13.5z" fill="${c}" stroke="#e0a21c" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  /* le vrai mochi de l'enfant (mêmes images que la chambre) qui réagit à côté de la consigne : poses dès le stade 3, base sinon ou avec une tenue */
+  const moSrc=k=>{let src='';try{src=monSrc(k,'')}catch(e){}const m=/evo-([bp])(\d)\.webp$/.exec(src),PO=['walk1','walk2','startled','sit','dizzy','hello','hold','curious'];
+    return n=>{if(!n||!m)return src;const st=+m[2];if(PO.includes(n)&&(st<3||(m[1]+st==='b6'&&/walk/.test(n))))return src;return `img/evo-${m[1]}${m[2]}-${n}.webp`}};
+  const moHtml=id=>`<img class="mmg-mo" id="${id}" alt="">`;
+  function moBind(el,k){const get=moSrc(k),base=get('');if(!el)return {set(){},dance(){}};el.src=base;el.onerror=()=>{if(el.getAttribute('src')!==base)el.src=base};
+    ['hello','love','curious','startled','walk1','walk2','sad'].forEach(n=>{const i=new Image();i.src=get(n)});let t=0,iv=0;
+    const set=(n,ms)=>{clearTimeout(t);clearInterval(iv);if(!el.isConnected)return;el.src=get(n);el.classList.remove('hop');void el.offsetWidth;if(n)el.classList.add('hop');if(ms)t=setTimeout(()=>{if(el.isConnected)el.src=base},ms)};
+    const dance=ms=>{clearTimeout(t);clearInterval(iv);let i=0;iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}el.src=get(i++%2?'walk1':'walk2')},230);t=setTimeout(()=>{clearInterval(iv);if(el.isConnected)el.src=base},ms||1600)};
+    return {set,dance}}
   const mochiOf=(k,expr)=>{try{return monster(k,{expr,lv:Math.max(level(xpOf(k)),2)})}catch(e){return ''}};
   const bravo=()=>rnd(['Bravo !','Super !','Ouiii !','Génial !','Trop bien !']);
 
@@ -56,6 +65,7 @@ window.MMG=window.MMG||[];
   const css=`
 .mmg{user-select:none;-webkit-user-select:none}
 .mmg h3{margin:0 0 6px}
+.mmg-mo{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 5px rgba(80,40,120,.2))}.mmg-mo.hop{animation:mmghop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes mmghop{40%{transform:translateY(-10px) scale(1.06)}}@media (prefers-reduced-motion:reduce){.mmg-mo.hop{animation:none}}
 .mmg-bub{display:flex;align-items:center;gap:10px;justify-content:center;min-height:64px;margin:0 0 6px}
 .mmg-ico{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.75);display:grid;place-items:center;box-shadow:0 3px 10px rgba(80,40,120,.12)}
 .mmg-ico svg{width:46px;height:46px}
@@ -233,12 +243,13 @@ window.MMG=window.MMG||[];
   function jardin(k){
     const ses=session();let n=0,oops=0,phase='color',cur=null,plot=-1,cols=mix(FC);const bfs=[];
     openSheet(`<div class="game mmg"><h3>Le Jardin magique</h3>
-      <div class="mmg-bub"><span class="mmg-ico" id="jdask"></span><button class="mmg-ear" id="jdear" aria-label="Réécouter">🔊</button><span class="mmg-ico" id="jdcount" style="font:900 26px system-ui;color:#3fa34d">0</span></div>
+      <div class="mmg-bub">${moHtml('jdmo')}<span class="mmg-ico" id="jdask"></span><button class="mmg-ear" id="jdear" aria-label="Réécouter">🔊</button><span class="mmg-ico" id="jdcount" style="font:900 26px system-ui;color:#3fa34d">0</span></div>
       <div class="jd-st" id="jdst"><button class="jd-can" id="jdcan" aria-label="Arrosoir">${CAN}</button><button class="jd-sun" id="jdsun" aria-label="Soleil">${SUN}</button>
         <div class="jd-plots">${[0,1,2,3,4].map(i=>`<button class="jd-p" data-jdp="${i}" aria-label="Terre"><span class="jd-fl"><i class="stem"></i><i class="leaf"></i><i class="leaf" style="transform:scaleX(-1)"></i><span class="bloom"></span></span><i class="hole"></i><i class="seed"></i></button>`).join('')}</div></div>
       <div class="jd-pk" id="jdpk"></div>
       <div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Arrêter</button></div></div>`);
     ses.bind($s('.mmg'));
+    const MO=moBind($s('#jdmo'),k);
     const st=$s('#jdst'),plots=[...st.querySelectorAll('.jd-p')],sun=$s('#jdsun'),can=$s('#jdcan');
     const hint=el=>{[sun,can,...plots,...$s('#jdpk').children].forEach(x=>x.classList.remove('pulse','hint'));if(!el)return;(Array.isArray(el)?el:[el]).forEach(x=>x.classList.add(x.classList.contains('jd-p')?'hint':'pulse'))};
     const ASKT={color:()=>`Choisis les graines ${cur[1]} !`,plant:()=>'Touche la terre pour planter la graine !',water:()=>'Arrose la graine avec l’arrosoir !',sun:()=>'Touche le soleil pour que la fleur pousse !'};
@@ -248,11 +259,11 @@ window.MMG=window.MMG||[];
     const round=()=>{if(!ses.alive)return;cur=cols[n%cols.length];const pk=mix([cur,...mix(FC.filter(c=>c!==cur)).slice(0,2)]);
       $s('#jdpk').innerHTML=pk.map(c=>`<button data-jdk="${c[0]}" aria-label="Graines">${packSvg(c[2])}</button>`).join('');
       $s('#jdpk').querySelectorAll('[data-jdk]').forEach(b=>b.onclick=()=>{if(phase!=='color')return;const c=FC.find(x=>x[0]===b.dataset.jdk);
-        if(c===cur){snd(SFX.ding);$s('#jdpk').querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.add('dim')});setPhase('plant')}
-        else{oops++;b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');snd(tone,330,300,.15,'sine',.1);talk(`Celles-là sont ${c[1]}. Cherche les graines ${cur[1]} !`)}});
+        if(c===cur){snd(SFX.ding);MO.set('hello',1400);$s('#jdpk').querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.add('dim')});setPhase('plant')}
+        else{oops++;MO.set('curious',1600);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');snd(tone,330,300,.15,'sine',.1);talk(`Celles-là sont ${c[1]}. Cherche les graines ${cur[1]} !`)}});
       setPhase('color')};
     plots.forEach((p,i)=>p.onclick=()=>{if(phase!=='plant'||p.classList.contains('planted'))return;plot=i;p.classList.add('planted');snd(SFX.pop);setPhase('water')});
-    const pour=()=>{if(phase!=='water')return;phase='pouring';hint(null);const p=plots[plot],r=p.getBoundingClientRect(),sr=st.getBoundingClientRect(),cx=r.left-sr.left+r.width/2;
+    const pour=()=>{if(phase!=='water')return;phase='pouring';MO.set('startled',1500);hint(null);const p=plots[plot],r=p.getBoundingClientRect(),sr=st.getBoundingClientRect(),cx=r.left-sr.left+r.width/2;
       can.style.transition='left .5s,top .5s,transform .4s';can.style.left=Math.max(0,cx-70)+'px';can.style.top='120px';can.style.transform='rotate(25deg)';
       for(let d=0;d<5;d++)ses.later(()=>{const dr=document.createElement('i');dr.className='jd-drop';dr.style.left=(cx-10+Math.random()*20)+'px';dr.style.top='150px';st.appendChild(dr);requestAnimationFrame(()=>{dr.style.transform='translateY(80px)';dr.style.opacity='0'});setTimeout(()=>dr.remove(),700);snd(SFX.bubble)},450+d*140);
       ses.later(()=>{p.classList.add('wet');p.querySelector('.jd-fl').classList.add('sprout');can.style.left='';can.style.top='';can.style.transform='';setPhase('sun')},1500)};
@@ -260,17 +271,17 @@ window.MMG=window.MMG||[];
       onTap:pour,
       onDrop:(x,y)=>{can.style.opacity='';if(phase!=='water')return false;const r=plots[plot].getBoundingClientRect();if(!inRect(x,y,r,40)){talk('Mets l’arrosoir sur la graine !');return false}pour();return true}});
     ses.on(window,'pointerup',()=>{can.style.opacity=''});
-    sun.onclick=()=>{if(phase!=='sun')return;phase='grow';hint(null);sun.classList.add('glow');snd(SFX.level);
+    sun.onclick=()=>{if(phase!=='sun')return;phase='grow';MO.set('love',2200);hint(null);sun.classList.add('glow');snd(SFX.level);
       const p=plots[plot],fl=p.querySelector('.jd-fl');fl.querySelector('.bloom').innerHTML=bloomSvg(cur[2]);fl.classList.remove('sprout');fl.classList.add('grown','open');
       ses.later(()=>{sun.classList.remove('glow');n++;$s('#jdcount').textContent=n;butterfly(p);count()},1700)};
     const butterfly=p=>{const sr=st.getBoundingClientRect(),r=p.getBoundingClientRect(),b=document.createElement('span');b.className='jd-bf';b.innerHTML=BF(rnd(['#ff8fc0','#b99cf0','#ffb627','#5ab8ff','#7be0ad']));
       const fromL=Math.random()<.5;b.style.left=(fromL?-30:sr.width+30)+'px';b.style.top=(40+Math.random()*60)+'px';st.appendChild(b);bfs.push(b);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.left=(r.left-sr.left+r.width/2+(Math.random()*24-12))+'px';b.style.top=(r.top-sr.top-118)+'px'}));setTimeout(()=>b.classList.add('rest'),1700)};
     const count=()=>{const nums=Array.from({length:n},(_,i)=>i+1),grown=plots.filter(x=>x.querySelector('.jd-fl.grown'));
-      talk(n===1?'Une fleur !':nums.join(', ')+' fleurs !');
+      talk(n===1?'Une fleur !':nums.join(', ')+' fleurs !');MO.dance(900+n*650);
       grown.forEach((p,i)=>ses.later(()=>{const sr=st.getBoundingClientRect(),r=p.getBoundingClientRect(),e=document.createElement('span');e.className='jd-num';e.textContent=i+1;e.style.left=(r.left-sr.left+r.width/2)+'px';e.style.top=(r.top-sr.top-150)+'px';st.appendChild(e);setTimeout(()=>e.remove(),1500);snd(tone,PENTA[i%8],PENTA[i%8],.18,'triangle',.12)},i*650));
       const wait=900+n*650;
-      if(n>=5){ses.later(()=>{talk('Cinq fleurs ! Ton jardin magique est magnifique !');bfs.forEach(b=>{b.style.top=(parseFloat(b.style.top)-30)+'px'});snd(SFX.melody)},wait);
+      if(n>=5){ses.later(()=>{talk('Cinq fleurs ! Ton jardin magique est magnifique !');MO.set('love');bfs.forEach(b=>{b.style.top=(parseFloat(b.style.top)-30)+'px'});snd(SFX.melody)},wait);
         ses.later(()=>gameEnd(k,'jardin',true,oops?4:5,'Cinq fleurs ont poussé dans ton jardin magique, et les papillons sont venus !'),wait+3200)}
       else ses.later(round,wait+400)};
     $s('#jdear').onclick=()=>talk(ASKT[phase]?ASKT[phase]():'Regarde ta fleur pousser !');
@@ -299,30 +310,31 @@ window.MMG=window.MMG||[];
   function orchestre(k){
     const ses=session();let mode='libre',seq=[],pos=0,round=0,replays=0,lock=false;const LEN=[2,3,4];
     openSheet(`<div class="game mmg"><h3>L’Orchestre des animaux</h3>
-      <div class="mmg-bub"><span class="mmg-ico" id="ocask">🎵</span><button class="mmg-ear" id="ocear" aria-label="Réécouter">🔊</button><span class="mmg-stars" id="ocstars">${[0,1,2].map(()=>`<i>${STAR()}</i>`).join('')}</span></div>
+      <div class="mmg-bub">${moHtml('ocmo')}<span class="mmg-ico" id="ocask">🎵</span><button class="mmg-ear" id="ocear" aria-label="Réécouter">🔊</button><span class="mmg-stars" id="ocstars">${[0,1,2].map(()=>`<i>${STAR()}</i>`).join('')}</span></div>
       <div class="oc-st" id="ocst">${AN.map((a,i)=>`<button class="oc-a" data-oca="${i}" style="--g:${a.g}" aria-label="${a.n}"><i class="halo"></i>${a.svg}</button>`).join('')}</div>
       <div class="oc-go" id="ocgo"><button id="ocsimon" class="pulse" aria-label="Jeu de l’écho">👂 ▶</button></div>
       <div class="acts" style="justify-content:center"><button class="btn light" data-close="1">Arrêter</button></div></div>`);
     ses.bind($s('.mmg'));
+    const MO=moBind($s('#ocmo'),k);
     const st=$s('#ocst'),A=[...st.querySelectorAll('.oc-a')],ico=$s('#ocask');
     const light=(i,ms=480)=>{const a=A[i];a.classList.remove('lit');void a.offsetWidth;a.classList.add('lit');voice(i);ses.later(()=>a.classList.remove('lit'),ms);
       const r=a.getBoundingClientRect(),sr=st.getBoundingClientRect(),n=document.createElement('span');n.className='oc-n';n.textContent=rnd(['♪','♫','♩']);n.style.left=(r.left-sr.left+r.width/2)+'px';n.style.top=(r.top-sr.top)+'px';n.style.color=AN[i].g;st.appendChild(n);setTimeout(()=>n.remove(),1150)};
-    const play=()=>{lock=true;st.classList.add('wait');ico.textContent='👂';talk('Écoute bien !');
+    const play=()=>{lock=true;st.classList.add('wait');ico.textContent='👂';MO.set('curious');talk('Écoute bien !');
       seq.forEach((i,j)=>ses.later(()=>light(i,520),1300+j*800));
-      ses.later(()=>{lock=false;pos=0;st.classList.remove('wait');ico.textContent='👆';talk('À toi !')},1300+seq.length*800+150)};
+      ses.later(()=>{lock=false;pos=0;st.classList.remove('wait');ico.textContent='👆';MO.set('hello',1200);talk('À toi !')},1300+seq.length*800+150)};
     const newSeq=n=>{const s=[];while(s.length<n){const i=Math.floor(Math.random()*AN.length);if(i!==s[s.length-1])s.push(i)}return s};
     const startRound=()=>{seq=newSeq(LEN[round]);st.dataset.seq=seq.join(',');play()};
     const ear=$s('#ocear');ear.onclick=()=>{if(mode==='simon'&&!lock)play();else if(mode==='libre')talk('Touche les animaux pour faire de la musique ! Appuie sur l’oreille pour jouer à l’écho.')};
     $s('#ocsimon').onclick=()=>{if(mode!=='libre')return;mode='simon';$s('#ocgo').innerHTML=`<button id="ocagain" class="ghost" aria-label="Réécouter">🔁</button>`;$s('#ocagain').onclick=()=>{if(!lock)play()};talk('Jeu de l’écho ! Les animaux jouent, puis tu les touches dans le même ordre.');ses.later(startRound,3600)};
     A.forEach((a,i)=>a.addEventListener('pointerdown',e=>{e.preventDefault();if(!ses.alive)return;
-      if(mode==='libre'){light(i);return}
+      if(mode==='libre'){light(i);MO.dance(700);return}
       if(mode!=='simon'||lock)return;light(i);
       if(i===seq[pos]){pos++;if(pos<seq.length)return;
         lock=true;round++;const s=$s('#ocstars').children[round-1];s&&s.classList.add('on');
-        if(round>=LEN.length){mode='fin';ses.later(()=>{talk('Bravo ! Quel beau concert !');A.forEach(x=>x.classList.add('dance'));[0,1,2,3,4,3,2,1,0].forEach((n,j)=>ses.later(()=>voice(n),j*260))},500);
+        if(round>=LEN.length){mode='fin';ses.later(()=>{talk('Bravo ! Quel beau concert !');MO.dance(3400);A.forEach(x=>x.classList.add('dance'));[0,1,2,3,4,3,2,1,0].forEach((n,j)=>ses.later(()=>voice(n),j*260))},500);
           ses.later(()=>gameEnd(k,'orchestre',true,replays<=1?5:4,'Tu as joué un concert de 2, puis 3, puis 4 notes !'),4200);return}
-        ses.later(()=>{talk(bravo()+' Encore une note de plus !');A.forEach(x=>x.classList.add('dance'))},450);ses.later(()=>A.forEach(x=>x.classList.remove('dance')),2000);ses.later(startRound,2600)}
-      else{lock=true;replays++;ses.later(()=>{snd(tone,440,392,.25,'sine',.08);talk('On réécoute ensemble !')},450);ses.later(play,1800)}}));
+        ses.later(()=>{talk(bravo()+' Encore une note de plus !');MO.set('love',1800);A.forEach(x=>x.classList.add('dance'))},450);ses.later(()=>A.forEach(x=>x.classList.remove('dance')),2000);ses.later(startRound,2600)}
+      else{lock=true;replays++;ses.later(()=>{snd(tone,440,392,.25,'sine',.08);MO.set('curious');talk('On réécoute ensemble !')},450);ses.later(play,1800)}}));
     ses.later(()=>talk('Touche les animaux pour faire de la musique ! Puis appuie sur l’oreille pour jouer à l’écho.'),300);
     return ses.handle;
   }
