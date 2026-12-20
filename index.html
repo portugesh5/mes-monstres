@@ -592,6 +592,7 @@ body.thc .room{border:4px solid #e6c79c;box-shadow:0 0 0 3px #fff8ec inset}
 .dcimg{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(80,50,30,.18))}
 .foeimg{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;pointer-events:none;-webkit-user-drag:none}
 .grw{position:relative;width:100%;height:100%}.grw .foeimg{position:absolute;inset:0;transition:opacity .6s}
+.acc .mmgic{position:relative;width:84px;height:84px;border-radius:20px;overflow:hidden;margin:0 auto 6px;box-shadow:0 3px 0 rgba(0,0,0,.08)}.mmgic>svg{position:absolute;inset:0;width:100%;height:100%}.mmgic>img{position:absolute;left:50%;bottom:2px;width:62%;height:62%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(60,30,90,.25))}
 .acc img.tile{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 6px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .qmapimg{height:130px;border-radius:22px;background:center 45%/cover no-repeat;margin:8px 0 10px;border:3px solid #fff8ec;box-shadow:0 3px 0 #e8d2b2}
 .mc:not(.up){background:url(img/sp-carte.webp) center/82% no-repeat,light-dark(#fff3f3,#3b2e66)!important}
@@ -1539,7 +1540,7 @@ function playSheet(){
   const pic={tables:`<span class="dp f" style="font-size:34px;color:#e5484d">7×8</span>`,portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
   pic.traineau=`<img class="tile" src="img/tr-traineau.webp" alt="">`;if(k.noelGame)G.unshift(['traineau','Le Traîneau du Père Noël',little(k)?'Livre le bon nombre de cadeaux !':'Calcule et vise la bonne cheminée !',1]);
   for(const id of ['course','slash','blaster','boutique','portugues','bulles','pluie','memory','nourris'])pic[id]=`<img class="tile" src="img/tl-${id}.webp" alt="">`;
-  for(const x of (window.MMG||[]))if(!!x.little===!!little(k)){const at=Math.min(G.length,x.at==null?G.length:x.at);G.splice(at,0,[x.id,x.t,x.d,0]);pic[x.id]=x.pic||`<span class="dp" style="font-size:46px">${x.e||'🎮'}</span>`} /* jeux branchés depuis games-*.js */
+  for(const x of (window.MMG||[]))if(!!x.little===!!little(k)){const at=Math.min(G.length,x.at==null?G.length:x.at);G.splice(at,0,[x.id,x.t,x.d,0]);pic[x.id]=(typeof x.pic==='function'?(()=>{try{return x.pic(k)}catch(e){return ''}})():x.pic)||`<span class="dp" style="font-size:46px">${x.e||'🎮'}</span>`} /* jeux branchés depuis games-*.js */
   const tired=s.sl||sessOn();
   openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${noelOn()?`<br><button class="btn light" data-noel="pop" style="margin-top:6px">🎄 Atelier du Père Noël · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''} restante${noelLeft(k)>1?'s':''}</button>`:''}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
@@ -1943,7 +1944,11 @@ function runner(k){
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
 /* pont pour les jeux de games-*.js : le script est dans un bloc, `game`, SFX et buzz n'y sont pas visibles autrement */
-window.MMG_API={setGame:o=>{game=o},SFX,buzz};
+window.MMG_API={setGame:o=>{game=o},SFX,buzz,
+  /* image du mochi de l'enfant dans une pose de la chambre (poses dès le stade 3 ; image de base avec une tenue) */
+  poseSrc:(k,n)=>{const src=monSrc(k,''),m=/evo-([bp])(\d)\.webp$/.exec(src);if(!n||!m)return src;const st=+m[2];if(['walk1','walk2','startled','sit','dizzy','hello','hold','curious'].includes(n)&&(st<3||(m[1]+st==='b6'&&/walk/.test(n))))return src;return `img/evo-${m[1]}${st}-${n}.webp`},
+  /* icône de jeu : décor en SVG + le vrai mochi de l'enfant */
+  icon:(k,svg,pose,pos)=>`<span class="dp mmgic">${svg}<img src="${MMG_API.poseSrc(k,pose)}" onerror="this.onerror=null;this.src='${monSrc(k,'')}'" style="${pos||''}" alt=""></span>`};
 function startGame(k,g){noelStart(k,g);const xg=(window.MMG||[]).find(x=>x.id===g);if(xg){const r=xg.start(k);if(r&&typeof r.stop==='function')game=r;try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
 
 
