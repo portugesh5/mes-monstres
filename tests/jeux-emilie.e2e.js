@@ -26,6 +26,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   // 1. Dressing : un vrai glisser, puis des touchers jusqu'à 3 consignes, puis la photo
   await T(`startGame(kidOf('emilie'),'habille')`); await p.waitForTimeout(600);
   ok(await fits(), "Dressing : tient sans défiler en 390×844");
+  ok(await T(`(()=>{const i=document.querySelector('#hbst svg.mon image'),r=i&&i.getBoundingClientRect();return !!r&&r.width>80&&/evo-p/.test(i.getAttribute('href'))})()`), "Dressing : le vrai mochi est affiché");
   const small = await T(`[...document.querySelectorAll('#sheet button')].filter(x=>x.offsetWidth&&(x.offsetWidth<64||x.offsetHeight<60)).map(x=>x.textContent||x.dataset.hbi).join(',')`);
   ok(!small, "Dressing : cibles de 64 px ou plus" + (small ? " : " + small : ""));
   const src = await p.locator('#sheet [data-hbi="couronne"]').boundingBox(), dst = await p.locator('#hbst').boundingBox();
@@ -33,6 +34,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await p.mouse.move(dst.x + 110, dst.y + 60, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
   ok(await T(`!!$('#hbst [data-id="couronne"]')`), "Dressing : la couronne glissée est sur le mochi");
   ok(!(await T(`$('#dlg').hidden`)), "Dressing : le glisser ne ferme pas la feuille");
+  ok(await T(`(()=>{const a=$('#hbst [data-id="couronne"]').getBoundingClientRect(),b=$('#hbst').getBoundingClientRect();return a.top>=b.top-6&&a.width<b.width*.7})()`), "Dressing : la couronne tient dans le cadre");
   await until(`!!document.querySelector('#hbask svg')`, 6000);
   for (let r = 0; r < 12 && !(await T(`!!$('#hbcam')`)); r++) {
     // trouve un objet qui répond à la consigne en essayant chaque objet (aucun échec possible)
