@@ -14,7 +14,7 @@ const SHOT = process.env.SHOT || "/tmp";
     const T = c => p.evaluate(c => window.__T(c), c);
     const shut = async () => { for (let i = 0; i < 8 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); } };
     await shut();
-    await T(`const k=kidOf('rodrigo');k.crisis={d:today(),slot:9};petKid='rodrigo';tab='monstre';render()`); await p.waitForTimeout(900); await shut();
+    await T(`const k=kidOf('rodrigo');k.crisis={d:today(),slot:9};petKid='rodrigo';tab='monstre';render()`); await p.waitForTimeout(900); await shut(); await p.waitForTimeout(1200); await shut();
     await fn(p, T, shut);
     ok(errs.length === 0, "aucune erreur de page" + (errs.length ? " : " + errs.join(" | ") : ""));
     await ctx.close();

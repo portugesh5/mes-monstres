@@ -19,7 +19,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
     const txt = (await p.locator("#page .resume").textContent().catch(() => "")) || "";
     ok(txt.includes(L[1]) && txt.includes(`Écran 3 sur ${L[3]}`), `${id} : carte « Reprendre » : ${txt.replace(/\s+/g, " ").slice(0, 80)}`);
     if (id === "rodrigo") await p.screenshot({ path: path.join(process.env.SHOT || "/tmp", "resume.png") });
-    await p.locator("#page .resume").click(); await p.waitForTimeout(700);
+    await p.waitForTimeout(900); await shut(); // un pop-up de Noël peut s'ouvrir en retard
+    await p.locator("#page .resume").click({ timeout: 6000 }); await p.waitForTimeout(700);
     ok(!(await T(`$('#dlg').hidden`)) && (await T(`$('#sheet').textContent`)).includes(L[1].slice(0, 12)), `${id} : le bouton ouvre la leçon`);
     await shut();
     // test passé : la carte disparaît

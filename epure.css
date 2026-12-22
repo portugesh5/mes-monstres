@@ -1,0 +1,21 @@
+/* « Épuré » (2026-12-22, demandé par João : plus design et moderne), chargé après neo.css. On garde l'aquarelle et les mochis,
+   on enlève le bruit : plus de ruban, de scotch ni de contours, cartes pleines, UNE couleur d'action (corail), titres gros et francs. */
+html body.thc{--mut:var(--ep-mut);--ep-card:light-dark(#fffdf9,#2b2550);--ep-soft:light-dark(#f6eee4,#3a3366);--ep-ink:light-dark(#3d2c24,#fbf7ff);--ep-mut:light-dark(#6f5b50,#cfc6ea);--ep-act:light-dark(#c9433a,#ffb09a);--ep-on:light-dark(#fff,#3a1210);--ep-sh:light-dark(0 10px 26px -18px rgba(80,50,30,.55),none)}
+html body.thc :is(.glass,.evom,.kchip.glass){background:var(--ep-card);border:0;box-shadow:0 10px 26px -18px rgba(60,40,30,.55);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ep-ink)}
+html body.thc .glass::before,html body.thc .sec::before,html body.thc .sec::after{display:none}
+html body.thc h1.hello{background:none!important;box-shadow:none!important;border:0!important;clip-path:none!important;padding:4px 4px 2px!important;text-align:left;font-size:32px;line-height:1.08;letter-spacing:-.02em;color:var(--ep-ink)}
+html body.thc h1.hello:before,html body.thc h1.hello:after{display:none!important}
+html body.thc .sban h1.hello{background:var(--ep-card)!important;border-radius:99px!important;padding:10px 20px!important;font-size:24px}
+html body.thc .sec h2{font-size:22px;letter-spacing:-.01em;color:var(--ep-ink)}
+html body.thc .btn{background:var(--ep-act);color:var(--ep-on);box-shadow:none;border:0;min-height:48px}
+html body.thc .btn.pink{background:var(--ep-act);color:var(--ep-on);box-shadow:none}
+html body.thc .btn.light{background:var(--ep-soft);color:var(--ep-ink);border:0;box-shadow:none}
+html body.thc .btn.big{white-space:normal;line-height:1.2;border-radius:26px}
+html body.thc .btn:disabled{background:var(--ep-soft);color:var(--ep-mut);opacity:1}
+html body.thc .note{color:var(--ep-mut)}
+html body.thc .kchip.on{background:var(--ep-ink)!important;color:light-dark(#fff,#2b2550)!important}
+html body.thc nav#nav{background:var(--ep-card);border:0;border-radius:99px;box-shadow:0 14px 34px -14px rgba(60,40,30,.6)}
+html body.thc nav#nav .m-pill{background:var(--ep-soft);box-shadow:none;border-radius:99px}
+html body.thc nav#nav button.on{color:var(--ep-act)}
+html body.thc .evmt{flex-wrap:nowrap;gap:8px;align-items:baseline}html body.thc .evmt>*{white-space:nowrap;font-size:13px}
+html body.thc :is(.link,#sheet small,.sec small,nav#nav button){color:var(--ep-mut)}html body.thc nav#nav button.on{color:var(--ep-act)}html body.thc .fb{color:light-dark(#5a3fd6,#cbbcff)}
