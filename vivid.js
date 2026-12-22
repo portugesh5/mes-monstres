@@ -9,7 +9,7 @@
     glyphs: ["⭐", "✨", "🌟", "💖", "💫"], tapTrail: true, noTrail: ".game,canvas,.cv,#dlg,#login",
     jelly: ".btn,.kcard,#nav button,.link", answers: "button", good: ["ok"], bad: ["no", "bad"],
     squish: "#petsvg,.kcard .head", squishGlyphs: ["💖", "✨", "⭐"], slide: 18, rise: 22,
-    css: ".btn.pink.big{position:relative;overflow:hidden}.btn.pink.big:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%) 0 0/250% 100%;animation:vvGloss 3.2s ease-in-out infinite;pointer-events:none}@keyframes vvGloss{0%,60%{background-position:150% 0}100%{background-position:-60% 0}}@media (prefers-reduced-motion:reduce){.btn.pink.big:after{animation:none}}"
+    css: ".btn.pink.big{position:relative;overflow:hidden}.btn.pink.big:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-110%);animation:vvGloss 3.2s ease-in-out infinite;pointer-events:none}@keyframes vvGloss{0%,60%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@media (prefers-reduced-motion:reduce){.btn.pink.big:after{animation:none}}"
   };
   if (window.VIVID) return;
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
