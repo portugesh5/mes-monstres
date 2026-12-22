@@ -57,7 +57,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   ok(await fits(), "Jardin : tient sans défiler en 390×844");
   for (let r = 0; r < 5; r++) {
     await until(`document.querySelectorAll('#jdpk [data-jdk]').length===3&&!document.querySelector('#jdpk .dim')`, 8000);
-    const want = await T(`(()=>{const c=$('#jdask svg ellipse').getAttribute('fill');return [...document.querySelectorAll('#jdpk [data-jdk]')].findIndex(b=>b.innerHTML.includes(c))})()`);
+    const want = await T(`(()=>{const c=$('#jdask img').getAttribute('src');return [...document.querySelectorAll('#jdpk [data-jdk]')].findIndex(b=>b.innerHTML.includes(c))})()`);
     if (r === 0) { await p.locator('#jdpk [data-jdk]').nth((want + 1) % 3).tap({ force: true }); await p.waitForTimeout(200); }
     await p.locator('#jdpk [data-jdk]').nth(want).tap({ force: true }); await p.waitForTimeout(200);
     await p.locator('#jdst .jd-p:not(.planted)').first().tap({ force: true }); await p.waitForTimeout(200);
