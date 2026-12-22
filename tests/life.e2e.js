@@ -10,7 +10,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await p.goto(URL); await p.waitForTimeout(2500);
   const T = c => p.evaluate(c => window.__T(c), c), close = async () => { for (let i = 0; i < 10 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); } };
   await close();
-  for (const id of ["rodrigo", "emilie"]) {
+  for (const id of ["grand", "petite"]) {
     await T(`const k=kidOf('${id}');k.xp=need(40)+5;k.evoSeen=9;const q=petOf(k);q.h=q.c=q.j=q.e=90;q.poops=[];petExpr=null;petKid='${id}';tab='monstre';render()`);
     await p.waitForTimeout(2000); await close(); await p.waitForTimeout(400);
     const x0 = await T(`LIFE.state.x`);

@@ -1,4 +1,4 @@
-// Revue du 2026-12-19 : formulaire parent après synchro, séance de 5 min d’Émilie : node tests/revue.e2e.js  (serveur : python3 -m http.server 8113)
+// Revue du 2026-12-19 : formulaire parent après synchro, séance de 5 min d’Petite : node tests/revue.e2e.js  (serveur : python3 -m http.server 8113)
 const { chromium } = require("playwright");
 let fail=0;const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fail++};
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true})).newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
@@ -8,9 +8,9 @@ const id=await T(`S.tasks[0].id`);
 await T(`S=norm(JSON.parse(JSON.stringify(S)))`); // une synchro remplace les objets
 await p.fill("#f_label","Ranger sa chambre");await p.locator("#form button.btn:not(.light)").last().tap();await p.waitForTimeout(400);
 ok(await T(`S.tasks.find(x=>x.id==='${id}').label`)==='Ranger sa chambre',"modifier un bon point après une synchro : la modif est gardée");
-// séance d'Émilie
-await T(`closeSheet();petKid='emilie';startSession()`);await p.waitForTimeout(1200);
-ok(await T(`Math.round((sessEnd-Date.now())/6e4)`)===5,"Émilie : séance de 5 minutes");
+// séance d'Petite
+await T(`closeSheet();petKid='petite';startSession()`);await p.waitForTimeout(1200);
+ok(await T(`Math.round((sessEnd-Date.now())/6e4)`)===5,"Petite : séance de 5 minutes");
 await T(`tab='ecole';render()`);await p.waitForTimeout(1300);
 const w=await T(`parseFloat(($('#sessbar')||{style:{}}).style.width)||0`);ok(w<5,"la barre de séance part de 0 % ("+w+")");
 await T(`sessEnd=0`);

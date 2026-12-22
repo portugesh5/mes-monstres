@@ -9,7 +9,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await p.goto(URL); await p.waitForTimeout(2500);
   const T = c => p.evaluate(c => window.__T(c), c);
   const shut = async () => { for (let i = 0; i < 8 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); } };
-  for (const id of ["rodrigo", "emilie"]) {
+  for (const id of ["grand", "petite"]) {
     await shut();
     await T(`const k=kidOf('${id}');k.lpos={};k.mles={};k.crisis={d:today(),slot:9};petKid='${id}';tab='monstre';render()`); await p.waitForTimeout(700); await shut();
     ok((await p.locator("#page .resume").count()) === 0, `${id} : rien de commencé, pas de carte`);
@@ -18,7 +18,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
     await T(`const k=kidOf('${id}');k.lpos[lkey('${L[2]} '+${JSON.stringify(L[1])})]={i:2,s:2,d:today()};render()`); await p.waitForTimeout(600); await shut();
     const txt = (await p.locator("#page .resume").textContent().catch(() => "")) || "";
     ok(txt.includes(L[1]) && txt.includes(`Écran 3 sur ${L[3]}`), `${id} : carte « Reprendre » : ${txt.replace(/\s+/g, " ").slice(0, 80)}`);
-    if (id === "rodrigo") await p.screenshot({ path: path.join(process.env.SHOT || "/tmp", "resume.png") });
+    if (id === "grand") await p.screenshot({ path: path.join(process.env.SHOT || "/tmp", "resume.png") });
     await p.waitForTimeout(900); await shut(); // un pop-up de Noël peut s'ouvrir en retard
     await p.locator("#page .resume").click({ timeout: 6000 }); await p.waitForTimeout(700);
     ok(!(await T(`$('#dlg').hidden`)) && (await T(`$('#sheet').textContent`)).includes(L[1].slice(0, 12)), `${id} : le bouton ouvre la leçon`);

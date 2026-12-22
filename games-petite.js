@@ -1,4 +1,4 @@
-/* Jeux de emilie : chaque jeu se branche via window.MMG (voir CLAUDE.md, « Jeux branchés »). */
+/* Jeux de la petite : chaque jeu se branche via window.MMG (voir CLAUDE.md, « Jeux branchés »). */
 window.MMG=window.MMG||[];
 /* Trois jeux pour une petite qui ne lit pas encore : tout est dit à voix haute (say) et montré en dessins.
    Aucun échec possible, grosses cibles (64 px et plus), tient sans défiler en 390×844, animations douces.

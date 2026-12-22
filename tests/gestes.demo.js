@@ -7,7 +7,7 @@ const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.messag
 await p.goto("http://localhost:8113/?test");await p.waitForTimeout(2500);
 const T=c=>p.evaluate(c=>window.__T(c),c),close=async()=>{for(let i=0;i<10&&!(await T(`$('#dlg').hidden`));i++){await T(`closeSheet()`);await p.waitForTimeout(300)}};
 await close();
-await T(`const k=kidOf('rodrigo');k.xp=need(40)+5;k.evoSeen=9;const q=petOf(k);q.h=50;q.c=q.j=q.e=90;q.poops=[];noelOf(k).seen=today2();petKid='rodrigo';tab='monstre';render()`);
+await T(`const k=kidOf('grand');k.xp=need(40)+5;k.evoSeen=9;const q=petOf(k);q.h=50;q.c=q.j=q.e=90;q.poops=[];noelOf(k).seen=today2();petKid='grand';tab='monstre';render()`);
 await p.waitForTimeout(2000);await close();await T(`scrollTo(0,0)`);await p.waitForTimeout(800);
 console.log('gl',await T(`LIFE.gl()`));
 const cdp=await ctx.newCDPSession(p);const tp=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
@@ -36,6 +36,6 @@ await T(`petMode='feed';render()`);await p.waitForTimeout(800);
 await p.waitForTimeout(700);await p.waitForTimeout(400);const f=await p.locator('.food').first().boundingBox();const fx=f.x+f.width/2,fy=f.y+f.height/2;
 const mo=await T(`(()=>{const m=LIFE.mouth(),r=$('#petbox').getBoundingClientRect();return [m[0]+r.left,m[1]+r.top]})()`);
 await tp('touchStart',fx,fy);for(let i=1;i<=25;i++){await tp('touchMove',fx+(mo[0]-fx)*i/25,fy+(mo[1]-fy)*i/25);await p.waitForTimeout(40)}
-await p.waitForTimeout(300);await sh('g-feed');const h0=await T(`petOf(kidOf('rodrigo')).h`);
-await tp('touchEnd');await p.waitForTimeout(2500);console.log('faim',h0,'→',await T(`petOf(kidOf('rodrigo')).h`));
+await p.waitForTimeout(300);await sh('g-feed');const h0=await T(`petOf(kidOf('grand')).h`);
+await tp('touchEnd');await p.waitForTimeout(2500);console.log('faim',h0,'→',await T(`petOf(kidOf('grand')).h`));
 console.log('errs',errs);await ctx.close();await b.close()})();

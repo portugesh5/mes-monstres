@@ -1,4 +1,4 @@
-/* Jeux de Rodrigo : chaque jeu se branche via window.MMG (voir CLAUDE.md, « Jeux branchés »).
+/* Jeux du grand : chaque jeu se branche via window.MMG (voir CLAUDE.md, « Jeux branchés »).
    Deux jeux originaux, dessinés au canvas (aucune image externe sauf le mochi de l'enfant) :
    - fuite  « La Grande Fuite » : course infinie en 3 couloirs, vue de derrière, pseudo-3D.
    - plateau « Le Royaume des Nuages » : plateformes, 3 niveaux en tableaux de tuiles. */

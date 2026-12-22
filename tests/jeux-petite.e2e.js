@@ -1,4 +1,4 @@
-// Jeux d'Émilie (games-emilie.js) : Dressing, Jardin magique, Orchestre : node tests/jeux-emilie.e2e.js (serveur : python3 -m http.server 8113)
+// Jeux d'Petite (games-petite.js) : Dressing, Jardin magique, Orchestre : node tests/jeux-petite.e2e.js (serveur : python3 -m http.server 8113)
 const { chromium } = require("playwright");
 const URL = process.env.URL || "http://localhost:8113/?test";
 let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fail++; };
@@ -13,18 +13,18 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const won = id => until(`!!$('#sheet [data-replay="${id}"]')`);
   const fits = async () => T(`(()=>{const s=$('#sheet');return s.scrollHeight<=s.clientHeight+2})()`);
   await shut();
-  ok(await T(`['habille','jardin','orchestre'].every(id=>(window.MMG||[]).some(x=>x.id===id&&x.little))`), "3 jeux branchés pour Émilie");
+  ok(await T(`['habille','jardin','orchestre'].every(id=>(window.MMG||[]).some(x=>x.id===id&&x.little))`), "3 jeux branchés pour Petite");
   // tuiles dans « On joue ? »
-  await T(`const k=kidOf('emilie');k.gate=0;petKid='emilie';render();playSheet()`); await p.waitForTimeout(400);
-  ok(await T(`['habille','jardin','orchestre'].every(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Émilie : les 3 tuiles apparaissent");
+  await T(`const k=kidOf('petite');k.gate=0;petKid='petite';render();playSheet()`); await p.waitForTimeout(400);
+  ok(await T(`['habille','jardin','orchestre'].every(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Petite : les 3 tuiles apparaissent");
   await shut();
-  await T(`petKid='rodrigo';render();playSheet()`); await p.waitForTimeout(400);
-  ok(await T(`!['habille','jardin','orchestre'].some(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Rodrigo : aucune de ces tuiles");
+  await T(`petKid='grand';render();playSheet()`); await p.waitForTimeout(400);
+  ok(await T(`!['habille','jardin','orchestre'].some(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Grand : aucune de ces tuiles");
   await shut();
-  await T(`petKid='emilie';render()`);
+  await T(`petKid='petite';render()`);
 
   // 1. Dressing : un vrai glisser, puis des touchers jusqu'à 3 consignes, puis la photo
-  await T(`startGame(kidOf('emilie'),'habille')`); await p.waitForTimeout(600);
+  await T(`startGame(kidOf('petite'),'habille')`); await p.waitForTimeout(600);
   ok(await fits(), "Dressing : tient sans défiler en 390×844");
   ok(await T(`(()=>{const i=document.querySelector('#hbst svg.mon image'),r=i&&i.getBoundingClientRect();return !!r&&r.width>80&&/evo-p/.test(i.getAttribute('href'))})()`), "Dressing : le vrai mochi est affiché");
   const small = await T(`[...document.querySelectorAll('#sheet button')].filter(x=>x.offsetWidth&&(x.offsetWidth<64||x.offsetHeight<60)).map(x=>x.textContent||x.dataset.hbi).join(',')`);
@@ -53,7 +53,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await shut();
 
   // 2. Jardin : 5 manches, une erreur de couleur, arrosoir glissé une fois
-  await T(`startGame(kidOf('emilie'),'jardin')`); await p.waitForTimeout(400);
+  await T(`startGame(kidOf('petite'),'jardin')`); await p.waitForTimeout(400);
   ok(await fits(), "Jardin : tient sans défiler en 390×844");
   for (let r = 0; r < 5; r++) {
     await until(`document.querySelectorAll('#jdpk [data-jdk]').length===3&&!document.querySelector('#jdpk .dim')`, 8000);
@@ -76,7 +76,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await shut();
 
   // 3. Orchestre : mode libre, puis l'écho (2, 3, 4 notes) avec une erreur qui fait réécouter
-  await T(`startGame(kidOf('emilie'),'orchestre')`); await p.waitForTimeout(400);
+  await T(`startGame(kidOf('petite'),'orchestre')`); await p.waitForTimeout(400);
   ok(await fits(), "Orchestre : tient sans défiler en 390×844");
   await p.locator('#ocst .oc-a').nth(2).tap(); await p.waitForTimeout(150);
   ok(await T(`$('#ocst .oc-a:nth-child(3)').classList.contains('lit')`), "Orchestre : un animal touché s'illumine (jeu libre)");
@@ -95,12 +95,12 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   }
   ok(await won("orchestre"), "Orchestre : fin de partie (gameEnd)");
   // arrêter coupe tout
-  await shut(); await T(`startGame(kidOf('emilie'),'jardin')`); await p.waitForTimeout(500);
+  await shut(); await T(`startGame(kidOf('petite'),'jardin')`); await p.waitForTimeout(500);
   ok(await T(`!!game`), "pendant le jeu, `game` est posé (pont MMG_API)");
   await p.locator('#sheet [data-close="1"]').tap(); await p.waitForTimeout(3500);
   ok(await T(`$('#dlg').hidden&&!window.__mmgE.alive&&!game`), "Arrêter ferme le jeu, plus rien ne tourne");
   for (const g of ["habille", "orchestre"]) {
-    await T(`startGame(kidOf('emilie'),'${g}')`); await p.waitForTimeout(400);
+    await T(`startGame(kidOf('petite'),'${g}')`); await p.waitForTimeout(400);
     ok(await T(`!!game`), `${g} : game posé pendant le jeu`);
     await T(`closeSheet()`); await p.waitForTimeout(200);
     ok(await T(`!game&&!window.__mmgE.alive`), `${g} : closeSheet() arrête le jeu`);

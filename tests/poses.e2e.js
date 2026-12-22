@@ -17,7 +17,7 @@ const POSES = ["hold", "dizzy", "hungry", "chew", "walk1", "walk2", "sit", "yawn
   const miss = await p.evaluate(async fs => (await Promise.all(fs.map(f => fetch(f).then(r => r.ok ? null : f)))).filter(Boolean), files);
   ok(miss.length === 0, `${files.length} images de poses présentes` + (miss.length ? " : manque " + miss.join(", ") : ""));
   const seen = async (want, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await T(`LIFE.pose()`); if (want.test(v)) return v; await p.waitForTimeout(40); } return ""; };
-  for (const [id, lvl] of [["rodrigo", 12], ["rodrigo", 14], ["emilie", 14], ["emilie", 40]]) {
+  for (const [id, lvl] of [["grand", 12], ["grand", 14], ["petite", 14], ["petite", 40]]) {
     await T(`const k=kidOf('${id}');k.xp=need(${lvl})+5;k.evoSeen=9;k.crisis={d:today(),slot:9};const q=petOf(k);q.h=q.c=q.j=q.e=90;q.poops=[];petExpr=null;petKid='${id}';tab='monstre';render()`);
     await p.waitForTimeout(1500); await close(); await p.waitForTimeout(600);
     /* le clignement dure 130 ms toutes les 2 à 6 s : on le déclenche (blinkT=0) pour ne pas dépendre du hasard ni du rythme de lecture */

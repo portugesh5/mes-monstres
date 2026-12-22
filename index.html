@@ -948,7 +948,7 @@ const DECO=[
   {id:'disco',name:'Boule disco',lv:6,style:'princesse',l:'b',pos:'left:38%;top:0;width:11%',act:'disco',svg:`<svg viewBox="0 0 40 60"><path d="M20 0 V16" stroke="#3b3355" stroke-width="2"/><g class="discob"><circle cx="20" cy="36" r="17" fill="#c9cbdc"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${7+c*7}" y="${23+r*7}" width="6" height="6" fill="${['#fff','#b99cf0','#ffd1ea','#8fd3ff'][(r+c)%4]}" opacity=".9"/>`).join('')).join('')}</g></svg>`},
   {id:'coiffeuse',name:'Coiffeuse de star',lv:7,style:'princesse',l:'b',pos:'left:2%;bottom:18%;width:20%',act:'vanity',svg:`<svg viewBox="0 0 80 80"><ellipse cx="40" cy="28" rx="22" ry="24" fill="#bfe3ff" stroke="#ff86b6" stroke-width="4"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${(40+26*Math.cos(i*.785)).toFixed(1)}" cy="${(28+28*Math.sin(i*.785)).toFixed(1)}" r="3" fill="#ffe08a"/>`).join('')}<rect x="8" y="54" width="64" height="8" rx="3" fill="#ff86b6"/><rect x="14" y="62" width="52" height="16" rx="3" fill="#ffd1ea"/><circle cx="40" cy="70" r="2" fill="#ff5fa2"/><rect x="18" y="46" width="6" height="8" rx="1" fill="#8b6cf0"/><circle cx="56" cy="50" r="4" fill="#ff5fa2"/></svg>`},
   {id:'peluche',name:'Peluche lapin',lv:8,style:'princesse',l:'f',pos:'right:12%;bottom:3%;width:11%',act:'plush',svg:`<svg viewBox="0 0 40 60"><ellipse cx="13" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="27" cy="14" rx="5" ry="14" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="13" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><ellipse cx="27" cy="14" rx="2.5" ry="9" fill="#ffc2d4"/><circle cx="20" cy="32" r="12" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><ellipse cx="20" cy="50" rx="13" ry="10" fill="#fff" stroke="#e7d9f2" stroke-width="2"/><circle cx="16" cy="31" r="1.6" fill="${D}"/><circle cx="24" cy="31" r="1.6" fill="${D}"/><path d="M18 36 Q20 38 22 36" stroke="${D}" stroke-width="1.5" fill="none"/><circle cx="20" cy="50" r="3" fill="#ff86b6"/></svg>`},
-  /* chambre fun (planches 25) : Rodrigo */
+  /* chambre fun (planches 25) : le grand */
   {id:'litdragon',name:'Lit dragon',lv:3,style:'guerrier',l:'b',pos:'left:0;bottom:17%;width:30%',act:'bed',svg:''},
   {id:'but',name:'Mini but de foot',lv:4,style:'guerrier',l:'b',pos:'right:1%;bottom:2%;width:27%',act:'goal',svg:''},
   {id:'aquarium',name:'Aquarium',lv:5,style:'guerrier',l:'f',pos:'left:1%;bottom:2%;width:18%',act:'fish',svg:''},
@@ -957,7 +957,7 @@ const DECO=[
   {id:'telescope',name:'Télescope',lv:8,style:'guerrier',l:'b',pos:'left:25%;bottom:21%;width:15%',act:'stars',svg:''},
   {id:'piscine',name:'Piscine à balles',lv:9,style:'guerrier',l:'f',pos:'right:29%;bottom:1%;width:22%',act:'balls',svg:''},
   {id:'toboggan',name:'Bateau toboggan',lv:10,style:'guerrier',l:'b',pos:'right:0;bottom:15%;width:33%',act:'slide',svg:''},
-  /* chambre fun (planches 25) : Émilie */
+  /* chambre fun (planches 25) : la petite */
   {id:'litnuage',name:'Lit nuage',lv:3,style:'princesse',l:'b',pos:'left:0;bottom:17%;width:30%',act:'bed',svg:''},
   {id:'poney',name:'Poney à bascule',lv:4,style:'princesse',l:'f',pos:'left:20%;bottom:2%;width:19%',act:'pony',svg:''},
   {id:'meduses',name:'Aquarium méduses',lv:5,style:'princesse',l:'f',pos:'left:1%;bottom:2%;width:18%',act:'fish',svg:''},
@@ -1011,8 +1011,8 @@ const EXAMPLE=()=>({
   rewards:[["30 min d'écran",15],['Choisir le dessert',20],['Choisir le film du soir',30],['Sortie au parc',40],['Petit jouet',100],['Sortie cinéma',150]].map(([label,cost])=>({id:uid(),label,cost}))
 });
 const SEED=()=>({parent:'Papa',sound:true,pin:'',starCap:20,eduCap:15,kids:[
-  {id:'rodrigo',name:'Rodrigo',mname:'',style:'guerrier',color:'#4a9fe0',pts:69,xp:69,equip:{}},
-  {id:'emilie',name:'Emilie',mname:'',style:'princesse',color:'#ec6fa3',pts:64,xp:64,equip:{}}],...EXAMPLE(),log:[]});
+  {id:'grand',name:'Grand',mname:'',style:'guerrier',color:'#4a9fe0',pts:69,xp:69,equip:{}},
+  {id:'petite',name:'Petite',mname:'',style:'princesse',color:'#ec6fa3',pts:64,xp:64,equip:{}}],...EXAMPLE(),log:[]});
 const norm=d=>{d=d&&typeof d==='object'?d:{};const a=x=>Array.isArray(x)?x:[];return{parent:typeof d.parent==='string'?d.parent:'Papa',sound:d.sound!==false,pin:typeof d.pin==='string'?d.pin:'',starCap:Number.isFinite(+d.starCap)?Math.max(0,num(d.starCap)):20,season:typeof d.season==='string'?d.season:'auto',vol:[0,1,2].includes(d.vol)?d.vol:1,eduCap:Number.isFinite(+d.eduCap)?Math.max(0,num(d.eduCap)):15,calmCap:Number.isFinite(+d.calmCap)?Math.max(0,num(d.calmCap)):5,kids:a(d.kids).filter(k=>k&&k.id),tasks:a(d.tasks),rewards:a(d.rewards),log:a(d.log)}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let fbUser=null,fbOK=false,fbApi=null,decoEdit=false,DG=null;
@@ -1246,6 +1246,7 @@ const PAGES={
         <div class="item"><span class="lbl">Volume des sons et de la voix<small>${VOLN[S.vol??1]}</small></span><button class="link" data-act="vol">Changer</button></div>
         <div class="item"><span class="lbl">Rapport de jeu pour Claude<small>Ce qui a été joué, les scores et les niveaux</small></span><button class="link" data-act="report">Copier</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
+      ${S.kids.some(k=>!k.birth)?`<div class="glass sec" id="needbirth"><h2>À compléter</h2><p class="note">Les dates de naissance ne sont plus dans le code public de l’appli. Remets-les ici une fois : elles restent dans vos données privées et servent à choisir les bonnes leçons.</p><div class="list">${S.kids.filter(k=>!k.birth).map(k=>`<div class="item"><span class="lbl">${esc(k.name)}<small>Date de naissance</small></span><button class="link needw" data-edit="kid" data-id="${esc(k.id)}">Ajouter</button></div>`).join('')}</div></div>`:''}
       ${sec('Enfants',S.kids,'kid',x=>num(x.pts)+' pts')}
       <div class="glass sec"><h2>Le mochi</h2><div class="list">${S.kids.map(x=>{const s=stats(x);return `<div class="item"><span class="lbl">${esc(x.mname||'Mochi de '+x.name)}<small>Ventre ${Math.round(s.h)}% · Propre ${Math.round(s.c)}% · Énergie ${Math.round(s.e)}%${s.sl?' · dort':''}</small></span><button class="btn pink needw" data-energy="${esc(x.id)}">⚡ Énergie à 100 %</button></div>`}).join('')}</div><p class="note">Le mochi a faim environ toutes les 5 heures (matin, midi, soir), fait caca après ses repas (3 à 4 fois par jour) et a besoin d’une douche par jour.</p></div>
       ${sec('Bons points et bêtises',S.tasks,'task',x=>(num(x.pts)>0?'+':'')+num(x.pts))}
@@ -1281,7 +1282,7 @@ function zoomStep(dz){const box=$('#petbox');if(!box)return;const sl=box.classLi
   document.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null},{passive:true})}
 function renderPet(){
   const k=kidOf(petKid),box=$('#petbox');if(!k||!box)return;
-  box.classList.toggle('pr',PR(k));noelAuto(k); /* le monstre d'Émilie est plus petit : plus de place pour ranger ses affaires */
+  box.classList.toggle('pr',PR(k));noelAuto(k); /* le monstre de la petite est plus petit : plus de place pour ranger ses affaires */
   const ec=document.querySelector('.evc.cur');if(ec&&!ec.dataset.sc){ec.dataset.sc=1;const r=ec.parentElement;r.scrollLeft=ec.offsetLeft-r.clientWidth/2+ec.clientWidth/2}
   const s=stats(k),p=petOf(k),lv=level(xpOf(k)),egg=lv<2;
   box.classList.toggle('sleep',s.sl);roomZoom(box,s.sl);const se=$('#season');{const sk=seasonOf()+(k.noelBg?'|noel':'');if(se&&se.dataset.t!==sk){se.innerHTML=seasonLayer(k);se.dataset.t=sk}}
@@ -1368,7 +1369,7 @@ function editKid(k){
     {k:'name',label:'Prénom',value:k?.name||'',req:true},
     {k:'style',label:'Son mochi',type:'choice',opts:[['guerrier','Garçon (aventure manga)'],['princesse','Fille (pop star)']],value:k?.style||'guerrier'},
     {k:'mname',label:'Nom du mochi',value:k?.mname||''},
-    {k:'birth',label:'Date de naissance (AAAA-MM-JJ, pour choisir les jeux)',value:k?.birth||(k&&BIRTH[k.id])||''},
+    {k:'birth',label:'Date de naissance (AAAA-MM-JJ, pour choisir les jeux)',value:k?.birth||''},
     {k:'color',label:'Couleur',type:'color',value:k?.color||COLORS[S.kids.length%COLORS.length]},
     ...(k?[{k:'pts',label:'Points à dépenser (correction)',type:'number',value:num(k.pts)}]:[])],
     /* on relit l'enfant par son id au moment d'enregistrer : une synchro a pu remplacer l'objet pendant que le formulaire était ouvert */
@@ -1548,10 +1549,10 @@ function playSheet(){
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
 }
 /* ---------- 🎄 Atelier du Père Noël : programme des vacances d'hiver (FWB : 21/12/2026 → 3/1/2027) ----------
-   Chaque jour : une mission d'école (Rodrigo 2 leçons, Émilie 1 leçon + 1 jeu fini). Avant : 1 partie gratuite.
+   Chaque jour : une mission d'école (le grand 2 leçons, la petite 1 leçon + 1 jeu fini). Avant : 1 partie gratuite.
    Mission faite : 5 parties + 2 par leçon en plus, et le cadeau du jour s'ouvre. Rien ne s'accumule, un jour raté ne se rattrape pas.
    Jeux d'école (tables, école, syllabes) et îles : toujours libres. Test parent : ajouter ?noel à l'adresse. */
-const NOEL={from:'2026-12-16',hol:'2026-12-21',to:'2027-01-03',free:1,games:5,extra:2,m1:7,m2:14,fin:16}; /* du 16 au 20 : pré-entraînement (jours d'école, 1 leçon pour Rodrigo) */
+const NOEL={from:'2026-12-16',hol:'2026-12-21',to:'2027-01-03',free:1,games:5,extra:2,m1:7,m2:14,fin:16}; /* du 16 au 20 : pré-entraînement (jours d'école, 1 leçon pour le grand) */
 const noelPre=()=>today2()<NOEL.hol;
 const NOEL_EDU=new Set(['tables','ecole','syllabes','traineau']),NOEL_FX=new Set(['x-neige','x-neigef']);
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1573,7 +1574,7 @@ function noelLesson(k,good){if(!noelOn()||good<3)return;const kk=kidOf(k.id)||k,
 /* la leçon conseillée : la première pas encore réussie, sinon la moins bien réussie */
 /* today() n'ajoute pas de zéro (2026-12-9) : on complète avant de trier */
 const padD=x=>String(x||'').replace(/-(\d)(?=-|$)/g,'-0$1');
-/* Émilie est en maternelle : le lutin ne lui donne que des leçons de son âge (niveau M) */
+/* la petite est en maternelle : le lutin ne lui donne que des leçons de son âge (niveau M) */
 const mlAge=k=>{const L=mlList(k);return little(k)?L.filter(l=>l[5]==='M'):L};
 function noelLes(k){const LL=mlAge(k),st=mlState(k);const todo=LL.find(l=>num((st[l[0]]||{}).b)<4);if(todo)return todo;
   return [...LL].sort((a,b)=>num((st[a[0]]||{}).b)-num((st[b[0]]||{}).b)||padD((st[a[0]]||{}).d).localeCompare(padD((st[b[0]]||{}).d)))[0]}
@@ -1639,7 +1640,7 @@ function noelRewards(k){k=kidOf(k.id)||k;const c=noelCount(k),pr=little(k),got=[
   if(c>=NOEL.fin&&!k.noelGame){k.noelGame=1;k.owned['t-noel']=1;if(pr)k.owned['t-lutine']=1;k.equip.tenue='t-noel';k.noelBon={t:S.noelBon||'Un bon au choix de papa et maman',ok:0};
     got.push(`👑 GRAND FINAL ! ${pr?'2 tenues de Noël : Fée des neiges et Lutine de Noël':'La tenue Lutin de Noël'} pour ${esc(k.mname||'ton monstre')} !`,'🛷 Nouveau jeu : Le Traîneau du Père Noël !',`🎟️ Un bon de papa et maman : ${esc(k.noelBon.t)}`)}
   return got}
-/* 🛷 Le Traîneau du Père Noël : livre chaque cadeau dans la bonne cheminée. Rodrigo : calcul mental et tables. Émilie : compter les cadeaux */
+/* 🛷 Le Traîneau du Père Noël : livre chaque cadeau dans la bonne cheminée. le grand : calcul mental et tables. la petite : compter les cadeaux */
 function traineau(k){k=kidOf(k.id)||k;const pr=little(k),GOAL=pr?6:8;let done=0,hearts=3,lock=false,cur=null,last='',miss=[];
   openSheet(`<div class="game"><h3>🛷 Le Traîneau du Père Noël</h3><p class="note">${pr?'Touche la maison qui veut le bon nombre de cadeaux !':'Calcule, puis touche la maison avec la bonne réponse : le cadeau tombe dans sa cheminée !'}</p>
     <div class="trsc" id="trsc"><div class="trsl" id="trsl"><img class="trrn" src="img/tr-renne.webp" alt=""><div class="trsk"><div class="trmo">${monster(k,{expr:'happy',lv:Math.max(level(xpOf(k)),2)})}</div><img src="img/tr-traineau.webp" alt=""></div></div>
@@ -1766,8 +1767,9 @@ function dance(k){
 
 
 /* ---------- âge et jeux éducatifs ---------- */
-const BIRTH={rodrigo:'2017-06-19',emilie:'2022-10-13'};
-function ageOf(k){const b=k.birth||BIRTH[k.id];if(!b)return 8;const d=new Date(b+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return Math.max(0,a)}
+/* Aucune date dans le code (dépôt public) : la date se saisit dans le Coin parent et reste dans les données de la famille.
+   Sans date : tranche d'âge par défaut selon le mochi, pour que chaque enfant garde ses jeux et ses leçons. */
+function ageOf(k){const b=k.birth;if(!b)return PR(k)?4:9;const d=new Date(b+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return Math.max(0,a)}
 const little=k=>ageOf(k)<6;
 let VOICES=[];try{const lv=()=>{VOICES=speechSynthesis.getVoices()};lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
 /* Voix robuste (2026-12-20 : sur un téléphone, les bruitages marchaient mais plus la voix).
@@ -1800,7 +1802,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
-/* ---------- Emilie : bulles dansantes ---------- */
+/* ---------- la petite : bulles dansantes ---------- */
 function bubbles(k){
   const L=glv(k,'bulles',1),CN=[['#ff8fc0','roses'],['#8fd3ff','bleues'],['#ffd166','jaunes'],['#b99cf0','violettes'],['#7be0ad','vertes']];
   let n=0,bad=0,raf=0,end=performance.now()+30000,last=0,tgt=L>=3?pick(CN):null,swap=performance.now()+10000;
@@ -1820,7 +1822,7 @@ function bubbles(k){
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf);try{speechSynthesis.cancel()}catch(e){}}};
 }
 
-/* ---------- Emilie : pluie d'étoiles ---------- */
+/* ---------- la petite : pluie d'étoiles ---------- */
 function rain(k){
   const L=glv(k,'pluie',1);let n=0,bad=0,raf=0,last=0;const end=performance.now()+30000;
   const every=[1100,850,900,700][L-1],dur=[[6,8],[4.5,6],[5,6.5],[3.8,5]][L-1],cloud=[0,0,.25,.35][L-1],goal=[14,18,14,18][L-1];
@@ -1838,7 +1840,7 @@ function rain(k){
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf);try{speechSynthesis.cancel()}catch(e){}}};
 }
 
-/* ---------- Emilie : syllabes (rapporte des bons points) ---------- */
+/* ---------- la petite : syllabes (rapporte des bons points) ---------- */
 const SYL=(()=>{const out=[];const C=['l','m','p','t','r','b','n','s','d','f'],V=['a','i','o','u','é'],E=['le','me','te','de','ne','se'];for(const c of C)for(const v of V)out.push(c+v);return out.concat(E)})();
 function syllabes(k){
   const done=num(k.sylDone),pool=done<3?SYL.filter(s=>/^[lmp][aio]$/.test(s)):done<8?SYL.filter(s=>/^[lmptrbn][aiou]$|^(le|la|les)$/.test(s)):SYL;
@@ -1859,7 +1861,7 @@ function syllabes(k){
   show();
 }
 
-/* ---------- Rodrigo : défi école du jour ---------- */
+/* ---------- le grand : défi école du jour ---------- */
 const NL=[['rouge','rood'],['bleu','blauw'],['vert','groen'],['jaune','geel'],['noir','zwart'],['blanc','wit'],['rose','roze'],['un','een'],['deux','twee'],['trois','drie'],['quatre','vier'],['cinq','vijf'],['six','zes'],['sept','zeven'],['huit','acht'],['neuf','negen'],['dix','tien'],['le chien','de hond'],['le chat','de kat'],['l’oiseau','de vogel'],['le cheval','het paard'],['la vache','de koe'],['le poisson','de vis'],['le lapin','het konijn'],['la souris','de muis'],['le livre','het boek'],['le crayon','het potlood'],['la gomme','de gom'],['le cartable','de boekentas'],['l’école','de school'],['la classe','de klas'],['le cahier','het schrift'],['le père','de vader'],['la mère','de moeder'],['le frère','de broer'],['la sœur','de zus'],['le grand-père','de opa'],['la grand-mère','de oma'],['la maison','het huis'],['la porte','de deur'],['la fenêtre','het raam'],['la table','de tafel'],['la chaise','de stoel'],['le lit','het bed'],['la cuisine','de keuken'],['lundi','maandag'],['mardi','dinsdag'],['mercredi','woensdag'],['jeudi','donderdag'],['vendredi','vrijdag'],['samedi','zaterdag'],['dimanche','zondag'],['le pain','het brood'],['la pomme','de appel'],['le lait','de melk'],['l’eau','het water'],['le fromage','de kaas'],['bonjour','goeiedag'],['merci','dank je'],['oui','ja'],['non','nee'],['au revoir','tot ziens']];
 const PRON=['je','tu','il','elle','nous','vous','ils','elles'],PIDX=[0,1,2,2,3,4,5,5];
 const TENSES=['présent','imparfait','futur','passé composé'];
@@ -1915,7 +1917,7 @@ function ecole(k){
   show();
 }
 
-/* ---------- Rodrigo : course du ninja (pixel, création originale) ---------- */
+/* ---------- le grand : course du ninja (pixel, création originale) ---------- */
 const NINJA=[["....HHHH....","...HHHHHH...","..HHHHHHHH..","..BBBYYBBB..","..HKKKKKKH..","..HKWDKWDH..","..HKKKKKKH..","...RRRRRR.RR","..NNNNNNRR..",".KNNNNNNNK..","..NNNNNNN...","..NN...NN...","..NN...NN...",".DDD...DDD.."],["....HHHH....","...HHHHHH...","..HHHHHHHH..","..BBBYYBBB..","..HKKKKKKH..","..HKWDKWDH..","..HKKKKKKH..","...RRRRRRRR.","..NNNNNNR...",".KNNNNNNNK..","..NNNNNNN...","...NN.NN....","..NN...NN...","DDD.....DDD."]];
 const PAL={H:'#2b2f5c',B:'#3a7bd5',Y:'#ffc93c',K:'#f6d2b0',W:'#ffffff',D:'#1b1b2f',R:'#e5484d',N:'#3b4a6b',G:'#8a8fa8',g:'#6b6f88',O:'#9a7ee0',o:'#6f55c0',S:'#ffc93c'};
 const ROCK=["...GGGG...","..GGGGGG..",".GGgGGGGG.","GGGGGGgGGG","GgGGGGGGGG","GGGGGGGGgG"],ONI=["....Y.....","...OOOO...","..OOOOOO..",".OWDOOWDO.",".OOOOOOOO.",".OoWoWoOO.","..OOOOOO..","..o....o.."],STARP=["...S...",".SSSSS.","..SSS..",".S...S."];
@@ -1979,7 +1981,7 @@ function finishScreen(k,title,score,msg,got,replay){
 
 /* ---------- séance de 10 minutes ---------- */
 let sessEnd=0,sessTimer=0,pausePending=false,sessMin=10;
-const sessLen=k=>k&&little(k)?5:10; /* Émilie : 5 minutes */
+const sessLen=k=>k&&little(k)?5:10; /* la petite : 5 minutes */
 const sessOn=()=>sessEnd>Date.now();
 function startSession(){const kq=kidOf(petKid);sessMin=sessLen(kq);sessEnd=Date.now()+sessMin*6e4;clearInterval(sessTimer);sessTimer=__SI(tickSess,1000);render();say(`C’est parti pour ${sessMin} minutes. Les jeux attendent la fin de la séance.`)}
 function tickSess(){const left=sessEnd-Date.now();
@@ -2527,7 +2529,7 @@ const STO_P=[
   ['Ton amie prend ta poupée.',[['🗣️','Je demande gentiment : « Tu me la rends ? »'],['✋','Je la tape.'],['😤','Je crie très fort.']]],
   ['C’est l’heure d’aller au lit.',[['🛏️','Je fais un bisou et je vais au lit.'],['😡','Je tape des pieds.'],['🙈','Je me cache.']]],
   ['Tu as fait tomber le verre de ton frère.',[['💗','Je dis pardon.'],['🏃','Je pars en courant.'],['🤐','Je ne dis rien.']]],
-  ['Tu veux le jouet de Rodrigo.',[['🙋','Je demande : « Je peux jouer ? »'],['✊','Je le prends.'],['😢','Je pleure.']]],
+  ['Tu veux le jouet d’un autre enfant.',[['🙋','Je demande : « Je peux jouer ? »'],['✊','Je le prends.'],['😢','Je pleure.']]],
   ['Tu es très fâchée.',[['🎈','Je souffle comme un ballon.'],['💥','Je casse un jouet.'],['😤','Je crie.']]],
   ['Papa dit non.',[['🤗','Je dis d’accord.'],['⛈️','Je fais une grosse colère.'],['😭','Je pleure très longtemps.']]],
   ['Ton cousin veut jouer avec ta balle.',[['🤲','Je partage ma balle.'],['🙅','Je boude, les bras croisés.'],['🏃','Je pars avec la balle.']]],
@@ -2584,7 +2586,7 @@ function calmeParent(){
 }
 
 
-/* ================= COMPORTEMENT RODRIGO : du savoir à l'action ================= */
+/* ================= COMPORTEMENT DU GRAND : du savoir à l'action ================= */
 const HOT=['On me dit « fin de l’écran »','Je perds à un jeu','Un devoir est trop difficile','Ma sœur prend mes affaires','On me dit non','Quelqu’un se moque de moi','On me demande d’arrêter de jouer','Je dois attendre mon tour'];
 const DO=['Je mets pause et je dis « OK »','Je fais la respiration du dragon','Je vais dans mon coin calme 2 minutes','Je dis « J’ai besoin d’une pause »','Je demande de l’aide calmement','Je compte jusqu’à 10 dans ma tête','Je dis ce que je ressens avec des mots','Je serre les poings puis je relâche'];
 const SIGNALS=[['tete','Visage chaud',60,22],['machoire','Mâchoire serrée',60,40],['voix','Voix qui monte',84,36],['coeur','Cœur qui bat vite',52,72],['ventre','Ventre noué',60,96],['poings','Poings serrés',22,104],['jambes','Jambes qui bougent',60,150]];
@@ -2676,7 +2678,7 @@ const SKG={prob:'Détective des problèmes',consigne:'Lire une consigne',lecture
 const SKP={sons:'Les sons',lettres:'Les lettres',nombres:'Les nombres',logique:'La logique'};
 const skillsOf=k=>little(k)?SKP:SKG;
 const lvName=(k,sk)=>SKP[sk]?LVP[sch(k).lv[sk]]:LVN(sch(k).lv[sk]);
-/* Émilie (2e maternelle) : on reste sur les bases. PCAP = niveau maximum des petits (1 = 2e maternelle, 2 = 3e maternelle) : pas encore de calcul ni de lecture */
+/* la petite (2e maternelle) : on reste sur les bases. PCAP = niveau maximum des petits (1 = 2e maternelle, 2 = 3e maternelle) : pas encore de calcul ni de lecture */
 const PCAP=2,PCAPS={lettres:3,logique:3,sons:3,nombres:2},pcap=(k,sk)=>Math.max(PCAPS[sk]||PCAP,num((k.sch||{}).capP));
 function sch2(k){const s=sch(k);const a=ageOf(k),d=a<=5?1:a===6?2:3;if(little(k)&&!s.basV){s.basV=1;for(const x in SKP)s.lv[x]=1}for(const x in SKP){if(!s.lv[x])s.lv[x]=Math.min(d,PCAP);if(little(k))s.lv[x]=Math.min(s.lv[x],pcap(k,x))}for(const x in SKG)if(!s.lv[x])s.lv[x]=4;return s}
 function record2(k,skill,score,errs){
@@ -2716,7 +2718,7 @@ const MLES=[
  ['belgique','La Belgique','🗺️',[['3 régions','La Belgique a 3 régions : la Flandre au nord, la Wallonie au sud, et Bruxelles-Capitale au milieu.'],['10 provinces','Elle a 10 provinces : 5 en Flandre et 5 en Wallonie.'],['FR · NL · DE','3 langues officielles : le français, le néerlandais et l’allemand.'],['N ↑ · S ↓ · E → · O ←','Sur une carte : le nord en haut, le sud en bas, l’est à droite, l’ouest à gauche.']],
   [['La Wallonie est au…','sud',['nord','milieu'],'Flandre au nord, Wallonie au sud.'],['Combien de provinces ?','10',['3','5'],'5 en Flandre, 5 en Wallonie.'],['La capitale de la Belgique ?','Bruxelles',['Namur','Anvers'],'Bruxelles.'],['On parle surtout néerlandais en…','Flandre',['Wallonie','France'],'En Flandre, on parle néerlandais.'],['À droite sur une carte, c’est…','l’est',['l’ouest','le nord'],'Est à droite, ouest à gauche.'],['La mer de Belgique, c’est…','la mer du Nord',['la Méditerranée','l’océan Pacifique'],'La côte belge borde la mer du Nord.']]]
 ];
-/* ===== LEÇONS D'ÉMILIE (petite) : de la maternelle à la 3e primaire =====
+/* ===== LEÇONS DE LA PETITE (petite) : de la maternelle à la 3e primaire =====
    [id, titre, icône, [[exemple, texte dit]...], [[question, bonne, [leurres], explication, voix (facultatif)]...], étape, nr (1 = ne pas lire les réponses : c'est elle qui lit)]
    Réponses : « 🐀 rat » = image + mot lu par la voix ; « 🎈🎈🎈 » = images seules ; sinon texte court. */
 const MLES_P=[
@@ -2786,7 +2788,7 @@ const ML_ST={M:'🌱 Maternelle',1:'✏️ 1re primaire',2:'📗 2e primaire',3:
 const MLX_FIRST=15,MLX_PERF=5;
 function xpBonus(k,x,label){k=kidOf(k.id)||k;const x0=xpOf(k),b=level(x0);k.xp=x0+x;S.log.unshift({id:uid(),kid:k.id,label,pts:0,xp:x,kind:'xp',t:Date.now()});const a=level(k.xp);commit(false);if(a>b)lvQueue.push([k.id,b,a])}
 const mlState=kk=>{if(!kk.mles||typeof kk.mles!=='object')kk.mles={};return kk.mles};
-/* Parcours de Rodrigo (tri du 2026-12-14, d'après ses fiches de 4e) : les leçons trop faciles (mult, tables ×1/×2/×5/×10, nombres jusqu'à 999, a/à, pluriel, mesures et problème de base)
+/* Parcours du grand (tri du 2026-12-14, d'après ses fiches de 4e) : les leçons trop faciles (mult, tables ×1/×2/×5/×10, nombres jusqu'à 999, a/à, pluriel, mesures et problème de base)
    sont rangées : elles restent dans MLES et ses médailles sont gardées, mais elles ne s'affichent plus (remplacées par les leçons de 4e). */
 const ML_R=[['r-retenue'],['r-mental'],['r-10000'],['r-tables'],['div','C4'],['r-decomp'],['r-lettres'],['r-ordre'],['r-droite'],['r-arrondi'],['frac','N4'],['verbe','F4'],['r-present'],['r-imp1'],['r-imp2'],['r-const'],['r-fonct'],['r-solides'],['r-mesures'],['r-outils'],['heure','G4'],['r-detective'],['r-pb1'],['r-pb2'],['belgique','E4']];
 let mlR=null;const mlList=kk=>little(kk)?MLES_P:(mlR||(mlR=ML_R.map(([id,g])=>{const l=MLES.find(x=>x[0]===id);return l&&(g?[...l.slice(0,5),g]:l)}).filter(Boolean)));
@@ -2797,7 +2799,7 @@ function mlOpt(x,big){const em=String(x).match(EMO_RE)||[],rest=noEmo(x);
   if(em.length&&!rest)return `<span class="mlem">${em.map(e=>EI(e)).join('')}</span>`;
   if(em.length)return E(em[0],.9)+`<small>${esc(rest)}</small>`;
   return big?`<span class="bigl">${esc(x)}</span>`:`<span class="mlt">${esc(x)}</span>`}
-/* ===== LEÇONS DE 4e PRIMAIRE POUR RODRIGO (d'après ses fiches : calcul, grands nombres, conjugaison, grammaire, solides, mesures, problèmes)
+/* ===== LEÇONS DE 4e PRIMAIRE POUR LE GRAND (d'après ses fiches : calcul, grands nombres, conjugaison, grammaire, solides, mesures, problèmes)
    Une question peut être une fonction : elle fabrique une nouvelle question à chaque test (réponse calculée, jamais à la main).
    Une question = [question, bonne réponse, [leurres], explication, voix, html au-dessus] */
 const R4=(()=>{
@@ -2904,7 +2906,7 @@ const R4=(()=>{
  ['r-imp2','L’imparfait des autres verbes','🕰️',[['nous <b>fais</b>ons → je <b>fais</b>ais','Le truc : je prends « nous » au présent et j’enlève -ons. Nous faisons → je faisais. Nous buvons → je buvais.'],['nous mang<b>e</b>ons → je mang<b>e</b>ais','Verbes en -GER : on garde le e devant a : je mangeais, ils déménageaient. Mais nous déménagions, vous mangiez (pas de e devant i).'],['j’effa<b>ç</b>ais / nous effa<b>c</b>ions','Verbes en -CER : ç devant a : j’effaçais, ils effaçaient. Mais nous effacions (c devant i).'],['nous finiss<b>ons</b> → tu finissais','Nous finissons → tu finissais. Nous courons → tu courais (un seul r !).']],
   [['Mon voisin (déménager) … tous les cinq ans.','déménageait',['déménagait','déménageais'],'Il → -ait, et on garde le e : déménageait.'],['Ces employés (déménager) … tous les cinq ans.','déménageaient',['déménagaient','déménageait'],'Ils → -aient, avec le e.'],['Nous (déménager) … souvent.','déménagions',['déménageions','déménagons'],'Devant i, pas besoin du e : déménagions.'],['Avant, les élèves (effacer) … l’encre.','effaçaient',['effacaient','effaçait'],'Ç devant a.'],['Nous (effacer) … le tableau.','effacions',['effaçions','effaçons'],'Devant i, le c reste c.'],['Les histoires me (faire) … peur.','faisaient',['fesaient','faisait'],'Nous faisons → ils faisaient.'],['Je (boire) … du lait.','buvais',['boivais','boirais'],'Nous buvons → je buvais.'],['Nous (raconter) … des blagues.','racontions',['racontons','racontiont'],'Nous → -ions.'],['Mes amis (danser) … toute la soirée.','dansaient',['dansait','dansaent'],'Ils → -aient.'],['Tu (finir) … la partie.','finissais',['finais','finissait'],'Nous finissons → tu finissais.'],['J’(atterrir) … à Charleroi.','atterrissais',['atterrais','atterrissait'],'Nous atterrissons → j’atterrissais.'],['Tu (courir) … dans la forêt.','courais',['courrais','courait'],'Un seul r à l’imparfait : tu courais.'],['Pour trouver le radical de l’imparfait, je pars de…','« nous » au présent',['l’infinitif','« ils » au futur'],'Nous faisons → je fais-ais.']],'F4'],
  ['r-present','Le présent : avoir, être et le pluriel','📗',[['tu <b>as</b> / tu <b>es</b>','Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont. Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont.'],['a / à &nbsp; est / et','Astuce : « a » peut se remplacer par « avait ». « est » par « était ». Sinon, c’est « à » ou « et ».'],['je change → nous chang<b>e</b>ons','Verbes en -ger : nous changeons, nous corrigeons. Verbes en -cer : nous commençons.'],['ils ont dit → ils disent','Mettre au présent : « ils ont dit » (passé) devient « ils disent ». « Ils viendront » (futur) devient « ils viennent ».']],
-  [['Si tu (avoir) … mal à la tête…','as',['a','es'],'Tu as.'],['… tu (être) … sûrement malade.','es',['est','as'],'Tu es.'],['Lorsque vous (avoir) … faim…','avez',['êtes','ont'],'Vous avez.'],['… vous (être) … moins attentifs.','êtes',['avez','sont'],'Vous êtes.'],['Les garçons (avoir) … de la chance.','ont',['sont','on'],'Ils ont.'],['Ils (être) … admis en 5e.','sont',['ont','son'],'Ils sont.'],['Émilie (être) … heureuse.','est',['et','a'],'On peut dire « était » : c’est est.'],['Elle (avoir) … un petit chat.','a',['à','est'],'On peut dire « avait » : c’est a.'],['Je change de livre → Nous …','changeons',['changons','changez'],'On garde le e : changeons.'],['Je commence à lire → Nous …','commençons',['commencons','commencent'],'Ç devant o.'],['Je corrige mon exercice → Nous …','corrigeons',['corrigons','corrigez'],'Corrigeons.'],['Ils ont dit au revoir → présent : Ils …','disent',['dit','disaient'],'Ils disent.'],['Ils ont vu la joie → présent : Ils …','voient',['voit','voyaient'],'Ils voient.'],['Ils viendront nous voir → présent : Ils …','viennent',['vient','venaient'],'Ils viennent.'],['Vous avez dit au revoir → présent : Vous …','dites',['disez','dit'],'Vous dites (comme vous faites, vous êtes).']],'F4'],
+  [['Si tu (avoir) … mal à la tête…','as',['a','es'],'Tu as.'],['… tu (être) … sûrement malade.','es',['est','as'],'Tu es.'],['Lorsque vous (avoir) … faim…','avez',['êtes','ont'],'Vous avez.'],['… vous (être) … moins attentifs.','êtes',['avez','sont'],'Vous êtes.'],['Les garçons (avoir) … de la chance.','ont',['sont','on'],'Ils ont.'],['Ils (être) … admis en 5e.','sont',['ont','son'],'Ils sont.'],['La fille (être) … heureuse.','est',['et','a'],'On peut dire « était » : c’est est.'],['Elle (avoir) … un petit chat.','a',['à','est'],'On peut dire « avait » : c’est a.'],['Je change de livre → Nous …','changeons',['changons','changez'],'On garde le e : changeons.'],['Je commence à lire → Nous …','commençons',['commencons','commencent'],'Ç devant o.'],['Je corrige mon exercice → Nous …','corrigeons',['corrigons','corrigez'],'Corrigeons.'],['Ils ont dit au revoir → présent : Ils …','disent',['dit','disaient'],'Ils disent.'],['Ils ont vu la joie → présent : Ils …','voient',['voit','voyaient'],'Ils voient.'],['Ils viendront nous voir → présent : Ils …','viennent',['vient','venaient'],'Ils viennent.'],['Vous avez dit au revoir → présent : Vous …','dites',['disez','dit'],'Vous dites (comme vous faites, vous êtes).']],'F4'],
  ['r-const','Les constituants de la phrase','🚂',[['🚃 CC · 🚃 Sujet · 🚃 Prédicat','Une phrase, c’est un petit train. Le wagon SUJET : qui fait l’action. Le wagon PRÉDICAT : le verbe et ce qu’on dit du sujet. Le wagon CC : où, quand, comment.'],['Dans la forêt, | le garde | explique les règles aux promeneurs.','CC : Dans la forêt. Sujet : le garde. Prédicat : explique les règles aux promeneurs.'],['Qui est-ce qui explique ? → le garde','Pour trouver le sujet : « Qui est-ce qui » + verbe ?'],['Le garde explique les règles aux promeneurs dans la forêt.','Le CC, on peut le déplacer ou le supprimer. Le verbe, lui, est TOUJOURS dans le prédicat, jamais dans le sujet.']],
   [['« Dans la forêt, le garde explique les règles aux promeneurs. » Le sujet ?','le garde',['Dans la forêt','explique les règles'],'Qui est-ce qui explique ? Le garde.'],['« Dans la forêt, le garde explique les règles aux promeneurs. » Le prédicat ?','explique les règles aux promeneurs',['le garde explique','Dans la forêt'],'Le verbe et ce qui le suit.'],['« Dans la forêt, le garde explique les règles aux promeneurs. » Le CC ?','Dans la forêt',['aux promeneurs','les règles'],'Où ? Dans la forêt. On peut le déplacer.'],['« Le soir, mon frère lit une BD. » Le sujet ?','mon frère',['Le soir','une BD'],'Qui est-ce qui lit ? Mon frère.'],['« Chaque matin, Rodo mange trois onigiris. » Le prédicat ?','mange trois onigiris',['Chaque matin','Rodo'],'Le verbe mange et la suite.'],['Le sujet répond à la question…','Qui est-ce qui… ?',['Où ?','Quand ?'],'Qui est-ce qui + verbe.'],['Un CC, on peut…','le déplacer ou le supprimer',['jamais le bouger','le mettre dans le sujet'],'C’est le wagon qui bouge.'],['« Les enfants jouent dans la cour. » Quel groupe peut-on déplacer ?','dans la cour',['les enfants','jouent'],'Dans la cour, les enfants jouent. Ça marche !'],['Le verbe conjugué se trouve toujours dans…','le prédicat',['le sujet','le CC'],'Jamais de verbe dans le wagon sujet.']],'F4'],
  ['r-fonct','Les métiers des mots : CC, CDV, CIV','🧩',[['CC temps · lieu · manière','Les CC répondent à : quand ? (temps), où ? (lieu), comment ? (manière).'],['observe quoi ? → les oiseaux = CDV','Le CDV (complément direct du verbe) répond à « qui ? quoi ? » juste après le verbe, SANS petit mot devant.'],['parle à qui ? → à mon ami = CIV','Le CIV (complément indirect) répond à « à qui ? à quoi ? de qui ? de quoi ? ». Il commence par à ou de.'],['Sous le palmier, ma maman photographie ma sœur.','Sous le palmier = CC de lieu. Ma maman = sujet. Ma sœur = CDV (photographie qui ?).']],
@@ -2924,7 +2926,7 @@ const R4=(()=>{
   ]})();
 MLES.push(...R4);
 Object.assign(ML_ST,{E4:'🌍 Éveil',C4:'➕ Calcul (4e primaire)',N4:'🔢 Les grands nombres',F4:'✍️ Conjugaison et grammaire',G4:'🧊 Solides et mesures',P4:'🕵️ Résoudre des problèmes'});
-/* Îles de Rodrigo : les leçons de 4e reviennent en combat (≈ 2 questions sur 3) */
+/* Îles du grand : les leçons de 4e reviennent en combat (≈ 2 questions sur 3) */
 const R4I={num:[['r-retenue','r-mental','r-10000','r-decomp','r-lettres','r-ordre','r-droite','r-arrondi'],.7],tab:[['r-tables'],.5],
   mes:[['r-mesures','r-outils','r-solides'],.7],fr:[['r-imp1','r-imp2','r-present','r-const','r-fonct'],.7],data:[['r-detective','r-pb1','r-pb2'],.75]};
 const R4BY=Object.fromEntries(R4.map(l=>[l[0],l[4]]));
@@ -3027,7 +3029,7 @@ setTimeout(()=>{try{const L=[...new Set(Object.values(EMO_SPR))];let i=0;const n
 const ROW=(e,n,s=.95)=>`<div class="erow">${Array.from({length:n},()=>E(e,s)).join('')}</div>`;
 const opts=(good,bad)=>shuffle([good,...bad]);
 
-/* ================= ÉCOLE D'EMILIE ================= */
+/* ================= ÉCOLE DE LA PETITE ================= */
 const W=[['chat','🐱',1,'ch','a'],['rat','🐀',1,'r','a'],['lune','🌙',1,'l','une'],['pomme','🍎',1,'p','omme'],['lit','🛏️',1,'l','i'],['train','🚂',1,'t','in'],['pain','🍞',1,'p','in'],['lion','🦁',2,'l','on'],['ballon','🎈',2,'b','on'],['maison','🏠',2,'m','on'],['soleil','☀️',2,'s','eil'],['poisson','🐟',2,'p','on'],['gâteau','🎂',2,'g','o'],['lapin','🐰',2,'l','in'],['vélo','🚲',2,'v','o'],['avion','✈️',2,'a','on'],['sapin','🌲',2,'s','in'],['souris','🐭',2,'s','i'],['moto','🏍️',2,'m','o'],['mouton','🐑',2,'m','on'],['robot','🤖',2,'r','o'],['bateau','⛵',2,'b','o'],['serpent','🐍',2,'s','an'],['camion','🚚',2,'k','on'],['banane','🍌',3,'b','ane'],['tomate','🍅',3,'t','ate'],['papillon','🦋',3,'p','on'],['éléphant','🐘',3,'é','an'],['coccinelle','🐞',3,'k','elle'],['hélicoptère','🚁',4,'é','ère']];
 const LET='ABCDEFGHIJLMNOPRSTUV'.split('');
 const SY=(()=>{const o=[];for(const c of 'LMPTRBNSD')for(const v of 'AIOU')o.push(c+v);return o})();
@@ -3087,7 +3089,7 @@ function genLogique(lv){
   const odd=four.find(x=>o.includes(x));return{html:'',q:'Lequel n’est pas de la même famille ?',say:'Ils vont ensemble, sauf un. Lequel est l’intrus ?',ch:four.map(x=>({v:x,html:E(x)})),a:odd,cols:lv>=2?3:2};
 }
 
-/* ================= NOUVELLES ÎLES DE RODRIGO ================= */
+/* ================= NOUVELLES ÎLES DU GRAND ================= */
 const TXT=[
   {lv:3,t:['Le samedi matin, Tom va au marché avec sa grand-mère.','Ils achètent des pommes rouges et du fromage.','Tom porte le panier, car sa grand-mère a mal au dos.','En rentrant, ils préparent une tarte aux pommes.'],q:[['Avec qui Tom va-t-il au marché ?','sa grand-mère',['sa maman','son copain'],0,'écrit'],['Pourquoi Tom porte-t-il le panier ?','sa grand-mère a mal au dos',['il est très fort','le panier est léger'],2,'écrit'],['Que vont-ils sûrement manger au dessert ?','une tarte aux pommes',['du fromage','une glace'],3,'deviné']]},
   {lv:4,t:['Nina a perdu son chat, Pistache, depuis deux jours.','Elle colle des affiches dans toute la rue.','Le soir, elle entend un petit miaulement dans le garage du voisin.','Elle court frapper à sa porte, le cœur battant.'],q:[['Depuis quand Pistache a-t-il disparu ?','deux jours',['une semaine','ce matin'],0,'écrit'],['Où Pistache est-il probablement ?','dans le garage du voisin',['dans l’école','au marché'],2,'deviné'],['Comment se sent Nina à la fin ?','pleine d’espoir',['fâchée','fatiguée'],3,'deviné']]},
@@ -3275,7 +3277,7 @@ function gameBg(g){const n=GAME_BG[g];if(!n)return;const u=`url(img/jeu-${n}.web
   const sh=$('#sheet');if(sh&&g!=='course'){sh.style.background=`linear-gradient(light-dark(rgba(255,250,240,.8),rgba(30,24,60,.8)),light-dark(rgba(255,250,240,.92),rgba(30,24,60,.9))),${u} center/cover`}}
 function svgImg(svg){const i=new Image(),vb=(svg.match(/viewBox="([^"]+)"/)||[,'0 0 240 240'])[1].split(/[ ,]+/).map(Number);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}" height="${vb[3]}" `));return i}
 
-/* ---------- Emilie : nourris le mochi (4 niveaux) ---------- */
+/* ---------- la petite : nourris le mochi (4 niveaux) ---------- */
 function nourris(k){
   const L=glv(k,'nourris',1),FR=['🍓','🍎','🍌','🥕','🍒','🍇','🍑','🥝','🍐','🍊'];let round=0,good=0;const N=5;
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};
@@ -3296,7 +3298,7 @@ function nourris(k){
   openSheet('');draw();
 }
 
-/* ---------- Emilie : memory (6, 8 puis 10 paires) ---------- */
+/* ---------- la petite : memory (6, 8 puis 10 paires) ---------- */
 function memoryGame(k){
   const L=glv(k,'memory',1),pairs=[6,8,10][L-1],E2=shuffle(['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🦄','🐯','🐨','🐷','🐙','🦋','🐢']).slice(0,pairs),cards=shuffle([...E2,...E2].map((e,i)=>({e,i})));let open=[],found=0,moves=0,lock=false;
   game={stop(){}};
@@ -3308,7 +3310,7 @@ function memoryGame(k){
       else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];lock=false},900)}}};
 }
 
-/* ---------- Rodrigo : la boutique (vendeur ou client, 5 niveaux) ---------- */
+/* ---------- le grand : la boutique (vendeur ou client, 5 niveaux) ---------- */
 const ART=[['🍙','Onigiri',2,4],['🍡','Dango',1,3],['🧃','Jus',1,3],['🍜','Ramen',6,12],['🎴','Cartes',4,9],['🪁','Cerf-volant',8,16],['🧸','Peluche',9,25],['🎈','Ballon',1,2],['📒','Carnet',2,6],['🍫','Chocolat',1,4],['⚽','Ballon de foot',12,28],['🎮','Jeu vidéo',25,49],['👟','Baskets',30,69],['🎧','Casque',18,45],['🧩','Puzzle',7,19],['🖍️','Crayons',3,8],['🥤','Bubble tea',3,6],['📚','Manga',6,11],['🔦','Lampe',5,14],['🎒','Cartable',20,45],['🍦','Glace',2,5],['🪀','Yoyo',3,7]];
 const cents=v=>Math.round(v*100);
 const eur=v=>{const c=cents(v);return (c%100?(c/100).toFixed(2):String(c/100)).replace('.',',')+' €'};
@@ -3367,7 +3369,7 @@ function boutique(k){
 }
 function minCoins(v){let r=cents(v),n=0;for(const c of[5000,2000,1000,500,200,100,50,20,10]){n+=Math.floor(r/c);r%=c}return n}
 
-/* ---------- Rodrigo : Mochi Slash (tranche les fruits, évite les bombes) ---------- */
+/* ---------- le grand : Mochi Slash (tranche les fruits, évite les bombes) ---------- */
 function slash(k){
   const best=glv(k,'slashBest',0),L=Math.min(6,1+Math.floor(best/120));
   openSheet(`<div class="game"><h3>Mochi Slash</h3><p class="note">Glisse ton doigt pour trancher. Évite les bombes 💣 !</p><canvas id="cv" class="cv" style="touch-action:none;background:linear-gradient(#e9cfa6,#d9b787)"></canvas><div class="hp"><span id="ss">0 pts</span><span id="st">60 s</span><span>Record ${best}</span></div><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
@@ -3407,7 +3409,7 @@ function slash(k){
   raf=requestAnimationFrame(loop);game={stop(){over=true;cancelAnimationFrame(raf)}};
 }
 
-/* ---------- Rodrigo : Mochi Blaster (vaisseau, vagues d'onis, boss) ---------- */
+/* ---------- le grand : Mochi Blaster (vaisseau, vagues d'onis, boss) ---------- */
 function blaster(k){
   const L=glv(k,'blast',1);
   openSheet(`<div class="game"><h3>Mochi Blaster · niveau ${L}</h3><p class="note">Glisse ton doigt pour bouger. Le tir est automatique !</p><canvas id="cv" class="cv" style="touch-action:none;background:linear-gradient(#0f1033,#2a2155)"></canvas><div class="hp"><span id="bl"></span><span id="bs">0 pts</span><span id="bw">Vague 1</span></div><div class="acts" style="justify-content:center;margin-top:6px"><button class="link" data-close="1">Arrêter</button></div></div>`);
@@ -3544,7 +3546,7 @@ setInterval(()=>{if(tab!=='monstre'||game||busy||Date.now()-talkLast<90000)retur
 function greetTalk(){setTimeout(()=>{const k=kidOf(petKid);if(!k)return;const s=stats(k);if(s.sl)return;const p=petOf(k);mochiTalk(p.poops.length?'poop':s.c<30?'dirty':s.h<35?'hungry':'hello',1)},700)}
 
 /* ================= LA QUÊTE DU MOCHI (apprendre en combattant) ================= */
-/* Contenus de Rodrigo calqués sur le référentiel de mathématiques du tronc commun (FWB), 3e à 6e primaire */
+/* Contenus du grand calqués sur le référentiel de mathématiques du tronc commun (FWB), 3e à 6e primaire */
 const nf=n=>Number(n).toLocaleString('fr-BE',{maximumFractionDigits:3}).replace(/ | /g,' ');
 const ch4=(a,cands,fmt=String)=>{const s=[a];for(const c of shuffle(cands))if(s.length<4&&!s.some(x=>String(x)===String(c))&&c!==undefined&&!(typeof c==='number'&&(c<0||!isFinite(c))))s.push(c);return shuffle(s).map(v=>({v:String(v),t:fmt(v)}))};
 const QA=(q,a,cands,o={})=>({q,a:String(a),ch:ch4(a,cands,o.fmt||(v=>typeof v==='number'?nf(v):v)),cols:o.cols??2,...o});
@@ -3806,7 +3808,7 @@ async function fbStart(cfg){
     fbUser=u||null;
     if(!u){mode='local';ref=null;render();if(!skipped)show();return}
     $('#login').hidden=true;try{localStorage.removeItem(LS+'-nosync')}catch(e){}
-    mode='db';ref={set:d=>F.setDoc(dref,d),tx:L=>F.runTransaction(fdb,async t=>{const s=await t.get(dref);let M=L;if(s.exists()){const R=s.data();M=(base?merge3(norm(clone(base)),L,norm(clone(R))):L);M.log=(M.log||[]).slice(0,300)}t.set(dref,M);return M})};
+    mode='db';ref={set:d=>F.setDoc(dref,d),tx:L=>F.runTransaction(fdb,async t=>{const s=await t.get(dref);let M=L;if(s.exists()){const R=s.data();M=(base?merge3(norm(clone(base)),L,norm(clone(R))):norm(clone(R)));M.log=(M.log||[]).slice(0,300)}t.set(dref,M);return M})};
     unsub=F.onSnapshot(dref,snap=>{
       if(saving||timer||snap.metadata.hasPendingWrites)return;
       if(snap.exists())applySnap(snap.data())
@@ -3842,7 +3844,7 @@ if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
 <script src="motion.js"></script>
 <script src="vivid.js"></script>
 <script src="life.js"></script>
-<script src="games-rodrigo.js"></script>
-<script src="games-emilie.js"></script>
+<script src="games-grand.js"></script>
+<script src="games-petite.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Jeux de Rodrigo (games-rodrigo.js) : La Grande Fuite, Le Royaume des Nuages : node tests/jeux-rodrigo.e2e.js (serveur : python3 -m http.server 8113)
+// Jeux de Grand (games-grand.js) : La Grande Fuite, Le Royaume des Nuages : node tests/jeux-grand.e2e.js (serveur : python3 -m http.server 8113)
 const { chromium } = require("playwright");
 const path = require("path");
 const URL = process.env.URL || "http://localhost:8113/?test";
@@ -14,16 +14,16 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const fits = () => T(`(()=>{const s=$('#sheet');return s.scrollHeight<=s.clientHeight+2})()`);
   const IDS = `['fuite','plateau']`;
   await shut();
-  ok(await T(`${IDS}.every(id=>(window.MMG||[]).some(x=>x.id===id&&!x.little))`), "2 jeux branchés pour Rodrigo");
-  await T(`const k=kidOf('rodrigo');k.gate=0;petKid='rodrigo';render();playSheet()`); await p.waitForTimeout(400);
-  ok(await T(`${IDS}.every(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Rodrigo : les 2 tuiles apparaissent dans « On joue ? »");
+  ok(await T(`${IDS}.every(id=>(window.MMG||[]).some(x=>x.id===id&&!x.little))`), "2 jeux branchés pour Grand");
+  await T(`const k=kidOf('grand');k.gate=0;petKid='grand';render();playSheet()`); await p.waitForTimeout(400);
+  ok(await T(`${IDS}.every(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Grand : les 2 tuiles apparaissent dans « On joue ? »");
   await shut();
-  await T(`petKid='emilie';render();playSheet()`); await p.waitForTimeout(400);
-  ok(await T(`!${IDS}.some(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Émilie : aucune de ces tuiles");
-  await shut(); await T(`petKid='rodrigo';render()`); await p.waitForTimeout(300); await shut();
+  await T(`petKid='petite';render();playSheet()`); await p.waitForTimeout(400);
+  ok(await T(`!${IDS}.some(id=>!!$('#sheet [data-game="'+id+'"]'))`), "Petite : aucune de ces tuiles");
+  await shut(); await T(`petKid='grand';render()`); await p.waitForTimeout(300); await shut();
 
   // 1. La Grande Fuite
-  await T(`startGame(kidOf('rodrigo'),'fuite')`); await p.waitForTimeout(800);
+  await T(`startGame(kidOf('grand'),'fuite')`); await p.waitForTimeout(800);
   ok(await T(`!!$("#fcv")&&!!window.__mmgR`), "Fuite : le jeu démarre");
   ok(await fits(), "Fuite : tient sans défiler en 390×844");
   ok(await T(`$('#fcv').width===Math.round($('#fcv').clientWidth*2)`), "Fuite : canvas net (devicePixelRatio)");
@@ -49,7 +49,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   await shut();
 
   // 2. Le Royaume des Nuages
-  await T(`startGame(kidOf('rodrigo'),'plateau')`); await p.waitForTimeout(800);
+  await T(`startGame(kidOf('grand'),'plateau')`); await p.waitForTimeout(800);
   ok(await T(`!!$("#pcv")&&!!window.__mmgR`), "Nuages : le jeu démarre");
   ok(await fits(), "Nuages : tient sans défiler en 390×844");
   await until(`__mmgR.t.st().ground`, 2000);

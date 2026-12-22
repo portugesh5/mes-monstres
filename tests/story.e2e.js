@@ -12,9 +12,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const findOk = async sel => { const n = await p.locator(sel).count(); for (let i = 0; i < n; i++) { const l = p.locator(sel).nth(i); if (await l.isDisabled()) continue; await tap(`${sel} >> nth=${i}`); if (await l.evaluate(e => e.classList.contains("ok"))) return true; } return false; };
   const open = async kid => { await T(`petKid='${kid}';tab='calme';closeSheet();render()`); await p.waitForTimeout(400); await tap("[data-crise]"); await p.waitForTimeout(400); };
 
-  // ---- Rodrigo : l'histoire ----
-  const pts0 = await T(`num((kidOf('rodrigo')||{}).pts)`);
-  await open("rodrigo");
+  // ---- Grand : l'histoire ----
+  const pts0 = await T(`num((kidOf('grand')||{}).pts)`);
+  await open("grand");
   ok(await p.locator("#sheet .story").count() === 1, "l'histoire s'ouvre pour le grand");
   await tap("#sgo");                                   // 1 récit
   ok(await findOk("[data-em]"), "une émotion juste est acceptée");   // 2 émotions
@@ -33,7 +33,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   ok(await findOk("[data-mc]"), "la mise en situation a une bonne réponse");
   await tap("#snext");
   await tap("#splan");                                 // 7 plan
-  const st = await T(`JSON.stringify({h:kidOf('rodrigo').hist,o:kidOf('rodrigo').otl,c:kidOf('rodrigo').crisis,pl:(kidOf('rodrigo').plans||[]).length,pts:num(kidOf('rodrigo').pts)})`);
+  const st = await T(`JSON.stringify({h:kidOf('grand').hist,o:kidOf('grand').otl,c:kidOf('grand').crisis,pl:(kidOf('grand').plans||[]).length,pts:num(kidOf('grand').pts)})`);
   const s = JSON.parse(st);
   ok(s.h && s.h.seen.length === 1 && s.h.log.length === 1, "l'histoire est notée comme vue");
   ok(s.o && Object.values(s.o)[0] === 1, "l'outil est compté");
@@ -42,44 +42,44 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   ok(s.pts > pts0, "des bons points sont gagnés");
 
   // écran Calme du grand : ses outils de ninja
-  await T(`closeSheet();petKid='rodrigo';tab='calme';render()`); await p.waitForTimeout(400);
+  await T(`closeSheet();petKid='grand';tab='calme';render()`); await p.waitForTimeout(400);
   ok(/Essayé 1 fois/.test(await p.locator(".cpows").textContent()), "l'écran Calme montre l'outil essayé");
   ok(/histoire/i.test(await p.locator("[data-crise]").first().textContent()), "le bouton propose une histoire");
   ok(!/undefined/.test(await p.locator(".crhero").textContent()), "le nom de l'outil s'affiche (pas « undefined »)");
 
   // double toucher : jamais de choix fait tout seul
   const dbl = async sel => { const bb = await p.locator(sel).first().boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; await p.touchscreen.tap(x, y); await p.waitForTimeout(90); await p.touchscreen.tap(x, y); await p.waitForTimeout(500); };
-  await T(`kidOf('rodrigo').plans=[]`);
-  await open("rodrigo"); await tap("#sgo"); await findOk("[data-em]"); await tap("#snext"); await tap("[data-moi] >> nth=0"); await tap("#snext");
+  await T(`kidOf('grand').plans=[]`);
+  await open("grand"); await tap("#sgo"); await findOk("[data-em]"); await tap("#snext"); await tap("[data-moi] >> nth=0"); await tap("#snext");
   await dbl("#sparent");
   ok(await p.locator("[data-par].sel").count() === 0, "double toucher sur « C’est Papa ou Maman » : aucun choix fait tout seul");
   await tap("[data-par='conseil']"); await tap("#snext"); await tap("#snext"); await findOk("[data-mc]");
   await dbl("#snext");
-  ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').plans||[])`)).length === 0, "double toucher sur « Terminer » : pas de plan ajouté sans le demander");
+  ok(JSON.parse(await T(`JSON.stringify(kidOf('grand').plans||[])`)).length === 0, "double toucher sur « Terminer » : pas de plan ajouté sans le demander");
   await T(`closeSheet()`);
 
   // état abîmé : pas de plantage
-  await T(`kidOf('rodrigo').hist={seen:5,log:{}}`);
-  await open("rodrigo");
+  await T(`kidOf('grand').hist={seen:5,log:{}}`);
+  await open("grand");
   ok(await p.locator("#sheet .story").count() === 1, "historique abîmé : une histoire s’ouvre quand même");
-  await T(`closeSheet();kidOf('rodrigo').hist={seen:[HIST.LIST[0].id],log:[]}`);
+  await T(`closeSheet();kidOf('grand').hist={seen:[HIST.LIST[0].id],log:[]}`);
 
   // fermer en plein milieu : rien d'enregistré à moitié
-  await T(`crisisSlots=()=>[1];kidOf('rodrigo').crisis={}`);
-  await open("rodrigo"); await tap("#sgo"); await tap("#sheet [data-close]");
-  ok(JSON.parse(await T(`JSON.stringify(kidOf('rodrigo').hist)`)).seen.length === 1, "fermer en plein milieu n'enregistre rien");
-  ok(await T(`crisisPending(kidOf('rodrigo'))`) === true, "histoire coupée : le mochi attend toujours son histoire");
+  await T(`crisisSlots=()=>[1];kidOf('grand').crisis={}`);
+  await open("grand"); await tap("#sgo"); await tap("#sheet [data-close]");
+  ok(JSON.parse(await T(`JSON.stringify(kidOf('grand').hist)`)).seen.length === 1, "fermer en plein milieu n'enregistre rien");
+  ok(await T(`crisisPending(kidOf('grand'))`) === true, "histoire coupée : le mochi attend toujours son histoire");
   await T(`tab='calme';render()`); await p.waitForTimeout(300);
   ok(await p.locator(".crtop").count() === 1, "histoire coupée : l'alerte « tout tracassé » est toujours là");
 
   // toutes vues : on recommence sans planter
-  await T(`kidOf('rodrigo').hist.seen=HIST.LIST.map(x=>x.id)`);
-  await open("rodrigo");
+  await T(`kidOf('grand').hist.seen=HIST.LIST.map(x=>x.id)`);
+  await open("grand");
   ok(await p.locator("#sheet .story").count() === 1, "toutes vues : une histoire s'ouvre quand même");
   await T(`closeSheet()`);
 
-  // ---- Émilie : l'ancien parcours ----
-  await open("emilie");
+  // ---- Petite : l'ancien parcours ----
+  await open("petite");
   ok(await p.locator("#sheet .story").count() === 0 && /Oh non/.test(await p.locator("#sheet h3").first().textContent()), "la petite garde l'ancien parcours");
   await T(`closeSheet()`);
 

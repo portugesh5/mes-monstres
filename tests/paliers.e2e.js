@@ -14,7 +14,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const exprs = ["happy", "sleep", "sad", "love", "fight", "eat", "angry", "scared", "cry", "urgent", "relief"];
   const miss = new Set(); let n = 0;
   const check = srcs => { for (const s of srcs) { n++; if (!fs.existsSync(path.join(__dirname, "..", s))) miss.add(s); } };
-  for (const id of ["rodrigo", "emilie"]) {
+  for (const id of ["grand", "petite"]) {
     for (const lv of [30, 40, 50, 65]) {
       ok((await T(`stageOf(${lv})`)) === [30, 40, 50, 65].indexOf(lv) + 6, `${id} niveau ${lv} → stade ${[30, 40, 50, 65].indexOf(lv) + 6}`);
       // sans tenue, chaque émotion
@@ -24,10 +24,10 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
     }
   }
   ok(miss.size === 0, `${n} images demandées, toutes présentes` + (miss.size ? " · manquent : " + [...miss].slice(0, 8).join(", ") : ""));
-  ok((await T(`accList(kidOf('rodrigo')).filter(a=>['t-pirate','t-robot','t-chevalier'].includes(a.id)).length`)) === 3, "3 skins de Rodrigo en boutique");
-  ok((await T(`accList(kidOf('emilie')).filter(a=>['t-licorne','t-sirene','t-ballerine'].includes(a.id)).length`)) === 3, "3 skins d'Émilie en boutique");
+  ok((await T(`accList(kidOf('grand')).filter(a=>['t-pirate','t-robot','t-chevalier'].includes(a.id)).length`)) === 3, "3 skins de Grand en boutique");
+  ok((await T(`accList(kidOf('petite')).filter(a=>['t-licorne','t-sirene','t-ballerine'].includes(a.id)).length`)) === 3, "3 skins d'Petite en boutique");
   // rendu : maison et galerie d'évolutions au niveau 65
-  for (const id of ["rodrigo", "emilie"]) {
+  for (const id of ["grand", "petite"]) {
     await T(`closeSheet();const k=kidOf('${id}');k.xp=need(65)+5;k.evoSeen=9;petKid='${id}';tab='monstre';render()`); await p.waitForTimeout(1200);
     for (let i = 0; i < 6 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(300); }
     ok((await p.locator(".evc").count()) === 10, `${id} : galerie à 10 formes`);
