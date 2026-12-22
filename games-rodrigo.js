@@ -96,7 +96,10 @@ function fuite(k){
     setTimeout(()=>{stop();if(cv.isConnected)gameEnd(k,'fuite',m>=200,st,`${m} mètres de fuite et ${stars} étoile${stars>1?'s':''}.${rec?' Nouveau record !':' Record : '+rb+' m'}`)},1100)}
   /* ---------- dessin ---------- */
   const quad=(a,b,d,e,fill)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fillStyle=fill;c.fill()};
-  function sky(){const g=c.createLinearGradient(0,0,0,HY+10);g.addColorStop(0,'#a9d8ff');g.addColorStop(1,'#ffe3f0');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const DEC=Object.assign(new Image(),{src:'img/jeu-fuite.webp'});
+  /* décor illustré : son horizon (36,3 % de l'image) est posé sur celui du jeu, il glisse un peu dans les virages */
+  function sky(){if(ok(DEC)){const S=W*1.16,dx=Math.sin(hvis*1.3)*W*.07;c.drawImage(DEC,(W-S)/2-dx,HY-S*.363,S,Math.max(S,(H-HY)/.637));return}
+    const g=c.createLinearGradient(0,0,0,HY+10);g.addColorStop(0,'#a9d8ff');g.addColorStop(1,'#ffe3f0');c.fillStyle=g;c.fillRect(0,0,W,H);
     c.fillStyle='#fff3c4';c.beginPath();c.arc(W*.78-hvis*W*.25%W,HY*.38,W*.07,0,7);c.fill();
     const off=((hvis*W*.9)%(W*1.4)+W*1.4)%(W*1.4);
     for(let i=-1;i<3;i++){const bx=i*W*.7-off*.5;c.fillStyle='#c9b8ec';c.beginPath();c.moveTo(bx,HY+2);c.quadraticCurveTo(bx+W*.2,HY-H*.2,bx+W*.4,HY+2);c.fill();c.fillStyle='#ead9ff';c.beginPath();c.moveTo(bx+W*.25,HY+2);c.quadraticCurveTo(bx+W*.45,HY-H*.13,bx+W*.65,HY+2);c.fill()}
@@ -270,7 +273,10 @@ function plateau(k){
     foes=foes.filter(f=>!(f.dead<0));
     if(px+PW>flagX+.35&&!clear){clear=1.6;vx=0;sfx('level');say2(li<2?'Niveau réussi ! En route vers le suivant…':'Le Royaume des Nuages est sauvé !')}}
   /* ---------- dessin ---------- */
-  function bg(){const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#bfe2ff');gr.addColorStop(.7,'#ffe6f2');gr.addColorStop(1,'#fff4e0');c.fillStyle=gr;c.fillRect(0,0,W,H);
+  const DEC=Object.assign(new Image(),{src:'img/jeu-nuages.webp'});
+  /* décor illustré, défilement lent ; une image sur deux est retournée pour que les bords se rejoignent */
+  function bg(){if(ok(DEC)){const w=H*DEC.naturalWidth/DEC.naturalHeight,o=camX*T*.15,i0=Math.floor(o/w);for(let i=i0;i*w-o<W;i++){c.save();c.translate(i*w-o,0);if(i%2){c.translate(w,0);c.scale(-1,1)}c.drawImage(DEC,0,0,w+1,H);c.restore()}return}
+    const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#bfe2ff');gr.addColorStop(.7,'#ffe6f2');gr.addColorStop(1,'#fff4e0');c.fillStyle=gr;c.fillRect(0,0,W,H);
     const o1=camX*T*.15;for(let i=-1;i<6;i++){const x=i*W*.5-(o1%(W*.5));c.fillStyle='#e3d4fb';c.beginPath();c.ellipse(x+W*.25,H*.62,W*.2,H*.06,0,0,7);c.fill();c.fillStyle='#d2bff5';c.fillRect(x+W*.22,H*.44,W*.06,H*.16);c.beginPath();c.moveTo(x+W*.17,H*.46);c.lineTo(x+W*.25,H*.4);c.lineTo(x+W*.33,H*.46);c.fill();c.fillRect(x+W*.23,H*.36,W*.04,H*.05);c.beginPath();c.moveTo(x+W*.19,H*.37);c.lineTo(x+W*.25,H*.32);c.lineTo(x+W*.31,H*.37);c.fill()}
     const o2=camX*T*.35;c.fillStyle='rgba(255,255,255,.9)';for(let i=-1;i<7;i++){const x=i*W*.38-(o2%(W*.38)),y=H*(.12+.1*((i+20)%3));c.beginPath();c.arc(x,y,T*.7,0,7);c.arc(x+T*.8,y-T*.3,T*.9,0,7);c.arc(x+T*1.7,y,T*.65,0,7);c.fill()}}
   function tile(ch,col,r,x,y){const above=r>0&&SOL.has(g[r-1][col]);

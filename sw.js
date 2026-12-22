@@ -1,4 +1,4 @@
-const CACHE='mes-monstres-v98';
+const CACHE='mes-monstres-v99';
 /* Images : cache à part (IMG), gardé d'une version à l'autre. Une fois par version, on compare juste la taille
    en ligne (HEAD, quelques octets) : l'image n'est retéléchargée que si elle a vraiment changé.
    Les 3 applis partagent la même adresse (github.io) : on ne touche JAMAIS aux caches des autres (préfixe). */

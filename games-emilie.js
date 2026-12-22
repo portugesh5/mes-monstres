@@ -85,7 +85,7 @@ window.MMG=window.MMG||[];
 .mmg .pulse{animation:mmgPulse 1.1s ease-in-out infinite}
 .mmg .wig{animation:mmgWig .45s ease-in-out}
 /* Dressing */
-.hb-st{position:relative;width:230px;height:230px;margin:0 auto;border-radius:28px;background:radial-gradient(circle at 50% 40%,#fff6fb,#ffe0ef 60%,#e9dcff);box-shadow:inset 0 -10px 0 rgba(255,255,255,.5);touch-action:none;overflow:hidden}
+.hb-st{position:relative;width:230px;height:230px;margin:0 auto;border-radius:28px;background:#ffe6f2 url(img/jeu-dressing.webp) center/cover;box-shadow:0 6px 18px -8px rgba(120,60,110,.4);touch-action:none;overflow:hidden}
 .hb-st>svg.mon{position:absolute;left:12%;top:23%;width:76%;height:76%;z-index:2} /* place au-dessus de la tête pour les chapeaux */
 .hb-back,.hb-front{position:absolute;inset:0;z-index:1}.hb-front{z-index:3}
 .hb-it{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:pointer}
@@ -102,7 +102,7 @@ window.MMG=window.MMG||[];
 .hb-snap .hb-st{width:150px;height:150px;border-radius:4px;transform:none}
 .mmg-cam{width:86px;height:86px;border-radius:50%;font-size:40px;background:linear-gradient(135deg,#ff8fc0,#b99cf0);color:#fff;border:0;box-shadow:0 6px 16px rgba(180,80,160,.35)}
 /* Jardin */
-.jd-st{position:relative;height:300px;border-radius:24px;overflow:hidden;background:linear-gradient(#bfe6ff,#e7f6ff 58%,#8fd48a 58%,#6fbf6a 64%,#a0724f 64%,#8a5f40);touch-action:none}
+.jd-st{position:relative;height:300px;border-radius:24px;overflow:hidden;background:url(img/jeu-potager.webp) center/100% 100%,linear-gradient(#bfe6ff,#e7f6ff 58%,#8fd48a 58%,#6fbf6a 66%,#a0724f 66%,#8a5f40);touch-action:none}
 .jd-sun,.jd-can{position:absolute;top:10px;width:78px;height:78px;border-radius:50%;border:0;background:transparent;padding:0;touch-action:none;z-index:4}
 .jd-sun{right:10px}.jd-can{left:10px;border-radius:20px}
 .jd-sun svg,.jd-can svg{width:100%;height:100%;pointer-events:none}
@@ -110,7 +110,7 @@ window.MMG=window.MMG||[];
 .jd-sun.glow{filter:drop-shadow(0 0 18px #ffd84a)}
 .jd-plots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-evenly}
 .jd-p{width:64px;height:72px;border:0;background:transparent;padding:0;position:relative;touch-action:none}
-.jd-p .hole{position:absolute;left:4px;right:4px;bottom:6px;height:26px;border-radius:50%;background:#5e3d27;box-shadow:inset 0 5px 0 rgba(0,0,0,.25)}
+.jd-p .hole{position:absolute;left:4px;right:4px;bottom:6px;height:26px;border-radius:50%;background:#4a2d1b;box-shadow:0 0 0 3px #a87a50,inset 0 5px 0 rgba(0,0,0,.25)}
 .jd-p .seed{position:absolute;left:50%;bottom:20px;width:14px;height:10px;margin-left:-7px;border-radius:50%;background:#f4d9a0;opacity:0;transition:opacity .3s}
 .jd-p.planted .seed{opacity:1}
 .jd-p.wet .hole{background:#3f2617}
@@ -132,7 +132,7 @@ window.MMG=window.MMG||[];
 .jd-pk button>svg{width:100%;height:100%;pointer-events:none}
 .jd-pk button.dim{opacity:.35}
 /* Orchestre */
-.oc-st{position:relative;border-radius:24px;padding:14px 6px 10px;background:radial-gradient(ellipse at 50% 110%,#ffe9a8 0,#ffd0e6 35%,#c9b6ff 75%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;min-height:270px;align-content:center}
+.oc-st{position:relative;border-radius:24px;padding:14px 6px 10px;background:#6a5a9a url(img/jeu-orchestre.webp) 50% 100%/132% auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;min-height:290px;align-content:flex-end}
 .oc-a{width:104px;height:118px;border:0;background:transparent;padding:0;position:relative;touch-action:manipulation;border-radius:24px;transition:filter .2s}
 .oc-a svg{width:100%;height:100%;pointer-events:none;overflow:visible}
 .oc-a.lit{filter:drop-shadow(0 0 14px var(--g)) brightness(1.08)}
