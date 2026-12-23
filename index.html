@@ -665,6 +665,7 @@ img.eimg{object-fit:contain;vertical-align:bottom;display:inline-block;border:0;
 <div class="dlg" id="dlg" hidden><div class="sheet" id="sheet"></div></div>
 <div class="dlg" id="login" hidden><div class="sheet" style="text-align:center"><h3>Synchronisation</h3><p class="note" id="lmsg">Connecte-toi avec ton compte Google pour partager les points avec l’autre parent.</p><div class="acts" style="justify-content:center;flex-direction:column"><button class="btn pink" id="lgo" style="width:100%">Se connecter avec Google</button><button class="link" id="lskip">Continuer sans synchro</button></div></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+<script src="retour.js"></script>
 <script src="histoires.js"></script>
 <script src="config.js"></script>
 <script>
@@ -3817,6 +3818,12 @@ async function fbStart(cfg){
     render();toast('Synchro active · '+u.email);
   });
 }
+/* bouton « précédent » du téléphone (retour.js). Le Coin parent n'est jamais rouvert par un retour : il garde son code. */
+if(window.RETOUR)setTimeout(()=>RETOUR.init({home:'points',id:()=>tab,skip:t=>t==='parents',
+  go:t=>{tab=t;petMode=null;decoEdit=false;confirmReward=null;render();scrollTo({top:0})},
+  layers:()=>($('#login').hidden?0:1)+($('#dlg').hidden?0:1)+(tab==='monstre'&&(petMode||decoEdit)?1:0),
+  busy:()=>$('#login').hidden&&!$('#dlg').hidden&&game?'Encore une fois pour arrêter':'',
+  up:()=>{if(!$('#login').hidden){$('#login').hidden=true;return}if(!$('#dlg').hidden)return closeSheet();if(decoEdit){decoEdit=false;commit();return}petMode=null;busy=false;render()}}),0);
 const inClaude=!!window.claude;
 if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
   try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
