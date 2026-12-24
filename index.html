@@ -1247,6 +1247,7 @@ const PAGES={
         <div class="item"><span class="lbl">Volume des sons et de la voix<small>${VOLN[S.vol??1]}</small></span><button class="link" data-act="vol">Changer</button></div>
         <div class="item"><span class="lbl">Rapport de jeu pour Claude<small>Ce qui a été joué, les scores et les niveaux</small></span><button class="link" data-act="report">Copier</button></div>
       </div><p class="note">Le mochi s’endort tout seul à ${NIGHT}h et se réveille à ${DAY}h, sauf si quelqu’un l’a couché ou réveillé avant.</p></div>
+      ${window.LUTINS&&LUTINS.on()?`<div class="glass sec" id="lutparents"><h2>🎁 Cadeaux des lutins</h2><p class="note">Essaie les nouveaux jeux ici : rien n’est enregistré et le paquet de l’enfant reste fermé.</p><div class="list">${S.kids.map(k=>`<div class="item" style="flex-wrap:wrap"><span class="lbl">${esc(k.name)}<small>${k.lutGift?'Paquet déjà ouvert':'Paquet pas encore ouvert'}</small></span><button class="link" data-lutins="testp" data-id="${esc(k.id)}">Voir le paquet</button><button class="link" data-lutins="test" data-id="${esc(k.id)}">Essayer le jeu</button>${k.lutGift?`<button class="link" data-lutins="reset" data-id="${esc(k.id)}">Refermer le paquet</button>`:''}</div>`).join('')}</div></div>`:''}
       ${S.kids.some(k=>!k.birth)?`<div class="glass sec" id="needbirth"><h2>À compléter</h2><p class="note">Les dates de naissance ne sont plus dans le code public de l’appli. Remets-les ici une fois : elles restent dans vos données privées et servent à choisir les bonnes leçons.</p><div class="list">${S.kids.filter(k=>!k.birth).map(k=>`<div class="item"><span class="lbl">${esc(k.name)}<small>Date de naissance</small></span><button class="link needw" data-edit="kid" data-id="${esc(k.id)}">Ajouter</button></div>`).join('')}</div></div>`:''}
       ${sec('Enfants',S.kids,'kid',x=>num(x.pts)+' pts')}
       <div class="glass sec"><h2>Le mochi</h2><div class="list">${S.kids.map(x=>{const s=stats(x);return `<div class="item"><span class="lbl">${esc(x.mname||'Mochi de '+x.name)}<small>Ventre ${Math.round(s.h)}% · Propre ${Math.round(s.c)}% · Énergie ${Math.round(s.e)}%${s.sl?' · dort':''}</small></span><button class="btn pink needw" data-energy="${esc(x.id)}">⚡ Énergie à 100 %</button></div>`}).join('')}</div><p class="note">Le mochi a faim environ toutes les 5 heures (matin, midi, soir), fait caca après ses repas (3 à 4 fois par jour) et a besoin d’une douche par jour.</p></div>
@@ -1544,7 +1545,7 @@ function playSheet(){
   const pic={tables:`<span class="dp f" style="font-size:34px;color:#e5484d">7×8</span>`,portugues:`<span class="dp" style="font-size:46px">🇵🇹</span>`,slash:`<span class="dp" style="font-size:46px">🍉</span>`,blaster:`<span class="dp" style="font-size:46px">🚀</span>`,boutique:`<span class="dp" style="font-size:46px">🏪</span>`,memory:`<span class="dp" style="font-size:46px">🃏</span>`,nourris:`<span class="dp" style="font-size:46px">🍓</span>`,syllabes:`<span class="dp f" style="font-size:40px;color:#ff5fa2">la</span>`,bulles:`<span class="dp"><svg viewBox="0 0 48 48"><circle cx="18" cy="26" r="12" fill="#8fd3ff" opacity=".8"/><circle cx="32" cy="16" r="9" fill="#ff8fc0" opacity=".8"/><circle cx="34" cy="34" r="7" fill="#ffd166" opacity=".8"/></svg></span>`,pluie:`<span class="dp"><svg viewBox="0 0 48 48">${STAR(24,24,20,'#ffc93c')}</svg></span>`,course:`<span class="dp"><canvas class="mini" data-ninja="1" width="48" height="56"></canvas></span>`,combat:oni('#9a7ee0'),danse:monster(k,{expr:'sing',lv})};
   pic.traineau=`<img class="tile" src="img/tr-traineau.webp" alt="">`;if(k.noelGame)G.unshift(['traineau','Le Traîneau du Père Noël',little(k)?'Livre le bon nombre de cadeaux !':'Calcule et vise la bonne cheminée !',1]);
   for(const id of ['course','slash','blaster','boutique','portugues','bulles','pluie','memory','nourris'])pic[id]=`<img class="tile" src="img/tl-${id}.webp" alt="">`;
-  for(const x of (window.MMG||[]))if(!!x.little===!!little(k)){const at=Math.min(G.length,x.at==null?G.length:x.at);G.splice(at,0,[x.id,x.t,x.d,0]);pic[x.id]=(typeof x.pic==='function'?(()=>{try{return x.pic(k)}catch(e){return ''}})():x.pic)||`<span class="dp" style="font-size:46px">${x.e||'🎮'}</span>`} /* jeux branchés depuis games-*.js */
+  for(const x of (window.MMG||[]))if(!!x.little===!!little(k)){if(x.gift&&!k.lutGift){if(LUTINS.on()){G.unshift([x.id,'Cadeau des lutins','Un paquet t’attend. Ouvre-le !',0]);pic[x.id]='<img class="tile" src="img/nl-cadeau.webp" alt="">'}continue}const at=Math.min(G.length,x.at==null?G.length:x.at);G.splice(at,0,[x.id,x.t,x.d,0]);pic[x.id]=(typeof x.pic==='function'?(()=>{try{return x.pic(k)}catch(e){return ''}})():x.pic)||`<span class="dp" style="font-size:46px">${x.e||'🎮'}</span>`} /* jeux branchés depuis games-*.js */
   const tired=s.sl||sessOn();
   openSheet(`<h3>On joue ?</h3>${k.gate?'<p class="note" style="font-weight:800;color:#e5484d">Partie perdue : une question d’école t’attend avant de rejouer.</p>':''}<p class="note">Jouer rend ${esc(k.mname||'ton mochi')} heureux : ❤️ ${Math.round(s.j)} %. Parties aujourd’hui : ${n}${noelOn()?`<br><button class="btn light" data-noel="pop" style="margin-top:6px">🎄 Atelier du Père Noël · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''} restante${noelLeft(k)>1?'s':''}</button>`:''}${tired?(sessOn()?'<br>Séance d’école en cours : les jeux attendent la pause.':'<br>Ton mochi dort : laisse-le se reposer.'):''}</p><div class="wardrobe" style="margin-top:12px;grid-template-columns:1fr 1fr">${G.map(([id,t,dsc,edu])=>`<button class="acc${edu?' edu':''}" data-game="${id}" ${tired&&!edu?'disabled':''}>${pic[id]}<span class="f" style="font-size:18px">${t}</span><small>${dsc}</small>${edu?'<em class="tag">+ bons points</em>':''}</button>`).join('')}</div><div class="acts"><span class="sp"></span><button class="btn light" data-close="1">Fermer</button></div>`);
   const mc=document.querySelector('canvas[data-ninja]');if(mc){const c=mc.getContext('2d');pix(c,NINJA[0],0,0,4)}
@@ -1567,8 +1568,8 @@ const noelAllow=k=>{const n=noelOf(k),q=noelNeed(k);if(!noelDone(k)&&q.g&&num(n.
 const noelLeft=k=>Math.max(0,noelAllow(k)-num(noelOf(k).g));
 const noelCount=k=>Object.keys(noelOf(k).box).filter(x=>x>=NOEL.from&&x<=NOEL.to).length;
 /* bloque un jeu non scolaire quand les parties du jour sont finies : vrai = bloqué (le ruban s'affiche) */
-function noelBlock(k,g){if(!k||!noelOn()||NOEL_EDU.has(g))return false;if(noelLeft(k)>0)return false;closeSheet();noelRibbon(k);return true}
-function noelStart(k,g){if(!k||!noelOn()||NOEL_EDU.has(g))return;const n=noelOf(k);n.g=num(n.g)+1;commit(false)}
+function noelBlock(k,g){if(!k||!noelOn()||NOEL_EDU.has(g)||window.LUTINS&&LUTINS.free(g))return false;if(noelLeft(k)>0)return false;closeSheet();noelRibbon(k);return true}
+function noelStart(k,g){if(!k||!noelOn()||NOEL_EDU.has(g)||window.LUTINS&&LUTINS.free(g))return;const n=noelOf(k);n.g=num(n.g)+1;commit(false)}
 function noelGameEnd(k){if(!noelOn())return;const n=noelOf(k);n.gf=num(n.gf)+1}
 function noelLesson(k,good){if(!noelOn()||good<3)return;const kk=kidOf(k.id)||k,was=noelDone(kk),n=noelOf(kk);n.l=num(n.l)+1;commit(false);
   if(!was&&noelDone(kk))setTimeout(()=>toast('🎄 Mission du lutin réussie ! Ouvre ton cadeau du jour.'),400)}
@@ -1671,10 +1672,11 @@ function traineau(k){k=kidOf(k.id)||k;const pr=little(k),GOAL=pr?6:8;let done=0,
       setTimeout(next,1600)}};
   game={stop(){try{speechSynthesis.cancel()}catch(e){}}};upd();setTimeout(next,600)}
 /* bouton permanent (maison et école) : l'atelier se rouvre quand on veut */
-function noelBtn(k){if(!k||!noelOn())return '';const n=noelOf(k),q=noelNeed(k),dn=noelDone(k),op=!!n.box[today2()],st=noelSteps(k),ok=st.filter(x=>x[0]).length;
+function noelBtn(k){const lg=window.LUTINS?LUTINS.btn(k):'';return lg+noelBtn0(k)} /* le paquet des lutins (games-etoiles.js) passe avant */
+function noelBtn0(k){if(!k||!noelOn())return '';const n=noelOf(k),q=noelNeed(k),dn=noelDone(k),op=!!n.box[today2()],st=noelSteps(k),ok=st.filter(x=>x[0]).length;
   return `<button class="nlbtn${dn&&!op?' gift':''}" data-noel="pop"><img src="${noelElf(k)}" alt=""><span><b>🎄 Atelier du Père Noël</b><small>${dn?(op?`Mission réussie ✅ · 🎮 ${noelLeft(k)} partie${noelLeft(k)>1?'s':''}`:'🎁 Ton cadeau t’attend !'):`Mission : ${ok} / ${st.length} · touche pour continuer`}</small></span></button>`}
 /* la fenêtre du lutin s'ouvre une fois par jour à l'arrivée dans la maison */
-function noelAuto(k){if(!noelOn()||!k)return;const n=noelOf(k);if(n.seen===n.d)return;
+function noelAuto(k){if(window.LUTINS&&LUTINS.auto(k))return;if(!noelOn()||!k)return;const n=noelOf(k);if(n.seen===n.d)return;
   setTimeout(()=>{const kk=kidOf(k.id);if(!kk||tab!=='monstre'||petKid!==kk.id||!$('#dlg').hidden||game)return;const m=noelOf(kk);if(m.seen===m.d)return;noelPop(kk);
     /* vu seulement si l'enfant touche un bouton du lutin : recouvert par une autre fenêtre, il reviendra */
     const el=$('#sheet .nlpop'),seen=()=>{const x=noelOf(kidOf(kk.id)||kk);if(x.seen!==x.d){x.seen=x.d;commit(false)}};
@@ -1949,12 +1951,13 @@ function runner(k){
   raf=requestAnimationFrame(loop);game={stop(){cancelAnimationFrame(raf)}};
 }
 /* pont pour les jeux de games-*.js : le script est dans un bloc, `game`, SFX et buzz n'y sont pas visibles autrement */
-window.MMG_API={setGame:o=>{game=o},SFX,buzz,
+window.__petKid=()=>petKid;
+window.MMG_API={setGame:o=>{game=o},SFX,buzz,kidOf:id=>kidOf(id),esc:t=>esc(t),
   /* image du mochi de l'enfant dans une pose de la chambre (poses dès le stade 3 ; image de base avec une tenue) */
   poseSrc:(k,n)=>{const src=monSrc(k,''),m=/evo-([bp])(\d)\.webp$/.exec(src);if(!n||!m)return src;const st=+m[2];if(['walk1','walk2','startled','sit','dizzy','hello','hold','curious'].includes(n)&&(st<3||(m[1]+st==='b6'&&/walk/.test(n))))return src;return `img/evo-${m[1]}${st}-${n}.webp`},
   /* icône de jeu : décor en SVG + le vrai mochi de l'enfant */
   icon:(k,svg,pose,pos)=>`<span class="dp mmgic">${svg}<img src="${MMG_API.poseSrc(k,pose)}" onerror="this.onerror=null;this.src='${monSrc(k,'')}'" style="${pos||''}" alt=""></span>`};
-function startGame(k,g){noelStart(k,g);const xg=(window.MMG||[]).find(x=>x.id===g);if(xg){const r=xg.start(k);if(r&&typeof r.stop==='function')game=r;try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
+function startGame(k,g){const xg=(window.MMG||[]).find(x=>x.id===g);if(xg&&xg.gift&&!k.lutGift){LUTINS.open(k);return}noelStart(k,g);if(xg){const r=xg.start(k);if(r&&typeof r.stop==='function')game=r;try{gameBg(g)}catch(e){}return}({tables:tablesGame,bulles:bubbles,pluie:rain,syllabes,ecole,course:runner,combat,danse:dance,dance,boutique,memory:memoryGame,nourris,slash,blaster,portugues,traineau})[g](k);try{gameBg(g)}catch(e){}}
 
 
 /* ================= ÉCOLE ================= */
@@ -3853,5 +3856,7 @@ if(!inClaude){if(!S)S=norm(SEED());saveLocal();start(S);
 <script src="life.js"></script>
 <script src="games-grand.js"></script>
 <script src="games-petite.js"></script>
+<script src="games-turbo.js"></script>
+<script src="games-etoiles.js"></script>
 </body>
 </html>

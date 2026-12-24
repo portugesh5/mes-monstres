@@ -1,4 +1,4 @@
-const CACHE='mes-monstres-v103';
+const CACHE='mes-monstres-v104';
 /* Images : cache à part (IMG), gardé d'une version à l'autre. Une fois par version, on compare juste la taille
    en ligne (HEAD, quelques octets) : l'image n'est retéléchargée que si elle a vraiment changé.
    Les 3 applis partagent la même adresse (github.io) : on ne touche JAMAIS aux caches des autres (préfixe). */
@@ -14,7 +14,7 @@ async function image(e){const path=new URL(e.request.url).pathname,im=await cach
   if(m){chain=chain.then(()=>checkImage(path)).catch(()=>{});return m}
   const r=await fetch(e.request);if(r.ok&&r.type==='basic'){im.put(path,r.clone()).catch(()=>{});caches.open(CACHE).then(c=>c.put(path+'?vu',new Response(''))).catch(()=>{})}return r}
 const serveImage=e=>{const p=image(e);e.respondWith(p);e.waitUntil(p.then(()=>chain).catch(()=>{}))};
-const FILES=['./','./index.html','./manifest.webmanifest','./config.js','./retour.js','./motion.js','./vivid.js','./life.js','./games-grand.js','./games-petite.js','./histoires.js','./neo.css','./epure.css'];
+const FILES=['./','./index.html','./manifest.webmanifest','./config.js','./retour.js','./motion.js','./vivid.js','./life.js','./games-grand.js','./games-petite.js','./games-turbo.js','./games-etoiles.js','./histoires.js','./neo.css','./epure.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(keepImages().then(()=>caches.keys()).then(ks=>Promise.all(ks.filter(k=>k.startsWith('mes-monstres-')&&k!==CACHE&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

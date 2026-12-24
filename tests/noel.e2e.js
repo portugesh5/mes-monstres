@@ -9,6 +9,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if 
   const T = c => p.evaluate(c => window.__T(c), c);
   // fermer les annonces du démarrage (évolution, niveaux) avant de tester
   for (let i = 0; i < 8 && !(await T(`$('#dlg').hidden`)); i++) { await T(`closeSheet()`); await p.waitForTimeout(500); }
+  await T(`S.kids.forEach(k=>k.lutGift='x')`); // le paquet des lutins (24/12) passe avant : ici il est déjà ouvert
   const home = async () => { await T(`closeSheet();kidOf('grand').evoSeen=stageOf(level(xpOf(kidOf('grand'))));kidOf('grand').noel={box:{}};petKid='grand';tab='monstre';render()`); await p.waitForTimeout(1900); console.log("  fenêtre :", (await T(`$('#dlg').hidden?'aucune':$('#sheet').textContent.slice(0,50)`))); };
   if (!(await T(`noelOn()`))) { console.log("hors période de Noël : test sauté"); await b.close(); return; }
   // 1. une autre fenêtre recouvre le lutin : il reviendra
